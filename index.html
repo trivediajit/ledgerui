@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wealth OS">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://*.googleusercontent.com https://*.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self';">
+<title>Auto Wealth OS — Fold Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#F7F8FA;--card:#FFFFFF;--card-2:#F1F4F9;--border:#E6EAF2;
+  --text:#0F172A;--muted:#64748B;--accent:#2563EB;--accent-soft:#EFF6FF;
+  --green:#059669;--green-soft:#ECFDF5;--red:#DC2626;--red-soft:#FEF2F2;
+  --amber:#D97706;--amber-soft:#FFFBEB;--purple:#7C3AED;--purple-soft:#F5F3FF;
+  --shadow:0 1px 3px rgba(15,23,42,.05),0 6px 20px rgba(15,23,42,.04);
+  --radius:18px;--nav-h:68px;
+}
+[data-theme="dark"]{
+  --bg:#0B0F17;--card:#131A26;--card-2:#1B2435;--border:#243045;
+  --text:#F1F5F9;--muted:#94A3B8;--accent:#60A5FA;--accent-soft:rgba(96,165,250,.14);
+  --green:#34D399;--green-soft:rgba(52,211,153,.14);--red:#F87171;--red-soft:rgba(248,113,113,.14);
+  --amber:#FBBF24;--amber-soft:rgba(251,191,36,.14);--purple:#A78BFA;--purple-soft:rgba(167,139,250,.14);
+  --shadow:0 2px 8px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;width:100%;max-width:100vw;overflow-x:hidden;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;}
+button,input,select{font-family:inherit;color:inherit;}
+button{touch-action:manipulation;}
+.num{font-variant-numeric:tabular-nums;}
+.blur-mode .secret-num{filter:blur(7px);user-select:none;transition:filter .18s;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+/* APP-SWITCHER PRIVACY CURTAIN (prevents iOS multitasking screenshots!) */
+#privacyCurtain{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;}
+#privacyCurtain.show{display:flex;}
+.curtain-logo{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:grid;place-items:center;color:#fff;font-weight:800;font-size:24px;}
+
+/* LOCK SCREEN */
+#lockScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top right,var(--accent-soft),transparent 45%),var(--bg);}
+.lock-card{width:100%;max-width:410px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:28px 24px;box-shadow:var(--shadow);}
+.lock-brand{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.lock-logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;flex-shrink:0;}
+.lock-title{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0;}
+.lock-sub{font-size:12.5px;color:var(--muted);margin:2px 0 0;}
+.field-label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:0 0 6px;letter-spacing:.03em;text-transform:uppercase;}
+.pw-wrap{position:relative;display:flex;align-items:center;}
+.input-box{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--border);background:var(--card-2);font-size:15px;outline:none;transition:border-color .15s;}
+.input-box:focus{border-color:var(--accent);background:var(--card);}
+.pw-toggle{position:absolute;right:10px;background:none;border:none;color:var(--muted);font-size:12px;font-weight:700;padding:6px 8px;cursor:pointer;}
+.remember-row{display:flex;align-items:center;justify-content:space-between;margin:12px 0 18px;font-size:13px;color:var(--muted);}
+.remember-row label{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.btn-primary{width:100%;padding:13px 16px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s,transform .1s;}
+.btn-primary:active{transform:scale(.99);}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed;}
+.btn-faceid{background:linear-gradient(135deg,#0F172A,#1E3A8A);color:#fff;margin-bottom:10px;padding:15px 16px;font-size:15.5px;}
+.btn-outline{width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card-2);font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;}
+.btn-danger{width:100%;padding:10px 14px;border-radius:12px;border:1px solid rgba(220,38,38,.28);background:var(--red-soft);color:var(--red);font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;}
+.lock-msg{margin-top:14px;padding:11px 13px;border-radius:12px;font-size:12.5px;line-height:1.45;display:none;}
+.lock-msg.err{display:block;background:var(--red-soft);color:var(--red);border:1px solid rgba(220,38,38,.2);}
+.lock-msg.warn{display:block;background:var(--amber-soft);color:var(--amber);border:1px solid rgba(217,119,6,.25);}
+.lock-msg.info{display:block;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(37,99,235,.2);}
+.lock-msg.ok{display:block;background:var(--green-soft);color:var(--green);border:1px solid rgba(5,150,105,.22);}
+.standalone-box{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);}
+.standalone-toggle{background:none;border:none;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;padding:0;}
+.shield-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--green-soft);color:var(--green);margin-bottom:14px;}
+
+/* APP SHELL */
+#appShell{display:none;min-height:100vh;padding-bottom:calc(var(--nav-h) + 24px);}
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top);}
+.topbar-inner{max-width:1060px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.brand-row{display:flex;align-items:center;gap:9px;min-width:0;}
+.brand-dot{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex-shrink:0;}
+.brand-name{font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:700;background:var(--green-soft);color:var(--green);white-space:nowrap;}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.top-nav{display:none;align-items:center;gap:4px;background:var(--card);border:1px solid var(--border);padding:4px;border-radius:14px;}
+.top-nav button{border:none;background:transparent;padding:7px 13px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;}
+.top-nav button.active{background:var(--text);color:var(--bg);}
+.top-actions{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.icon-btn{height:34px;min-width:34px;padding:0 8px;border-radius:11px;border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;}
+.icon-btn:active{transform:scale(.96);}
+
+.container{max-width:1060px;margin:0 auto;padding:14px 14px 24px;}
+
+/* STRICT TAB VISIBILITY */
+.stack{display:flex;flex-direction:column;gap:12px;}
+.view{display:none !important;}
+.view.active{display:flex !important;flex-direction:column;gap:12px;animation:fadeTab .14s ease-out;}
+@keyframes fadeTab{from{opacity:.4;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+/* FACE ID ENROLLMENT BANNER */
+.faceid-banner{display:none;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,var(--accent-soft),var(--purple-soft));border:1px solid rgba(37,99,235,.22);border-radius:16px;padding:12px 14px;flex-wrap:wrap;}
+.faceid-banner.show{display:flex;}
+
+/* MONTH STEPPER */
+.month-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:8px 10px;box-shadow:var(--shadow);}
+.month-btn{height:34px;padding:0 12px;border-radius:11px;border:1px solid var(--border);background:var(--card-2);font-size:13px;font-weight:800;cursor:pointer;}
+.month-btn:disabled{opacity:.38;cursor:not-allowed;}
+.month-center{text-align:center;min-width:0;}
+.month-title{font-size:15px;font-weight:800;letter-spacing:-.02em;}
+.month-sub{font-size:11px;color:var(--muted);}
+
+/* CARDS & GRIDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);min-width:0;}
+.grid-2{display:grid;grid-template-columns:1fr;gap:12px;}
+.grid-3{display:grid;grid-template-columns:1fr;gap:12px;}
+.grid-4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.sec-title-wrap{display:inline-flex;align-items:center;gap:6px;min-width:0;}
+.sec-title{font-size:14px;font-weight:800;letter-spacing:-.01em;margin:0;}
+.sec-sub{font-size:12px;color:var(--muted);}
+.link-btn{background:none;border:none;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;padding:2px 4px;}
+
+/* FOLD-STYLE METRIC INFO BADGE + HOVER TOOLTIP */
+.info-btn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;border:1px solid var(--border);background:var(--card-2);color:var(--muted);font-size:10.5px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex-shrink:0;transition:all .15s;}
+.info-btn:hover,.info-btn:focus-visible{background:var(--accent);color:#fff;border-color:var(--accent);outline:none;}
+.hero .info-btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff;}
+.hero .info-btn:hover{background:#fff;color:#0F172A;}
+.kpi-clickable{cursor:pointer;transition:border-color .15s,transform .12s;}
+.kpi-clickable:hover{border-color:var(--accent);}
+.kpi-clickable:active{transform:scale(.99);}
+.kpi-head{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+
+#hoverTip{position:fixed;z-index:90;max-width:270px;background:#0F172A;color:#F8FAFC;padding:9px 12px;border-radius:12px;font-size:12px;line-height:1.4;box-shadow:0 10px 28px rgba(15,23,42,.32);pointer-events:none;display:none;}
+#hoverTip strong{display:block;font-size:12px;margin-bottom:2px;color:#93C5FD;}
+#hoverTip .tip-hint{display:block;margin-top:4px;font-size:10.5px;color:#94A3B8;}
+
+/* PILLS / SLICERS */
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px;}
+.pill{border:1px solid var(--border);background:var(--card);color:var(--muted);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;}
+.pill.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+.custom-range{display:none;gap:8px;flex-wrap:wrap;margin:-2px 0 4px;}
+.custom-range.show{display:flex;}
+.custom-range input{padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--card);font-size:12.5px;flex:1;min-width:130px;}
+
+/* HERO CARDS */
+.hero{background:linear-gradient(135deg,#0F172A 0%,#1E293B 58%,#1E3A8A 100%);color:#fff;border:none;padding:20px;}
+.hero-month{background:linear-gradient(135deg,#0F172A 0%,#162447 55%,#1D4ED8 100%);}
+[data-theme="dark"] .hero{background:linear-gradient(135deg,#131D31 0%,#1D2B4A 60%,#1E3A8A 100%);border:1px solid var(--border);}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.hero-label{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.76);text-transform:uppercase;letter-spacing:.05em;display:inline-flex;align-items:center;gap:6px;}
+.hero-val{font-size:clamp(28px,6.5vw,36px);font-weight:800;letter-spacing:-.03em;margin:4px 0 2px;}
+.hero-toggle{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:999px;cursor:pointer;color:#fff;}
+.hero-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.14);padding:5px 10px;border-radius:999px;color:#fff;}
+.hero-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);}
+.hm-tile{cursor:pointer;border-radius:10px;padding:4px 6px;margin:-4px -6px;transition:background .15s;}
+.hm-tile:hover{background:rgba(255,255,255,.08);}
+.hm-label{font-size:11px;color:rgba(255,255,255,.72);display:inline-flex;align-items:center;gap:4px;}
+.hm-val{font-size:14px;font-weight:800;margin-top:2px;word-break:break-word;}
+
+/* QUIET NET WORTH GLANCE BAR ON THIS MONTH TAB */
+.nw-glance{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:16px;cursor:pointer;transition:border-color .15s;}
+.nw-glance:hover{border-color:var(--accent);}
+
+/* KPI TILES */
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px;min-width:0;}
+.kpi-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;}
+.kpi-val{font-size:18px;font-weight:800;margin-top:5px;letter-spacing:-.02em;word-break:break-word;}
+.kpi-sub{font-size:11.5px;color:var(--muted);margin-top:3px;}
+.pos{color:var(--green);}.neg{color:var(--red);}.warn-txt{color:var(--amber);}
+
+/* LIST ROWS */
+.list-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);min-width:0;}
+.list-item:last-child{border-bottom:none;padding-bottom:0;}
+.list-item:first-child{padding-top:0;}
+.li-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1;}
+.li-ico{width:36px;height:36px;border-radius:12px;background:var(--card-2);display:grid;place-items:center;font-size:16px;flex-shrink:0;}
+.li-main{min-width:0;flex:1;}
+.li-title{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.li-meta{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+.li-right{text-align:right;flex-shrink:0;}
+.li-amt{font-size:13.5px;font-weight:800;}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;}
+.b-green{background:var(--green-soft);color:var(--green);}
+.b-red{background:var(--red-soft);color:var(--red);}
+.b-amber{background:var(--amber-soft);color:var(--amber);}
+.b-blue{background:var(--accent-soft);color:var(--accent);}
+.b-purple{background:var(--purple-soft);color:var(--purple);}
+.b-gray{background:var(--card-2);color:var(--muted);}
+
+/* PROGRESS BAR */
+.bar-track{width:100%;height:7px;border-radius:999px;background:var(--card-2);overflow:hidden;margin-top:7px;}
+.bar-fill{height:100%;border-radius:999px;background:var(--accent);transition:width .3s;}
+
+/* CHARTS — ONLY PLACE HORIZONTAL SCROLL IS ALLOWED ON SMALL SCREENS */
+.chart-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;}
+.chart-inner{min-width:460px;height:240px;position:relative;}
+.chart-box-sm{width:100%;height:220px;position:relative;}
+.chart-fallback{height:180px;display:grid;place-items:center;color:var(--muted);font-size:12.5px;background:var(--card-2);border-radius:12px;text-align:center;padding:14px;}
+
+/* FILTERS & LIVE AUTOCOMPLETE DROPDOWN */
+.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.filter-grid input,.filter-grid select{width:100%;min-width:0;padding:10px 11px;border-radius:12px;border:1px solid var(--border);background:var(--card);font-size:13px;}
+.filter-grid .span-2{grid-column:span 2;}
+.search-wrap{position:relative;min-width:0;}
+.search-wrap input{padding-right:34px !important;}
+.search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:999px;border:none;background:var(--card-2);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0;}
+.search-clear.show{display:flex;}
+.ac-menu{position:absolute;left:0;right:0;top:calc(100% + 5px);background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 36px rgba(15,23,42,.18);z-index:45;max-height:260px;overflow-y:auto;display:none;padding:4px;}
+.ac-menu.show{display:block;}
+.ac-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;cursor:pointer;font-size:13px;transition:background .1s;}
+.ac-item:hover,.ac-item.hl{background:var(--accent-soft);}
+.ac-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1;}
+.ac-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ac-title mark{background:var(--accent-soft);color:var(--accent);border-radius:3px;padding:0 1px;}
+.ac-meta{font-size:11px;color:var(--muted);flex-shrink:0;}
+
+/* INLINE EDIT */
+.inline-edit{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.inline-edit input{width:110px;padding:6px 9px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);font-size:12.5px;font-weight:700;}
+.btn-sm{padding:6px 10px;border-radius:9px;border:none;background:var(--accent);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;}
+.btn-sm:disabled{opacity:.5;}
+
+/* MODALS & FOLD BOTTOM SHEETS */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.56);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:70;display:none;align-items:flex-end;justify-content:center;padding:10px;}
+.modal-backdrop.show{display:flex;}
+.modal-sheet{width:100%;max-width:480px;max-height:84vh;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:14px 20px 22px;box-shadow:0 20px 48px rgba(0,0,0,.32);animation:sheetUp .18s ease-out;}
+@keyframes sheetUp{from{transform:translateY(24px);opacity:.6;}to{transform:translateY(0);opacity:1;}}
+.sheet-handle{width:38px;height:4px;border-radius:999px;background:var(--border);margin:0 auto 14px;}
+.kv-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.kv-row:last-child{border-bottom:none;}
+.kv-k{color:var(--muted);font-weight:600;}
+.kv-v{font-weight:700;text-align:right;word-break:break-word;}
+
+/* METRIC EXPLAINER SHEET STYLING */
+.ms-desc{font-size:13.5px;line-height:1.55;color:var(--text);margin:8px 0 14px;}
+.ms-box{background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
+.ms-box-title{font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;}
+.ms-formula{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.45;}
+.ms-live{font-size:12.5px;line-height:1.5;color:var(--text);}
+.ms-tip{background:var(--accent-soft);border:1px solid rgba(37,99,235,.18);border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.5;color:var(--text);margin-bottom:12px;}
+.ms-related{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.ms-chip{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;}
+.ms-chip:hover{border-color:var(--accent);color:var(--accent);}
+.glossary-item{padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.glossary-item:last-child{border-bottom:none;}
+
+/* BOTTOM NAV (MOBILE) */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;height:var(--nav-h);background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);z-index:50;padding:4px 4px env(safe-area-inset-bottom);}
+.bottom-nav button{border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--muted);cursor:pointer;padding:4px 2px;border-radius:12px;transition:background .15s,color .15s;}
+.bottom-nav button span.ic{font-size:18px;line-height:1;pointer-events:none;}
+.bottom-nav button span.lbl{pointer-events:none;}
+.bottom-nav button.active{color:var(--accent);background:var(--accent-soft);}
+
+/* TOAST */
+#toast{position:fixed;bottom:calc(var(--nav-h) + 16px);left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:85;display:none;max-width:90vw;text-align:center;}
+
+@media(min-width:900px){
+  #appShell{padding-bottom:32px;}
+  .top-nav{display:flex;}
+  .bottom-nav{display:none;}
+  .grid-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .grid-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .grid-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .filter-grid{grid-template-columns:2fr 1fr 1fr 1fr;}
+  .filter-grid .span-2{grid-column:span 1;}
+  .chart-inner{min-width:100%;}
+  .modal-backdrop{align-items:center;}
+  #toast{bottom:24px;}
+}
+</style>
+</head>
+<body>
+
+<!-- PRIVACY CURTAIN (hides balances immediately in iOS App Switcher) -->
+<div id="privacyCurtain">
+  <div class="curtain-logo">₹</div>
+  <div style="font-size:14px;font-weight:800;">Auto Wealth OS • Protected</div>
+</div>
+
+<!-- ==================== LOCK SCREEN (ZERO DATA UNTIL AUTHENTICATED) ==================== -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-brand">
+      <div class="lock-logo">₹</div>
+      <div>
+        <h1 class="lock-title">Auto Wealth OS</h1>
+        <p class="lock-sub">Fold Edition v6.1 • Zero-Trust Vault</p>
+      </div>
+    </div>
+
+    <div class="shield-badge" id="lockShieldBadge">🛡️ AES-GCM + Server-Verified Vault</div>
+
+    <!-- FACE ID UNLOCK PANEL (Shown when biometric vault is enrolled on this device) -->
+    <div id="faceIdPanel" style="display:none;margin-bottom:14px;">
+      <button type="button" class="btn-primary btn-faceid" id="faceIdUnlockBtn">🧬 Unlock with Face ID / Touch ID</button>
+      <button type="button" class="btn-outline" id="usePasswordInsteadBtn" style="margin-top:4px;">Use Vault Password Instead</button>
+    </div>
+
+    <!-- PASSWORD FORM -->
+    <form id="unlockForm" autocomplete="on">
+      <label class="sr-only" for="foldUser">Username</label>
+      <input id="foldUser" name="username" type="text" autocomplete="username" value="Auto Wealth OS" class="sr-only" readonly>
+
+      <label class="field-label" for="foldPassword">Vault Password</label>
+      <div class="pw-wrap">
+        <input id="foldPassword" name="password" type="password" class="input-box" placeholder="Enter your Vault Password" autocomplete="current-password" required>
+        <button type="button" class="pw-toggle" id="pwToggleBtn">Show</button>
+      </div>
+
+      <div class="remember-row">
+        <label><input type="checkbox" id="rememberChk" checked> Trust this device (14d session / 7d idle)</label>
+      </div>
+
+      <button type="submit" class="btn-primary" id="unlockBtn">🔓 Unlock Vault</button>
+    </form>
+
+    <div id="lockMsg" class="lock-msg"></div>
+
+    <div id="standaloneConfig" class="standalone-box" style="display:none;">
+      <button type="button" class="standalone-toggle" id="toggleConnBtn">⚙️ Standalone Server Connection (Cloudflare / GitHub Pages)</button>
+      <div id="connFields" style="display:none;margin-top:10px;" class="stack">
+        <input id="apiUrlInput" class="input-box" placeholder="Apps Script /exec URL" style="padding:10px 12px;font-size:12.5px;">
+        <input id="apiSecretInput" type="password" class="input-box" placeholder="Dedicated FOLD_APP_KEY (or WEBHOOK_SECRET)" style="padding:10px 12px;font-size:12.5px;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP SHELL (POPULATED ONLY POST-AUTH) ==================== -->
+<div id="appShell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand-dot">₹</div>
+        <div style="min-width:0;">
+          <div class="brand-name">Auto Wealth OS</div>
+          <div id="syncPill" class="status-pill"><span class="status-dot"></span><span id="syncText">Connecting…</span></div>
+        </div>
+      </div>
+
+      <nav class="top-nav" id="topNav">
+        <button type="button" data-tab="month" class="active">This Month</button>
+        <button type="button" data-tab="txns">Txns</button>
+        <button type="button" data-tab="trends">Trends</button>
+        <button type="button" data-tab="cards">Cards</button>
+        <button type="button" data-tab="wealth">Wealth</button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="securityBtn" title="Face ID & Security Settings">🛡️</button>
+        <button type="button" class="icon-btn" id="glossaryBtn" title="Metric Definitions & Glossary">?</button>
+        <button type="button" class="icon-btn" id="refreshBtn" title="Refresh live sheet">↻</button>
+        <button type="button" class="icon-btn" id="blurBtn" title="Toggle Privacy Blur">👁️</button>
+        <button type="button" class="icon-btn" id="themeBtn" title="Toggle Dark Mode">🌓</button>
+        <button type="button" class="icon-btn" id="lockNowBtn" title="Lock Vault">🔒</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: THIS MONTH (PRIMARY HOME) -->
+    <section id="view-month" class="view active">
+      <div id="faceIdPromptBanner" class="faceid-banner">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:13px;font-weight:800;">🧬 Enable 1-Tap Face ID on this device</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Encrypts your session in an AES-GCM vault locked by Apple Secure Enclave.</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-sm" id="bannerEnrollFaceId">Enable Face ID</button>
+          <button type="button" class="icon-btn" id="bannerDismissFaceId" style="height:28px;min-width:28px;font-size:11px;">✕</button>
+        </div>
+      </div>
+
+      <div class="month-bar">
+        <button type="button" class="month-btn" id="prevMonthBtn">‹ Prev</button>
+        <div class="month-center">
+          <div class="month-title" id="activeMonthTitle">Dec 2026</div>
+          <div class="month-sub" id="activeMonthSub">Monthly Spend Pulse</div>
+        </div>
+        <button type="button" class="month-btn" id="nextMonthBtn">Next ›</button>
+      </div>
+
+      <div class="card hero hero-month">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">
+              <span>Personal Net Spend</span>
+              <button type="button" class="info-btn" data-metric="personal_net_spend" aria-label="Explain Personal Net Spend">i</button>
+            </div>
+            <div class="hero-val num secret-num" id="mHeroSpend">₹0</div>
+          </div>
+          <div class="hero-pill" id="mHeroBudgetBadge">0% of budget</div>
+        </div>
+        <div class="hero-metrics">
+          <div class="hm-tile" data-metric="baseline_burn">
+            <div class="hm-label">Baseline Burn <span class="info-btn" aria-hidden="true">i</span></div>
+            <div class="hm-val num secret-num" id="mHeroBase">₹0</div>
+          </div>
+          <div class="hm-tile" data-metric="safe_daily_pace">
+            <div class="hm-label">Safe Daily Pace <span class="info-btn" aria-hidden="true">i</span></div>
+            <div class="hm-val num secret-num" id="mHeroPace">₹0/d</div>
+          </div>
+          <div class="hm-tile" data-metric="income_logged">
+            <div class="hm-label">Income Logged <span class="info-btn" aria-hidden="true">i</span></div>
+            <div class="hm-val num secret-num" id="mHeroIncome">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title-wrap"><h2 class="sec-title">Budget Health Pulse</h2><button type="button" class="info-btn" data-metric="budget_health" aria-label="Explain Budget Health">i</button></div>
+          <span class="sec-sub" id="mBudgetSub">Sorted by % used • Tap any category</span>
+        </div>
+        <div class="grid-2" id="mBudgetGrid"></div>
+        <button type="button" class="btn-outline" id="toggleAllBudgetsBtn" style="display:none;">Show all 12 categories</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="sec-head">
+            <div class="sec-title-wrap"><h2 class="sec-title">Life Event Tags</h2><button type="button" class="info-btn" data-metric="life_tags" aria-label="Explain Life Event Tags">i</button></div>
+            <span class="sec-sub">Tap tag to filter</span>
+          </div>
+          <div id="mTagsList"></div>
+        </div>
+        <div class="card">
+          <div class="sec-head">
+            <div class="sec-title-wrap"><h2 class="sec-title">Upcoming Bills & EMIs</h2><button type="button" class="info-btn" data-metric="upcoming_bills" aria-label="Explain Upcoming Bills">i</button></div>
+            <span class="sec-sub" id="mBillsSub"></span>
+          </div>
+          <div id="mBillsList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <h2 class="sec-title" id="mRecentTitle">Recent Spends</h2>
+          <button type="button" class="link-btn" id="mSeeAllTxnsBtn">See all →</button>
+        </div>
+        <div id="mRecentList"></div>
+      </div>
+
+      <div class="nw-glance" id="nwGlanceBar">
+        <div style="min-width:0;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;">💎 Net Worth Snapshot</div>
+          <div style="font-size:15px;font-weight:800;margin-top:2px;" class="num secret-num" id="nwGlanceVal">₹0</div>
+          <div style="font-size:11.5px;color:var(--muted);" class="num secret-num" id="nwGlanceSub">Assets ₹0 • Liabilities ₹0</div>
+        </div>
+        <span style="font-size:13px;font-weight:800;color:var(--accent);flex-shrink:0;">Wealth →</span>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRANSACTIONS (SMART AUTOCOMPLETE + MULTI-PERIOD SLICERS) -->
+    <section id="view-txns" class="view">
+      <div class="pill-row" id="datePills">
+        <button type="button" class="pill active" data-range="all">All Time</button>
+        <button type="button" class="pill" data-range="this_month">This Month</button>
+        <button type="button" class="pill" data-range="last_month">Last Month</button>
+        <button type="button" class="pill" data-range="this_quarter">This Quarter</button>
+        <button type="button" class="pill" data-range="30d">Last 30D</button>
+        <button type="button" class="pill" data-range="custom">Custom</button>
+      </div>
+      <div class="custom-range" id="customRangeBar">
+        <input type="date" id="customStart">
+        <input type="date" id="customEnd">
+      </div>
+
+      <div class="filter-grid">
+        <div class="search-wrap span-2">
+          <input id="txSearch" placeholder="Search merchant (e.g. 'so' → South Kitchen Cafe)…" autocomplete="off">
+          <button type="button" class="search-clear" id="txSearchClear" aria-label="Clear search">✕</button>
+          <div class="ac-menu" id="txSuggestMenu"></div>
+        </div>
+        <select id="txType"><option value="">All Types</option></select>
+        <select id="txCat"><option value="">All Categories</option></select>
+        <select id="txAcct"><option value="">All Accounts</option></select>
+      </div>
+      <div class="grid-3" id="txSummaryBar"></div>
+      <div class="card" id="txTimeline"></div>
+    </section>
+
+    <!-- TAB 3: TRENDS & SUBSCRIPTIONS -->
+    <section id="view-trends" class="view">
+      <div class="pill-row" id="horizonPills">
+        <button type="button" class="pill active" data-horizon="wow">Week-on-Week (WoW)</button>
+        <button type="button" class="pill" data-horizon="mom">Month-on-Month (MoM)</button>
+        <button type="button" class="pill" data-horizon="qoq">Quarter-on-Quarter (QoQ)</button>
+      </div>
+      <div class="filter-grid" style="grid-template-columns:1fr 1fr;">
+        <select id="trendCatFilter"><option value="">All Categories</option></select>
+        <select id="trendTagFilter"><option value="">All Event Tags</option></select>
+      </div>
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title-wrap"><h2 class="sec-title" id="trendChartTitle">Rolling Weekly Spend</h2><button type="button" class="info-btn" data-metric="trends_horizon" aria-label="Explain Trends">i</button></div>
+          <span class="sec-sub">Scroll chart on small screens</span>
+        </div>
+        <div class="chart-scroll"><div class="chart-inner" id="trendChartWrap"><canvas id="trendCanvas"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="sec-head"><h2 class="sec-title">Period Breakdown</h2><span class="sec-sub" id="trendSub"></span></div>
+        <div id="trendCardsList"></div>
+      </div>
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title-wrap"><h2 class="sec-title">Active Subscriptions</h2><button type="button" class="info-btn" data-metric="subscriptions" aria-label="Explain Subscriptions">i</button></div>
+          <span class="sec-sub" id="subsSub"></span>
+        </div>
+        <div id="trendsSubsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CARDS & REWARDS -->
+    <section id="view-cards" class="view">
+      <div class="grid-4" id="cardsKpis"></div>
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title-wrap"><h2 class="sec-title">Annual Fee Waiver Tracker</h2><button type="button" class="info-btn" data-metric="prior_adj" aria-label="Explain Fee Waivers & Prior Adj">i</button></div>
+          <span class="sec-sub">Edit Prior Adj & save to Sheet</span>
+        </div>
+        <div class="grid-2" id="waiverGrid"></div>
+      </div>
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title-wrap"><h2 class="sec-title">Reward Points & Loyalty Vault</h2><button type="button" class="info-btn" data-metric="rewards_vault" aria-label="Explain Rewards Vault">i</button></div>
+          <span class="sec-sub">Update verified balance anytime</span>
+        </div>
+        <div class="grid-2" id="rewardsGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: WEALTH (NET WORTH HERO + PORTFOLIO) -->
+    <section id="view-wealth" class="view">
+      <div class="card hero">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">
+              <span id="nwLabel">Liquid & Invested Net Worth</span>
+              <button type="button" class="info-btn" data-metric="net_worth" aria-label="Explain Net Worth">i</button>
+            </div>
+            <div class="hero-val num secret-num" id="heroNW">₹0</div>
+          </div>
+          <label class="hero-toggle">
+            <input type="checkbox" id="homeEquityToggle"> + Est. Home Value (₹1.25 Cr)
+          </label>
+        </div>
+        <div class="hero-metrics">
+          <div class="hm-tile" data-metric="gross_assets">
+            <div class="hm-label">Gross Assets <span class="info-btn" aria-hidden="true">i</span></div>
+            <div class="hm-val num secret-num" id="heroAssets">₹0</div>
+          </div>
+          <div class="hm-tile" data-metric="liabilities">
+            <div class="hm-label">Liabilities <span class="info-btn" aria-hidden="true">i</span></div>
+            <div class="hm-val num secret-num" id="heroLiab">₹0</div>
+          </div>
+          <div class="hm-tile" data-metric="unrealized_pl">
+            <div class="hm-label">Unrealized P/L <span class="info-btn" aria-hidden="true">i</span></div>
+            <div class="hm-val num secret-num" id="heroPL">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="sec-head">
+            <div class="sec-title-wrap"><h2 class="sec-title">Asset Allocation</h2><button type="button" class="info-btn" data-metric="asset_allocation" aria-label="Explain Asset Allocation">i</button></div>
+            <span class="sec-sub">Live Mix</span>
+          </div>
+          <div class="chart-box-sm" id="allocChartWrap"><canvas id="allocCanvas"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="sec-head">
+            <div class="sec-title-wrap"><h2 class="sec-title">Rebalance Guardrails</h2><button type="button" class="info-btn" data-metric="rebalance_guardrails" aria-label="Explain Rebalance Guardrails">i</button></div>
+            <span class="sec-sub">Target vs Actual</span>
+          </div>
+          <div id="allocList"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title-wrap"><h2 class="sec-title">Loans & Revolving Liabilities</h2><button type="button" class="info-btn" data-metric="liabilities" aria-label="Explain Liabilities">i</button></div>
+          <span class="sec-sub" id="liabSub"></span>
+        </div>
+        <div class="grid-2" id="liabGrid"></div>
+      </div>
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title-wrap"><h2 class="sec-title">Portfolio Holdings</h2><button type="button" class="info-btn" data-metric="portfolio_holdings" aria-label="Explain Portfolio Holdings">i</button></div>
+          <span class="sec-sub" id="holdCountSub"></span>
+        </div>
+        <div class="filter-grid" style="margin-bottom:10px;">
+          <input id="holdSearch" class="span-2" placeholder="Search fund, stock, ticker…">
+          <select id="holdClass"><option value="">All Asset Classes</option></select>
+          <select id="holdSort"><option value="val">Sort: Value</option><option value="pl">Sort: P/L (₹)</option><option value="name">Sort: Name</option></select>
+        </div>
+        <div id="holdingsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button type="button" data-tab="month" class="active"><span class="ic">📅</span><span class="lbl">Month</span></button>
+    <button type="button" data-tab="txns"><span class="ic">🧾</span><span class="lbl">Txns</span></button>
+    <button type="button" data-tab="trends"><span class="ic">📈</span><span class="lbl">Trends</span></button>
+    <button type="button" data-tab="cards"><span class="ic">💳</span><span class="lbl">Cards</span></button>
+    <button type="button" data-tab="wealth"><span class="ic">💎</span><span class="lbl">Wealth</span></button>
+  </nav>
+</div>
+
+<!-- TRANSACTION DETAIL MODAL -->
+<div id="txModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sec-head" style="margin-bottom:10px;">
+      <h2 class="sec-title" id="txModalTitle">Transaction Detail</h2>
+      <button type="button" class="icon-btn" id="txModalClose">✕</button>
+    </div>
+    <div id="txModalBody"></div>
+  </div>
+</div>
+
+<!-- FOLD-STYLE METRIC EXPLAINER / GLOSSARY SHEET -->
+<div id="metricSheet" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sec-head" style="margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;">
+        <h2 class="sec-title" id="msTitle" style="font-size:16px;">Metric Guide</h2>
+        <span class="badge b-blue" id="msBadge">Info</span>
+      </div>
+      <button type="button" class="icon-btn" id="msClose">✕</button>
+    </div>
+    <div id="msContent"></div>
+  </div>
+</div>
+
+<!-- SECURITY & FACE ID SETTINGS SHEET -->
+<div id="securitySheet" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sec-head" style="margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <h2 class="sec-title" style="font-size:16px;">🛡️ Vault Security & Face ID</h2>
+        <span class="badge b-green" id="secModeBadge">Protected</span>
+      </div>
+      <button type="button" class="icon-btn" id="secClose">✕</button>
+    </div>
+    <div id="secSheetBody"></div>
+  </div>
+</div>
+
+<!-- DESKTOP HOVER TOOLTIP -->
+<div id="hoverTip"></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+  const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+  const HOME_EQUITY_EST = 12500000;
+  let STATE = null;
+  let ACTIVE_TAB = 'month';
+  let SELECTED_YM = '';
+  let AVAILABLE_YMS = [];
+  let SHOW_ALL_BUDGETS = false;
+  let DATE_RANGE = 'all';
+  let HORIZON = 'wow';
+  let FILTER_TAG = '';
+  let TX_LIMIT = 100;
+  let HOLD_LIMIT = 60;
+  let IS_SYNCING = false;
+  let TREND_CHART = null;
+  let ALLOC_CHART = null;
+  let POLL_TIMER = null;
+  let IDLE_TIMER = null;
+  let LOCK_COUNTDOWN = null;
+  let HIDDEN_AT = 0;
+  let AC_ITEMS = [];
+  let AC_HL = -1;
+  let BIOMETRIC_SUPPORTED = false;
+  let IS_BIO_BUSY = false;
+  const MEM = { token: '', apiUrl: '', apiSecret: '', expiresAt: 0 };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const inr = n => {
+    const v = Number(n) || 0;
+    const sign = v < 0 ? '-' : '';
+    return sign + '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
+  };
+  const inrShort = n => {
+    const v = Number(n) || 0, a = Math.abs(v), s = v < 0 ? '-' : '';
+    if (a >= 10000000) return s + '₹' + (a/10000000).toFixed(2) + ' Cr';
+    if (a >= 100000) return s + '₹' + (a/100000).toFixed(2) + ' L';
+    return inr(v);
+  };
+  const fmtLocalISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const lastDayOfMonthISO = ym => {
+    if (!ym || ym.length < 7) return fmtLocalISO(new Date());
+    const y = Number(ym.slice(0,4)), m = Number(ym.slice(5,7));
+    if (!y || !m) return fmtLocalISO(new Date());
+    const lastD = new Date(y, m, 0).getDate();
+    return `${y}-${String(m).padStart(2,'0')}-${String(lastD).padStart(2,'0')}`;
+  };
+  const fmtMonthPretty = ym => {
+    if (!ym || ym.length < 7) return ym || '';
+    const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${names[Math.max(0, Number(ym.slice(5,7)) - 1)] || ''} ${ym.slice(0,4)}`;
+  };
+  const effAmt = t => {
+    const raw = Number(t.amount) || 0;
+    const rec = Math.min(Math.max(0, Number(t.recovered) || 0), Math.max(0, raw));
+    return raw - rec;
+  };
+  function toast(msg){
+    const el = $('toast'); el.textContent = msg; el.style.display = 'block';
+    clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 2600);
+  }
+  function getDeviceLabel(){
+    const ua = navigator.userAgent || '';
+    if (/iPhone/i.test(ua)) return 'iPhone Safari PWA';
+    if (/iPad/i.test(ua)) return 'iPad Safari';
+    if (/Macintosh/i.test(ua)) return 'macOS Browser';
+    if (/Android/i.test(ua)) return 'Android Browser';
+    return 'Desktop Browser';
+  }
+
+  // ==================== SAFE STORAGE + AES-GCM INDEXEDDB BIOMETRIC VAULT ====================
+  function safeGet(k){ try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } }
+  function safeSet(k, v){ try { localStorage.setItem(k, v); } catch (_) {} }
+  function safeDel(k){ try { localStorage.removeItem(k); } catch (_) {} try { sessionStorage.removeItem(k); } catch (_) {} }
+
+  function b64uEncode(buf){
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function b64uDecode(str){
+    const pad = str.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((str.length + 3) % 4);
+    const bin = atob(pad);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+
+  const VaultDB = {
+    open(){
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open('FoldVaultDB_v6', 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('keys')) req.result.createObjectStore('keys'); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async saveKey(key){
+      const db = await this.open();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('keys', 'readwrite');
+        tx.objectStore('keys').put(key, 'aes_vault_key');
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => rej(tx.error);
+      });
+    },
+    async loadKey(){
+      const db = await this.open();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('keys', 'readonly');
+        const req = tx.objectStore('keys').get('aes_vault_key');
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => rej(req.error);
+      });
+    },
+    async clear(){
+      try {
+        const db = await this.open();
+        const tx = db.transaction('keys', 'readwrite');
+        tx.objectStore('keys').delete('aes_vault_key');
+      } catch (_) {}
+    }
+  };
+
+  async function detectBiometrics(){
+    if (IS_GAS || !window.PublicKeyCredential || !navigator.credentials || !window.crypto || !crypto.subtle) return false;
+    try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); }
+    catch (_) { return false; }
+  }
+
+  function hasBioVault(){
+    return Boolean(safeGet('fold_bio_cred') && safeGet('fold_vault_blob'));
+  }
+
+  async function encryptAndStoreVault(payloadObj){
+    let key = await VaultDB.loadKey();
+    if (!key) {
+      key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      await VaultDB.saveKey(key);
+    }
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const encoded = new TextEncoder().encode(JSON.stringify(payloadObj));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+    safeSet('fold_vault_blob', JSON.stringify({ iv: b64uEncode(iv), ct: b64uEncode(ct) }));
+    // Strictly remove plaintext session token from storage (keep least-privilege apiUrl + FOLD_APP_KEY for password fallback!)
+    safeDel('fold_token');
+  }
+
+  async function decryptVault(){
+    const raw = safeGet('fold_vault_blob');
+    if (!raw) return null;
+    const key = await VaultDB.loadKey();
+    if (!key) return null;
+    const parsed = JSON.parse(raw);
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64uDecode(parsed.iv) }, key, b64uDecode(parsed.ct));
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  }
+
+  async function enrollBiometricFaceId(){
+    if (!BIOMETRIC_SUPPORTED) throw new Error('Face ID / Touch ID requires hosting FoldApp on HTTPS (Cloudflare / GitHub Pages).');
+    IS_BIO_BUSY = true;
+    try {
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      const userId = crypto.getRandomValues(new Uint8Array(16));
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: 'Auto Wealth OS' },
+          user: { id: userId, name: 'vault-owner', displayName: 'Auto Wealth OS Vault' },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+          authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+          timeout: 60000
+        }
+      });
+      if (!cred || !cred.rawId) throw new Error('Biometric registration cancelled.');
+      safeSet('fold_bio_cred', b64uEncode(cred.rawId));
+      await encryptAndStoreVault({
+        token: MEM.token,
+        apiUrl: MEM.apiUrl,
+        apiSecret: MEM.apiSecret,
+        expiresAt: MEM.expiresAt
+      });
+      safeSet('fold_bio_dismissed', '1');
+      return true;
+    } finally {
+      IS_BIO_BUSY = false;
+    }
+  }
+
+  async function verifyBiometricAndUnwrap(){
+    const credB64 = safeGet('fold_bio_cred');
+    if (!credB64) throw new Error('Face ID is not enrolled on this device.');
+    IS_BIO_BUSY = true;
+    try {
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge,
+          allowCredentials: [{ id: b64uDecode(credB64), type: 'public-key' }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+      if (!assertion) throw new Error('Biometric verification failed.');
+      const vault = await decryptVault();
+      if (!vault || !vault.token) throw new Error('Vault unreadable — please unlock once with your password.');
+      MEM.token = vault.token;
+      if (vault.apiUrl) MEM.apiUrl = vault.apiUrl;
+      if (vault.apiSecret) MEM.apiSecret = vault.apiSecret;
+      MEM.expiresAt = vault.expiresAt || 0;
+      return vault;
+    } finally {
+      IS_BIO_BUSY = false;
+    }
+  }
+
+  async function clearBiometricVaultOnly(){
+    safeDel('fold_bio_cred');
+    safeDel('fold_vault_blob');
+    safeDel('fold_token');
+    MEM.token = '';
+    await VaultDB.clear();
+  }
+
+  async function disableBiometrics(keepSession, wipeConn){
+    safeDel('fold_bio_cred');
+    safeDel('fold_vault_blob');
+    await VaultDB.clear();
+    if (!keepSession) {
+      safeDel('fold_token');
+      MEM.token = '';
+    }
+    if (wipeConn) {
+      safeDel('fold_api_url');
+      safeDel('fold_api_secret');
+      MEM.apiUrl = ''; MEM.apiSecret = '';
+      if ($('apiUrlInput')) $('apiUrlInput').value = '';
+      if ($('apiSecretInput')) $('apiSecretInput').value = '';
+    }
+  }
+
+  function getActiveToken(){
+    if (MEM.token) return MEM.token;
+    try { return localStorage.getItem('fold_token') || sessionStorage.getItem('fold_token') || ''; }
+    catch (_) { return ''; }
+  }
+  function savePlainSession(tok, remember, expiresAt){
+    MEM.token = tok;
+    MEM.expiresAt = expiresAt || 0;
+    if (hasBioVault()) {
+      encryptAndStoreVault({ token: MEM.token, apiUrl: MEM.apiUrl, apiSecret: MEM.apiSecret, expiresAt: MEM.expiresAt }).catch(() => {});
+      return;
+    }
+    safeDel('fold_token');
+    try {
+      if (remember) localStorage.setItem('fold_token', tok);
+      else sessionStorage.setItem('fold_token', tok);
+    } catch (_) {}
+  }
+
+  // Auto-lock & Inactivity Guard
+  function getAutoLockMinutes(){
+    const v = safeGet('fold_autolock_min');
+    return v === '' ? 5 : Number(v);
+  }
+  function resetIdleTimer(){
+    clearTimeout(IDLE_TIMER);
+    if (!STATE) return;
+    const mins = getAutoLockMinutes();
+    if (mins > 0) {
+      IDLE_TIMER = setTimeout(() => softLockVault('Auto-locked after inactivity. Unlock to resume.'), mins * 60 * 1000);
+    }
+  }
+  ['pointerdown','keydown','scroll'].forEach(ev => window.addEventListener(ev, resetIdleTimer, { passive: true }));
+
+  // App-switcher privacy shield + background auto-lock (never triggers on native <select>/date pickers or Face ID modal!)
+  document.addEventListener('visibilitychange', () => {
+    if (IS_BIO_BUSY) return;
+    if (document.hidden) {
+      HIDDEN_AT = Date.now();
+      if (STATE) $('privacyCurtain').classList.add('show');
+    } else {
+      $('privacyCurtain').classList.remove('show');
+      if (!STATE) return;
+      const mins = getAutoLockMinutes();
+      const awayMs = HIDDEN_AT ? (Date.now() - HIDDEN_AT) : 0;
+      if (mins === 0 || (mins > 0 && awayMs >= mins * 60 * 1000)) {
+        softLockVault('Vault auto-locked while in background.');
+      } else if (getActiveToken()) {
+        refreshLiveData(true);
+      }
+    }
+  });
+
+  // ==================== SERVER BRIDGE ====================
+  function callServer(fnName, args, postPayload){
+    return new Promise((resolve, reject) => {
+      if (IS_GAS) {
+        const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+        runner[fnName].apply(runner, args || []);
+      } else {
+        const url = (MEM.apiUrl || $('apiUrlInput').value || safeGet('fold_api_url')).trim();
+        const secret = (MEM.apiSecret || $('apiSecretInput').value || safeGet('fold_api_secret')).trim();
+        if (!url || !secret) return reject(new Error('Enter your Apps Script /exec URL and Dedicated Fold App Key under Standalone Server Connection.'));
+        if (/\/dev(\?|$)/i.test(url)) return reject(new Error('You pasted a /dev test URL. Use your deployed /exec URL from Manage deployments.'));
+        if (!/^https:\/\/script\.google\.com\//i.test(url)) return reject(new Error('Server URL must start with https://script.google.com/'));
+        MEM.apiUrl = url; MEM.apiSecret = secret;
+        safeSet('fold_api_url', url);
+        safeSet('fold_api_secret', secret);
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ secret, deviceLabel: getDeviceLabel() }, postPayload))
+        }).then(async r => {
+          const text = await r.text();
+          if (!r.ok) throw new Error(`Server HTTP ${r.status}`);
+          try { return JSON.parse(text); }
+          catch (_) { throw new Error('Unexpected non-JSON response from Apps Script. Check your /exec URL.'); }
+        }).then(resolve).catch(reject);
+      }
+    });
+  }
+
+  // ==================== METRIC DEFINITIONS (23 FOLD-STYLE EXPLAINERS) ====================
+  const METRIC_GUIDE = {
+    personal_net_spend: {
+      title: 'Personal Net Spend',
+      cat: 'This Month',
+      short: 'True living expenses minus refunds and split/work recoveries.',
+      desc: 'What you actually spent on living in the selected month or date window. Excludes Credit Card Bill Transfers, Investments, and Income Taxes so you never double-count card swipes when paying your bill.',
+      formula: 'SUM(Expenses) − SUM(Refunds) − SUM(Recovered Splits/Claims)',
+      tip: 'Use the ‹ Prev / Next › month arrows at the top of This Month to compare spending across months in one tap.',
+      related: ['baseline_burn', 'safe_daily_pace', 'budget_health'],
+      live: () => {
+        const m = getMonthStats(SELECTED_YM);
+        return `${fmtMonthPretty(SELECTED_YM)} (${m.livingCount} txns): <b>${inr(m.netLiving)}</b><br>Baseline: <b>${inr(m.baseline)}</b> | Life Events: <b>${inr(m.netLiving - m.baseline)}</b>`;
+      }
+    },
+    baseline_burn: {
+      title: 'Baseline Burn',
+      cat: 'This Month',
+      short: 'Everyday recurring lifestyle spend excluding lumpy one-off spikes.',
+      desc: 'Isolates your core day-to-day spending tagged "Baseline" (food, groceries, utilities, everyday shopping, UPI) while stripping out one-off events like Travel, Maternity/Baby, or Home Setup.',
+      formula: 'SUM(Expenses − Refunds − Recovered) WHERE EventTag = "Baseline"',
+      tip: 'Use 6–12× your monthly Baseline Burn to size your Emergency Fund accurately without travel spikes inflating the target.',
+      related: ['personal_net_spend', 'life_tags', 'trends_horizon'],
+      live: () => {
+        const m = getMonthStats(SELECTED_YM);
+        const share = m.netLiving > 0 ? Math.round((m.baseline / m.netLiving) * 100) : 0;
+        return `${fmtMonthPretty(SELECTED_YM)} Baseline Burn: <b>${inr(m.baseline)}</b> (${share}% of Personal Net Spend)`;
+      }
+    },
+    safe_daily_pace: {
+      title: 'Safe Daily Pace',
+      cat: 'This Month',
+      short: 'How much you can spend per remaining day while staying under budget.',
+      desc: 'Sums the remaining budget headroom across all under-budget categories and divides by the days left in the active month. For closed past months, displays Month Closed.',
+      formula: 'SUM(MAX(0, Category Budget − Month Spend)) ÷ Days Remaining in Month',
+      tip: 'Checking Safe Daily Pace before weekend plans tells you instantly whether your remaining budget has room.',
+      related: ['budget_health', 'personal_net_spend'],
+      live: () => {
+        const m = getMonthStats(SELECTED_YM);
+        return m.isCurrentMonth
+          ? `Remaining Budget Headroom: <b>${inr(m.headroom)}</b> across <b>${m.daysLeft}</b> day(s) left = <b>${inr(m.safeDailyPace)}/day</b>`
+          : `${fmtMonthPretty(SELECTED_YM)} is a closed month (Total Budget: <b>${inr(m.totalBudget)}</b> vs Spend: <b>${inr(m.netLiving)}</b>).`;
+      }
+    },
+    income_logged: {
+      title: 'Income Logged',
+      cat: 'This Month',
+      short: 'Salary, dividends, bank interest, and other bank inflows.',
+      desc: 'Total positive money credited into your bank accounts from Salary, Dividends, Interest, Bonuses, and OtherIncome. Refunds are excluded so they reduce spend rather than inflating income.',
+      formula: 'SUM(Transactions) WHERE Type = "Income"',
+      tip: 'When Income is logged, Savings Rate = (Income − Personal Net Spend) ÷ Income.',
+      related: ['personal_net_spend', 'investments_flow'],
+      live: () => {
+        const m = getMonthStats(SELECTED_YM);
+        const sr = m.income > 0 ? Math.round(((m.income - m.netLiving) / m.income) * 100) + '%' : 'N/A';
+        return `${fmtMonthPretty(SELECTED_YM)} Income: <b>${inr(m.income)}</b> • Savings Rate: <b>${sr}</b>`;
+      }
+    },
+    investments_flow: {
+      title: 'Investments Outflow',
+      cat: 'Cashflow',
+      short: 'Capital moved into SIPs, mutual funds, stocks, or retirement.',
+      desc: 'Money transferred out of bank accounts to build wealth (MF SIPs, equity buys, NPS/EPF). Separated from living expenses because investing converts cash into assets.',
+      formula: 'SUM(Transactions) WHERE Type = "Investment"',
+      tip: 'Consistent monthly investing plus positive portfolio returns compound your Net Worth.',
+      related: ['income_logged', 'gross_assets'],
+      live: () => {
+        const m = getMonthStats(SELECTED_YM);
+        return `${fmtMonthPretty(SELECTED_YM)} Investment Outflow: <b>${inr(m.invest)}</b>`;
+      }
+    },
+    budget_health: {
+      title: 'Monthly Budget Health',
+      cat: 'This Month',
+      short: 'Each category spent vs. your Google Sheet Dashboard monthly cap.',
+      desc: 'Sorted by % Used descending so tight or exceeded categories appear first. Green = under 80%, Amber = 80–100%, Red = over 100%. Tap any category card to view its exact transactions.',
+      formula: '% Used = (Month Category Net Spend ÷ Dashboard!B10:B21 Cap) × 100',
+      tip: 'Edit Column B (B10:B21) on your Google Sheet Dashboard tab to adjust any cap (set to 0 to mute alerts for lumpy categories).',
+      related: ['safe_daily_pace', 'personal_net_spend'],
+      live: () => {
+        const m = getMonthStats(SELECTED_YM);
+        return `Total Monthly Budget: <b>${inr(m.totalBudget)}</b> • ${fmtMonthPretty(SELECTED_YM)} Spend: <b>${inr(m.netLiving)}</b>`;
+      }
+    },
+    life_tags: {
+      title: 'Life Event Tags',
+      cat: 'This Month',
+      short: 'Separates everyday Baseline spend from Travel, Baby, Car & Home projects.',
+      desc: 'Groups spending into macro life buckets so major one-off projects don\'t obscure your regular monthly cost of living.',
+      formula: 'SUM(Personal Net Spend) grouped by EventTag',
+      tip: 'Tap any Life Event Tag row to jump straight to Transactions filtered for that month and tag.',
+      related: ['baseline_burn', 'personal_net_spend'],
+      live: () => `Showing tag distribution for <b>${fmtMonthPretty(SELECTED_YM)}</b>.`
+    },
+    upcoming_bills: {
+      title: 'Upcoming Card Bills & EMIs',
+      cat: 'This Month',
+      short: 'Open credit card statements due soon plus fixed monthly loan EMIs.',
+      desc: 'Combines open credit card statements (Unpaid / Pending / Mismatch Review) parsed from Gmail with your fixed monthly Home & Car Loan EMIs.',
+      formula: 'Open CardBills (Total Due) + Active Monthly Loan EMIs',
+      tip: 'When you pay a card bill via CRED or netbanking, the 11:35 PM nightly maintenance script reconciles it and flips the status to Paid automatically.',
+      related: ['card_transfers', 'liabilities'],
+      live: () => {
+        const bills = ((STATE && STATE.bills) || []).filter(b => !/^paid$/i.test(b.status || ''));
+        const emis = ((STATE && STATE.liabilities) || []).filter(l => (l.emi || 0) > 0);
+        return `Open Card Bills (${bills.length}): <b>${inr(bills.reduce((a,b)=>a+(b.totalDue||0),0))}</b><br>Monthly Loan EMIs (${emis.length}): <b>${inr(emis.reduce((a,l)=>a+(l.emi||0),0))}</b>`;
+      }
+    },
+    card_transfers: {
+      title: 'Credit Card Bill Transfers',
+      cat: 'Transactions',
+      short: 'Bank-to-card repayments (CRED / NEFT) excluded from spending.',
+      desc: 'Payments made from your bank account to settle card bills. Because each card swipe was already logged when you spent it, repayments are marked Transfer to prevent double-counting.',
+      formula: 'SUM(Transactions) WHERE Type = "Transfer"',
+      tip: 'Transfers also automatically reconcile open statements in CardBills (supporting both exact and split 2–3 payment CRED matches).',
+      related: ['personal_net_spend', 'upcoming_bills'],
+      live: () => {
+        const trfs = ((STATE && STATE.transactions) || []).filter(t => t.type === 'Transfer');
+        return `Total CC Bill Transfers logged: <b>${inr(trfs.reduce((a,t)=>a+(t.amount||0),0))}</b> (${trfs.length} payments)`;
+      }
+    },
+    trends_horizon: {
+      title: 'WoW / MoM / QoQ Spend Trends',
+      cat: 'Trends',
+      short: 'Personal Net Spend vs. Baseline across rolling weeks, months & quarters.',
+      desc: 'Blue bars show total Personal Net Spend per period; the green line tracks Baseline Burn. Badges show period-over-period % change.',
+      formula: 'Period Δ % = (Current − Previous) ÷ Previous × 100',
+      tip: 'Use the Category & Event Tag dropdowns above the chart to track a single habit (like Food or Fuel) over 12 weeks.',
+      related: ['baseline_burn', 'budget_health'],
+      live: () => `Active Horizon: <b>${HORIZON.toUpperCase()}</b> • Filters: <b>${$('trendCatFilter').value || 'All Categories'}</b> / <b>${$('trendTagFilter').value || 'All Tags'}</b>`
+    },
+    subscriptions: {
+      title: 'Active Subscriptions',
+      cat: 'Trends',
+      short: 'Auto-detected recurring memberships and normalized monthly run-rate.',
+      desc: 'Recurring charges detected from Transactions (Netflix, Spotify, Jio, salon, annual insurance). Annual plans are divided by 12 to show true monthly burn.',
+      formula: 'SUM(Monthly Plans) + SUM(Annual Plans ÷ 12)',
+      tip: 'Auto Wealth OS scans for new subscriptions automatically on the 1st of every month at 8:00 AM IST.',
+      related: ['baseline_burn', 'upcoming_bills'],
+      live: () => {
+        const subs = ((STATE && STATE.subscriptions) || []).filter(x => !/cancel|inactive/i.test(x.status || ''));
+        const mo = subs.reduce((a,x) => a + (/annual/i.test(x.cycle) ? x.amount/12 : x.amount), 0);
+        return `<b>${subs.length}</b> active subscriptions averaging <b>${inr(mo)}/mo</b> (<b>${inr(mo*12)}/yr</b>).`;
+      }
+    },
+    fees_at_risk: {
+      title: 'Annual Fees at Risk',
+      cat: 'Cards',
+      short: 'Renewal fees (incl. 18% GST) on waivable cards not yet at target.',
+      desc: 'Renewal fees charged unless you reach the spend waiver target before each card\'s anniversary end date. Excludes Lifetime Free and non-waivable Milestone cards.',
+      formula: 'SUM(Fee incl. 18% GST) WHERE Fee > 0 AND Target > 0 AND Spend < Target',
+      tip: 'Never overspend just to chase a small fee waiver unless you already have planned expenses.',
+      related: ['fees_saved', 'waiver_spend_left', 'prior_adj'],
+      live: () => `Waivable Fees at Risk: <b>${inr(((STATE && STATE.summary) || {}).waivableFeesAtRisk || 0)}</b>`
+    },
+    fees_saved: {
+      title: 'Annual Fees Saved / Waived',
+      cat: 'Cards',
+      short: 'Renewal fees (incl. 18% GST) already waived via qualifying spend.',
+      desc: 'Annual fees where your Total Qualifying Spend in the current card cycle has met or exceeded the bank\'s waiver threshold.',
+      formula: 'SUM(Fee incl. 18% GST) WHERE Target > 0 AND Qualifying Spend ≥ Target',
+      tip: 'Once a card hits 100% waived, route incremental spend to another card working toward its waiver or milestone.',
+      related: ['fees_at_risk', 'waiver_spend_left'],
+      live: () => `Fees Waived This Cycle: <b>${inr(((STATE && STATE.summary) || {}).feesWaived || 0)}</b>`
+    },
+    waiver_spend_left: {
+      title: 'Remaining Waiver Spend Needed',
+      cat: 'Cards',
+      short: 'Additional spend needed across only fee-bearing waivable cards.',
+      desc: 'Excludes Lifetime Free cards (Amazon Pay ICICI, IndusInd, Kotak) and non-waivable Milestone cards so this gap stays accurate.',
+      formula: 'SUM(MAX(0, Waiver Target − Qualifying Spend)) across waivable cards',
+      tip: 'Enter any pre-July 2026 card spend in "Prior Adj (₹)" and tap Save to update your Sheet immediately.',
+      related: ['fees_at_risk', 'prior_adj'],
+      live: () => {
+        const cards = ((STATE && STATE.cards) || []).filter(c => (c.remainingSpend || 0) > 0 && (c.feeInclGst || 0) > 0);
+        return cards.length ? cards.map(c => `${esc(c.name)}: <b>${inr(c.remainingSpend)}</b> left (saves ${inr(c.feeInclGst)})`).join('<br>') : 'All waivable cards have hit target!';
+      }
+    },
+    prior_adj: {
+      title: 'Annual Fee Waiver & Prior Adj (₹)',
+      cat: 'Cards',
+      short: 'Manual adjustment for qualifying spend before SMS tracking started.',
+      desc: 'Qualifying Spend = Logged Cycle Spend + Prior Adj (₹). Saving writes directly to Column J of Card_Rewards_Fees in your Google Sheet.',
+      formula: 'Qualifying Spend = Logged Spend in Cycle + Prior / Manual Spend Adj',
+      tip: 'Reset Prior Adj to 0 once a card starts a brand-new anniversary year.',
+      related: ['waiver_spend_left', 'fees_at_risk'],
+      live: () => `Tracking <b>${((STATE && STATE.cards) || []).length}</b> credit cards with two-way Google Sheet sync.`
+    },
+    rewards_vault: {
+      title: 'Reward Points & Loyalty Vault',
+      cat: 'Cards',
+      short: 'Consolidated rupee value of all your points, miles & cashback.',
+      desc: 'Combines verified balances (auto-synced daily at 8:30 AM IST from Marriott Bonvoy, Amazon Pay ICICI & SBI Rewardz emails) plus estimated post-verification points earned from new spend.',
+      formula: '(Verified Points + Est. New Points − Redeemed) × Est. Value / Point (₹)',
+      tip: 'Tap Save next to any card\'s Points field to update your Sheet and reset its Last Verified Date to today.',
+      related: ['fees_at_risk', 'prior_adj'],
+      live: () => {
+        const s = (STATE && STATE.summary) || {};
+        return `Total Points: <b>${(s.totalVerifiedPoints || 0).toLocaleString('en-IN')} pts</b> • Est. Value: <b>${inr(s.totalRewardValue || 0)}</b>`;
+      }
+    },
+    net_worth: {
+      title: 'Liquid & Invested Net Worth',
+      cat: 'Wealth',
+      short: 'Total bank cash + investments minus all loans & credit card dues.',
+      desc: 'Your real-time net financial position. Toggle "+ Est. Home Value" to include your apartment equity alongside your liquid and market-linked portfolio.',
+      formula: 'Liquid Cash + Portfolio Holdings (+ Est. Home if toggled) − Total Liabilities',
+      tip: 'Track liquid-only Net Worth to measure financial freedom independent of your primary residence.',
+      related: ['gross_assets', 'liabilities', 'unrealized_pl'],
+      live: () => {
+        const s = (STATE && STATE.summary) || {};
+        const inc = $('homeEquityToggle') && $('homeEquityToggle').checked;
+        const homeAdd = inc ? HOME_EQUITY_EST : 0;
+        const nw = (s.grossAssets || 0) + homeAdd - (s.totalLiabilities || 0);
+        return `Cash <b>${inrShort(s.liquidCash || 0)}</b> + Portfolio <b>${inrShort(s.investmentsTotal || 0)}</b>${inc ? ` + Home <b>${inrShort(homeAdd)}</b>` : ''} − Liabilities <b>${inrShort(s.totalLiabilities || 0)}</b> = <b>${inrShort(nw)}</b>`;
+      }
+    },
+    gross_assets: {
+      title: 'Gross Assets',
+      cat: 'Wealth',
+      short: 'Combined bank balances plus current market value of all holdings.',
+      desc: 'Everything you own financially before subtracting loans. Combines verified bank balances with live-priced Mutual Funds, Indian stocks, and Accenture ESPP.',
+      formula: 'Bank Balances (Accounts) + Current Market Value (Holdings)',
+      tip: 'Automatic LastGoodPrice fallback shields Gross Assets from temporary GOOGLEFINANCE #N/A blips.',
+      related: ['net_worth', 'asset_allocation', 'portfolio_holdings'],
+      live: () => {
+        const s = (STATE && STATE.summary) || {};
+        return `Liquid Cash: <b>${inrShort(s.liquidCash || 0)}</b><br>Investments: <b>${inrShort(s.investmentsTotal || 0)}</b><br>Gross Assets: <b>${inrShort(s.grossAssets || 0)}</b>`;
+      }
+    },
+    liabilities: {
+      title: 'Loans & Liabilities',
+      cat: 'Wealth',
+      short: 'Home & car loan principals plus unpaid & unbilled card balances.',
+      desc: 'Every rupee currently owed across long-term loans and short-term revolving credit (billed unpaid statements + current unbilled cycle spend).',
+      formula: 'Loan Principals + Unpaid Card Bills + Unbilled Card Cycle Spend',
+      tip: 'Including unbilled card spend keeps your Net Worth honest even mid-billing cycle.',
+      related: ['net_worth', 'upcoming_bills'],
+      live: () => {
+        const liabs = (STATE && STATE.liabilities) || [];
+        return liabs.length ? liabs.map(l => `${esc(l.name)}: <b>${inrShort(l.outstanding)}</b>`).join('<br>') : 'No liabilities logged.';
+      }
+    },
+    unrealized_pl: {
+      title: 'Unrealized Portfolio P/L',
+      cat: 'Wealth',
+      short: 'Paper profit or loss on your current holdings vs. invested cost.',
+      desc: 'Current market value minus your original acquisition cost across Mutual Funds and Equities.',
+      formula: 'Current Portfolio Value − Total Invested Cost',
+      tip: 'Unrealized gains aren\'t taxed until redeemed.',
+      related: ['gross_assets', 'portfolio_holdings'],
+      live: () => {
+        const s = (STATE && STATE.summary) || {};
+        const pct = (s.investedTotal || 0) > 0 ? ((s.unrealizedPL / s.investedTotal) * 100).toFixed(1) : '0.0';
+        return `Current: <b>${inrShort(s.investmentsTotal || 0)}</b> • Cost: <b>${inrShort(s.investedTotal || 0)}</b><br>P/L: <b>${(s.unrealizedPL >= 0 ? '+' : '') + inrShort(s.unrealizedPL || 0)} (${pct}%)</b>`;
+      }
+    },
+    asset_allocation: {
+      title: 'Asset Allocation Mix',
+      cat: 'Wealth',
+      short: 'Split of Gross Assets across equity, global stock, retirement, debt & cash.',
+      desc: 'Visual breakdown across Indian Equity, Global/Employer Stock (ACN ESPP), Retirement (EPF & NPS), Fixed Income, and Liquid Cash.',
+      formula: 'Asset Class % = (Class Current Value ÷ Total Gross Assets) × 100',
+      tip: 'Capping single-employer stock under 15% reduces concentration risk.',
+      related: ['rebalance_guardrails', 'gross_assets'],
+      live: () => ((STATE && STATE.allocation) || []).map(a => `${esc(a.assetClass)}: <b>${a.currentPct}%</b> (${inrShort(a.currentValue)})`).join('<br>') || 'No allocation data.'
+    },
+    rebalance_guardrails: {
+      title: 'Rebalance Guardrails',
+      cat: 'Wealth',
+      short: 'Alerts when any asset class drifts more than ±5% from your target.',
+      desc: 'Compares actual % allocation against Target % in your NetWorth tab.',
+      formula: 'Variance % = Actual % − Target % | Rebalance ₹ = Target Value − Current Value',
+      tip: 'Direct new monthly SIPs into underweight classes to rebalance without triggering capital gains tax.',
+      related: ['asset_allocation', 'portfolio_holdings'],
+      live: () => {
+        const alerts = ((STATE && STATE.allocation) || []).filter(a => !/within/i.test(a.status || ''));
+        return alerts.length ? `<b>${alerts.length}</b> class(es) outside guardrail:<br>` + alerts.map(a => `${esc(a.assetClass)}: <b>${a.currentPct}%</b> vs <b>${a.targetPct}%</b>`).join('<br>') : 'All classes within guardrails!';
+      }
+    },
+    portfolio_holdings: {
+      title: 'Portfolio Holdings',
+      cat: 'Wealth',
+      short: 'Every mutual fund, Indian stock, US ESPP & retirement anchor.',
+      desc: 'Live valuation updated nightly at 10:30 PM IST from AMFI NAVs and GOOGLEFINANCE with LastGoodPrice fallback.',
+      formula: 'Current Value = Units × Live NAV / Price | P/L = Current Value − Invested',
+      tip: 'Search, filter by Asset Class, or sort by Value / P/L to audit top holdings instantly.',
+      related: ['unrealized_pl', 'asset_allocation'],
+      live: () => {
+        const s = (STATE && STATE.summary) || {};
+        return `<b>${((STATE && STATE.holdings) || []).length}</b> holdings totaling <b>${inrShort(s.investmentsTotal || 0)}</b>`;
+      }
+    }
+  };
+
+  function openMetricSheet(key){
+    const m = METRIC_GUIDE[key];
+    if (!m) return;
+    hideHoverTip();
+    $('msTitle').textContent = m.title;
+    $('msBadge').textContent = m.cat;
+    const liveHtml = STATE && typeof m.live === 'function' ? m.live() : '';
+    const relHtml = (m.related || []).filter(k => METRIC_GUIDE[k]).map(k =>
+      `<button type="button" class="ms-chip" data-open-metric="${esc(k)}">${esc(METRIC_GUIDE[k].title)}</button>`
+    ).join('');
+    $('msContent').innerHTML = `
+      <p class="ms-desc">${esc(m.desc)}</p>
+      <div class="ms-box"><div class="ms-box-title">How It's Calculated</div><div class="ms-formula">${esc(m.formula)}</div></div>
+      ${liveHtml ? `<div class="ms-box"><div class="ms-box-title">Your Live Numbers</div><div class="ms-live num secret-num">${liveHtml}</div></div>` : ''}
+      <div class="ms-tip"><strong>💡 Fold Insight:</strong> ${esc(m.tip)}</div>
+      ${relHtml ? `<div class="ms-box-title" style="margin-top:4px;">Related Metrics</div><div class="ms-related">${relHtml}</div>` : ''}
+      <button type="button" class="btn-outline" id="msAllGlossaryBtn">📖 Browse All Metric Definitions</button>`;
+    $('metricSheet').classList.add('show');
+  }
+
+  function openGlossarySheet(){
+    hideHoverTip();
+    $('msTitle').textContent = 'Metric Glossary';
+    $('msBadge').textContent = Object.keys(METRIC_GUIDE).length + ' Metrics';
+    const items = Object.entries(METRIC_GUIDE).map(([k, m]) => `
+      <div class="glossary-item" data-open-metric="${esc(k)}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span class="li-title">${esc(m.title)}</span>
+          <span class="badge b-gray">${esc(m.cat)}</span>
+        </div>
+        <div class="li-meta" style="white-space:normal;margin-top:3px;">${esc(m.short)}</div>
+      </div>`).join('');
+    $('msContent').innerHTML = `<p class="sec-sub" style="margin:0 0 8px;">Tap any metric for its exact formula, live breakdown & insight.</p>${items}`;
+    $('metricSheet').classList.add('show');
+  }
+
+  const hoverTip = $('hoverTip');
+  function hideHoverTip(){ hoverTip.style.display = 'none'; }
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const trigger = e.target.closest('[data-metric]');
+    if (!trigger) return;
+    const m = METRIC_GUIDE[trigger.dataset.metric];
+    if (!m) return;
+    hoverTip.innerHTML = `<strong>${esc(m.title)}</strong>${esc(m.short)}<span class="tip-hint">Click for formula & live breakdown</span>`;
+    hoverTip.style.display = 'block';
+    const rect = trigger.getBoundingClientRect();
+    const tw = hoverTip.offsetWidth || 250;
+    const left = Math.min(window.innerWidth - tw - 12, Math.max(12, rect.left));
+    const top = rect.bottom + 8 + hoverTip.offsetHeight > window.innerHeight ? Math.max(12, rect.top - hoverTip.offsetHeight - 8) : rect.bottom + 8;
+    hoverTip.style.left = left + 'px';
+    hoverTip.style.top = top + 'px';
+  });
+  document.addEventListener('pointerout', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (e.target.closest('[data-metric]')) hideHoverTip();
+  });
+  document.addEventListener('click', e => {
+    const insideSheet = e.target.closest('[data-open-metric]');
+    if (insideSheet) { e.stopPropagation(); openMetricSheet(insideSheet.dataset.openMetric); return; }
+    if (e.target.id === 'msAllGlossaryBtn') { openGlossarySheet(); return; }
+    const trigger = e.target.closest('[data-metric]');
+    if (trigger && !e.target.closest('a, input, select')) {
+      e.stopPropagation();
+      openMetricSheet(trigger.dataset.metric);
+    }
+  });
+  $('msClose').addEventListener('click', () => $('metricSheet').classList.remove('show'));
+  $('metricSheet').addEventListener('click', e => { if (e.target === $('metricSheet')) $('metricSheet').classList.remove('show'); });
+  $('glossaryBtn').addEventListener('click', openGlossarySheet);
+
+  // ==================== SECURITY & FACE ID SETTINGS SHEET ====================
+  function openSecuritySheet(){
+    const bioOn = hasBioVault();
+    const curMin = getAutoLockMinutes();
+    const expStr = MEM.expiresAt ? new Date(MEM.expiresAt).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : 'Active';
+    $('secModeBadge').textContent = bioOn ? 'Face ID + AES-GCM' : (IS_GAS ? 'GAS Hosted' : 'Password Vault');
+    $('secSheetBody').innerHTML = `
+      <div class="ms-box">
+        <div class="ms-box-title">Active Safeguards</div>
+        <div class="kv-row"><span class="kv-k">Host Mode</span><span class="kv-v">${IS_GAS ? 'Google Apps Script Iframe' : 'First-Party HTTPS PWA'}</span></div>
+        <div class="kv-row"><span class="kv-k">Face ID / Touch ID</span><span class="kv-v">${bioOn ? '✅ Active (AES-GCM Encrypted)' : (BIOMETRIC_SUPPORTED ? 'Available (Not Enabled)' : 'Requires Cloudflare/GitHub Pages')}</span></div>
+        <div class="kv-row"><span class="kv-k">Server Session</span><span class="kv-v">Expires ${esc(expStr)}</span></div>
+        <div class="kv-row"><span class="kv-k">App-Switcher Curtain</span><span class="kv-v">✅ Always Active</span></div>
+      </div>
+
+      <div class="ms-box">
+        <div class="ms-box-title">Auto-Lock Inactivity Timer</div>
+        <select id="autoLockSel" class="input-box" style="padding:10px 12px;font-size:13px;">
+          <option value="0" ${curMin===0?'selected':''}>Immediate (lock on app switch)</option>
+          <option value="2" ${curMin===2?'selected':''}>After 2 minutes</option>
+          <option value="5" ${curMin===5?'selected':''}>After 5 minutes (Recommended)</option>
+          <option value="15" ${curMin===15?'selected':''}>After 15 minutes</option>
+        </select>
+      </div>
+
+      ${BIOMETRIC_SUPPORTED ? (bioOn
+        ? `<button type="button" class="btn-outline" id="secDisableBioBtn">Disable Face ID on This Device</button>`
+        : `<button type="button" class="btn-primary btn-faceid" id="secEnableBioBtn" style="margin-top:8px;">🧬 Enable Face ID on This Device</button>`
+      ) : `<div class="ms-tip" style="margin-top:8px;"><strong>Why Face ID is unavailable here:</strong> Google Apps Script renders inside a cross-origin iframe where Apple blocks Face ID and wipes localStorage on close. Host <code>index.html</code> on free Cloudflare Pages or GitHub Pages to unlock instant Face ID + persistent sessions.</div>`}
+
+      <button type="button" class="btn-outline" id="secSoftLockBtn">🔒 Lock Screen Now (Keep Face ID Ready)</button>
+      <button type="button" class="btn-danger" id="secSignOutBtn">🚫 Sign Out & Revoke Server Session</button>
+      <button type="button" class="btn-danger" id="secWipeBtn">🗑️ Forget This Device (Wipe All Local Keys)</button>`;
+
+    $('autoLockSel').addEventListener('change', e => {
+      safeSet('fold_autolock_min', e.target.value);
+      resetIdleTimer();
+      toast('Auto-lock timer updated');
+    });
+    if ($('secEnableBioBtn')) {
+      $('secEnableBioBtn').addEventListener('click', async () => {
+        try {
+          await enrollBiometricFaceId();
+          $('faceIdPromptBanner').classList.remove('show');
+          toast('Face ID Vault enabled!');
+          openSecuritySheet();
+        } catch (err) { toast(err.message || 'Face ID setup cancelled'); }
+      });
+    }
+    if ($('secDisableBioBtn')) {
+      $('secDisableBioBtn').addEventListener('click', async () => {
+        await disableBiometrics(true);
+        savePlainSession(MEM.token, true, MEM.expiresAt);
+        toast('Face ID disabled on this device');
+        openSecuritySheet();
+      });
+    }
+    $('secSoftLockBtn').addEventListener('click', () => {
+      $('securitySheet').classList.remove('show');
+      softLockVault('Vault locked. Unlock with Face ID or password.');
+    });
+    $('secSignOutBtn').addEventListener('click', async () => {
+      $('securitySheet').classList.remove('show');
+      await fullSignOut('Signed out and server session revoked.');
+    });
+    $('secWipeBtn').addEventListener('click', async () => {
+      $('securitySheet').classList.remove('show');
+      await fullSignOut('All local keys & Face ID vault wiped from this device.', true);
+    });
+    $('securitySheet').classList.add('show');
+  }
+  $('securityBtn').addEventListener('click', openSecuritySheet);
+  $('secClose').addEventListener('click', () => $('securitySheet').classList.remove('show'));
+  $('securitySheet').addEventListener('click', e => { if (e.target === $('securitySheet')) $('securitySheet').classList.remove('show'); });
+
+  // ==================== LOCK / UNLOCK FLOW ====================
+  function showLockMsg(type, text){
+    const el = $('lockMsg');
+    el.className = 'lock-msg ' + type;
+    el.textContent = text;
+  }
+  function startLockCountdown(secs){
+    clearInterval(LOCK_COUNTDOWN);
+    LOCK_COUNTDOWN = null;
+    let rem = Math.max(0, Number(secs) || 0);
+    const tick = () => {
+      if (rem <= 0) {
+        clearInterval(LOCK_COUNTDOWN);
+        LOCK_COUNTDOWN = null;
+        $('unlockBtn').disabled = false;
+        showLockMsg('info', 'Lockout expired. You can try your password again.');
+        return;
+      }
+      const m = Math.floor(rem / 60), s = rem % 60;
+      $('unlockBtn').disabled = true;
+      showLockMsg('err', `Vault locked after 5 failed attempts. Try again in ${m}m ${String(s).padStart(2,'0')}s.`);
+      rem--;
+    };
+    tick();
+    LOCK_COUNTDOWN = setInterval(tick, 1000);
+  }
+
+  function wipeSensitiveDom(){
+    if (TREND_CHART) { TREND_CHART.destroy(); TREND_CHART = null; }
+    if (ALLOC_CHART) { ALLOC_CHART.destroy(); ALLOC_CHART = null; }
+    ['mBudgetGrid','mTagsList','mBillsList','mRecentList','txSummaryBar','txTimeline','trendCardsList','trendsSubsList','cardsKpis','waiverGrid','rewardsGrid','allocList','liabGrid','holdingsList'].forEach(id => {
+      const el = $(id); if (el) el.innerHTML = '';
+    });
+    ['mHeroSpend','mHeroBase','mHeroPace','mHeroIncome','nwGlanceVal','heroNW','heroAssets','heroLiab','heroPL'].forEach(id => {
+      const el = $(id); if (el) el.textContent = '₹0';
+    });
+    $('txModal').classList.remove('show');
+    $('metricSheet').classList.remove('show');
+    $('securitySheet').classList.remove('show');
+  }
+
+  function renderLockUiMode(preferBio){
+    const bioReady = hasBioVault() && BIOMETRIC_SUPPORTED;
+    $('faceIdPanel').style.display = bioReady ? 'block' : 'none';
+    $('unlockForm').style.display = (bioReady && preferBio) ? 'none' : 'block';
+    $('lockShieldBadge').textContent = bioReady ? '🧬 Face ID + AES-GCM Hardware Vault' : '🛡️ Zero-Trust Server-Locked Vault';
+  }
+
+  // Soft lock: wipes memory & DOM, keeps encrypted Face ID vault ready for 1-tap Face ID wake
+  function softLockVault(msg){
+    clearInterval(POLL_TIMER); POLL_TIMER = null;
+    clearTimeout(IDLE_TIMER); IDLE_TIMER = null;
+    STATE = null;
+    MEM.token = '';
+    wipeSensitiveDom();
+    $('appShell').style.display = 'none';
+    $('lockScreen').style.display = 'flex';
+    $('foldPassword').value = '';
+    renderLockUiMode(true);
+    if (msg) showLockMsg('info', msg);
+  }
+
+  // Full sign-out: revokes server session token too
+  async function fullSignOut(msg, wipeDevice){
+    const tok = getActiveToken();
+    clearInterval(POLL_TIMER); POLL_TIMER = null;
+    clearTimeout(IDLE_TIMER); IDLE_TIMER = null;
+    STATE = null;
+    wipeSensitiveDom();
+    if (wipeDevice) await disableBiometrics(false, true);
+    else await clearBiometricVaultOnly();
+    MEM.token = '';
+    $('appShell').style.display = 'none';
+    $('lockScreen').style.display = 'flex';
+    $('foldPassword').value = '';
+    renderLockUiMode(false);
+    if (msg) showLockMsg('info', msg);
+    if (tok) {
+      try { await callServer('lockFoldSession', [tok], { action: 'fold_lock', token: tok }); } catch (_) {}
+    }
+  }
+
+  function enterApp(data){
+    STATE = data;
+    $('lockScreen').style.display = 'none';
+    $('appShell').style.display = 'block';
+    $('syncText').textContent = 'Live • ' + (data.syncedLabel || 'Synced');
+
+    // Compute available months sorted ascending
+    const ymSet = new Set();
+    (STATE.transactions || []).forEach(t => { if (t.date && t.date.length >= 7) ymSet.add(t.date.slice(0,7)); });
+    AVAILABLE_YMS = [...ymSet].sort();
+    if (!SELECTED_YM || !ymSet.has(SELECTED_YM)) {
+      SELECTED_YM = AVAILABLE_YMS.length ? AVAILABLE_YMS[AVAILABLE_YMS.length - 1] : fmtLocalISO(new Date()).slice(0,7);
+    }
+
+    // Show Face ID enrollment banner if supported & not yet enrolled/dismissed
+    const shouldPromptBio = BIOMETRIC_SUPPORTED && !hasBioVault() && safeGet('fold_bio_dismissed') !== '1';
+    $('faceIdPromptBanner').classList.toggle('show', shouldPromptBio);
+
+    populateFilters();
+    buildAutocompleteIndex();
+    renderAll();
+    resetIdleTimer();
+    clearInterval(POLL_TIMER);
+    POLL_TIMER = setInterval(() => refreshLiveData(true), 5 * 60 * 1000);
+  }
+
+  async function refreshLiveData(silent){
+    if (IS_SYNCING) return;
+    const tok = getActiveToken();
+    if (!tok) return softLockVault('Vault locked. Please verify to continue.');
+    IS_SYNCING = true;
+    if (!silent) $('syncText').textContent = 'Syncing…';
+    try {
+      const res = await callServer('getFoldAppData', [tok], { action: 'fold_data', token: tok });
+      if (res && res.status === 'ok') {
+        enterApp(res);
+        if (!silent) toast('Synced live from Google Sheet');
+      } else if (res && res.status === 'unauthorized') {
+        await clearBiometricVaultOnly();
+        softLockVault('Session expired or revoked. Please unlock with your Vault Password.');
+        renderLockUiMode(false);
+      } else if (res && res.status === 'not_configured') {
+        softLockVault('Set a Fold App password in Google Sheets (⚡ Auto Wealth OS → 🔐 Set / Change Fold App Password).');
+        renderLockUiMode(false);
+      }
+    } catch (err) {
+      if (!silent) toast('Sync failed: ' + err.message);
+    } finally {
+      IS_SYNCING = false;
+    }
+  }
+
+  // Initial Boot
+  async function boot(){
+    if (safeGet('fold_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    if (safeGet('fold_blur') === '1') document.body.classList.add('blur-mode');
+    BIOMETRIC_SUPPORTED = await detectBiometrics();
+
+    if (!IS_GAS) {
+      $('standaloneConfig').style.display = 'block';
+      $('apiUrlInput').value = safeGet('fold_api_url');
+      $('apiSecretInput').value = safeGet('fold_api_secret');
+      if ($('apiUrlInput').value) MEM.apiUrl = $('apiUrlInput').value;
+      if ($('apiSecretInput').value) MEM.apiSecret = $('apiSecretInput').value;
+    }
+
+    // If hardware Face ID vault is enrolled, stay strictly locked until user triggers Face ID!
+    if (hasBioVault() && BIOMETRIC_SUPPORTED) {
+      renderLockUiMode(true);
+      showLockMsg('info', 'Tap Face ID / Touch ID above to decrypt and unlock your vault.');
+      return;
+    }
+
+    renderLockUiMode(false);
+    const tok = getActiveToken();
+    if (IS_GAS || ($('apiUrlInput').value && $('apiSecretInput').value)) {
+      try {
+        const st = await callServer('getFoldAuthStatus', [tok], { action: 'fold_auth_status', token: tok });
+        if (st && st.status === 'not_configured') {
+          showLockMsg('warn', 'First-time setup: Open your Expenses Google Sheet → ⚡ Auto Wealth OS → 🔐 Set / Change Fold App Password.');
+          return;
+        }
+        if (st && st.locked) { startLockCountdown(st.retryAfterSeconds); return; }
+        if (st && st.authenticated && tok) {
+          MEM.token = tok;
+          MEM.expiresAt = st.expiresAt || 0;
+          await refreshLiveData(true);
+        }
+      } catch (_) {}
+    }
+  }
+
+  // Face ID Unlock Button
+  $('faceIdUnlockBtn').addEventListener('click', async () => {
+    $('faceIdUnlockBtn').disabled = true;
+    $('faceIdUnlockBtn').textContent = 'Verifying Face ID…';
+    try {
+      await verifyBiometricAndUnwrap();
+      await refreshLiveData(true);
+    } catch (err) {
+      showLockMsg('warn', err.message || 'Face ID cancelled. Tap again or use your password.');
+    } finally {
+      $('faceIdUnlockBtn').disabled = false;
+      $('faceIdUnlockBtn').textContent = '🧬 Unlock with Face ID / Touch ID';
+    }
+  });
+  $('usePasswordInsteadBtn').addEventListener('click', () => {
+    $('unlockForm').style.display = 'block';
+    $('foldPassword').focus();
+  });
+  $('bannerEnrollFaceId').addEventListener('click', async () => {
+    try {
+      await enrollBiometricFaceId();
+      $('faceIdPromptBanner').classList.remove('show');
+      toast('🧬 Face ID Vault enabled on this device!');
+    } catch (err) { toast(err.message || 'Face ID setup cancelled'); }
+  });
+  $('bannerDismissFaceId').addEventListener('click', () => {
+    safeSet('fold_bio_dismissed', '1');
+    $('faceIdPromptBanner').classList.remove('show');
+  });
+
+  // Password Unlock Submit
+  $('unlockForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = $('foldPassword').value.trim();
+    if (!pw) return;
+    $('unlockBtn').disabled = true;
+    $('unlockBtn').textContent = 'Verifying…';
+    try {
+      const rem = $('rememberChk').checked;
+      const res = await callServer('unlockFoldApp', [pw, rem, getDeviceLabel()], { action: 'fold_unlock', password: pw, rememberMe: rem });
+      if (res && res.status === 'ok' && (res.token || res.sessionToken)) {
+        savePlainSession(res.token || res.sessionToken, rem, res.expiresAt || 0);
+        if (res.data && res.data.status === 'ok') enterApp(res.data);
+        else await refreshLiveData(true);
+      } else if (res && res.status === 'not_configured') {
+        showLockMsg('warn', res.message || 'Set password from Google Sheets menu first.');
+      } else if (res && res.status === 'locked') {
+        startLockCountdown(res.retryAfterSeconds || 900);
+      } else {
+        showLockMsg('err', (res && res.message) || 'Incorrect password.');
+      }
+    } catch (err) {
+      showLockMsg('err', err.message || 'Connection error.');
+    } finally {
+      if (!LOCK_COUNTDOWN) $('unlockBtn').disabled = false;
+      $('unlockBtn').textContent = '🔓 Unlock Vault';
+    }
+  });
+
+  $('pwToggleBtn').addEventListener('click', () => {
+    const inp = $('foldPassword');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    $('pwToggleBtn').textContent = inp.type === 'password' ? 'Show' : 'Hide';
+  });
+  $('toggleConnBtn').addEventListener('click', () => {
+    const f = $('connFields'); f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+  });
+  $('txModalClose').addEventListener('click', () => $('txModal').classList.remove('show'));
+  $('txModal').addEventListener('click', e => { if (e.target === $('txModal')) $('txModal').classList.remove('show'); });
+
+  // ==================== TAB NAVIGATION ====================
+  function setTab(tab){
+    if (!tab) return;
+    ACTIVE_TAB = tab;
+    hideHoverTip();
+    hideSuggestMenu();
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+    document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (STATE) {
+      if (tab === 'month') renderThisMonth();
+      if (tab === 'txns') renderTxns();
+      if (tab === 'trends') renderTrends();
+      if (tab === 'cards') renderCards();
+      if (tab === 'wealth') renderWealth();
+    }
+    try { window.scrollTo(0, 0); } catch (_) {}
+  }
+  function handleNavClick(e){
+    const btn = e.target.closest('[data-tab]');
+    if (btn) { e.preventDefault(); setTab(btn.dataset.tab); }
+  }
+  $('topNav').addEventListener('click', handleNavClick);
+  $('bottomNav').addEventListener('click', handleNavClick);
+
+  $('refreshBtn').addEventListener('click', () => refreshLiveData(false));
+  $('blurBtn').addEventListener('click', () => {
+    document.body.classList.toggle('blur-mode');
+    safeSet('fold_blur', document.body.classList.contains('blur-mode') ? '1' : '0');
+  });
+  $('themeBtn').addEventListener('click', () => {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (dark) { document.documentElement.removeAttribute('data-theme'); safeSet('fold_theme', 'light'); }
+    else { document.documentElement.setAttribute('data-theme', 'dark'); safeSet('fold_theme', 'dark'); }
+    if (STATE) { renderTrends(); renderWealth(); }
+  });
+  $('lockNowBtn').addEventListener('click', () => {
+    if (hasBioVault() && BIOMETRIC_SUPPORTED) softLockVault('Vault locked. Tap Face ID to unlock.');
+    else fullSignOut('Vault locked & session revoked.');
+  });
+  $('homeEquityToggle').addEventListener('change', () => STATE && renderWealth());
+  $('nwGlanceBar').addEventListener('click', () => setTab('wealth'));
+  $('mSeeAllTxnsBtn').addEventListener('click', () => {
+    jumpToMonthTxns(SELECTED_YM, '', '');
+  });
+
+  // Month Stepper
+  $('prevMonthBtn').addEventListener('click', () => {
+    const idx = AVAILABLE_YMS.indexOf(SELECTED_YM);
+    if (idx > 0) { SELECTED_YM = AVAILABLE_YMS[idx - 1]; renderThisMonth(); }
+  });
+  $('nextMonthBtn').addEventListener('click', () => {
+    const idx = AVAILABLE_YMS.indexOf(SELECTED_YM);
+    if (idx >= 0 && idx < AVAILABLE_YMS.length - 1) { SELECTED_YM = AVAILABLE_YMS[idx + 1]; renderThisMonth(); }
+  });
+  $('toggleAllBudgetsBtn').addEventListener('click', () => {
+    SHOW_ALL_BUDGETS = !SHOW_ALL_BUDGETS;
+    renderThisMonth();
+  });
+
+  // Helper: Jump to Txns filtered to a specific month + optional category / tag
+  function jumpToMonthTxns(ym, cat, tag){
+    DATE_RANGE = 'custom';
+    $('datePills').querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.range === 'custom'));
+    $('customRangeBar').classList.add('show');
+    $('customStart').value = ym + '-01';
+    $('customEnd').value = lastDayOfMonthISO(ym);
+    $('txSearch').value = '';
+    $('txSearchClear').classList.remove('show');
+    $('txType').value = '';
+    $('txAcct').value = '';
+    $('txCat').value = cat || '';
+    FILTER_TAG = tag || '';
+    TX_LIMIT = 100;
+    setTab('txns');
+  }
+
+  // ==================== DATE HELPERS & MONTH STATS ====================
+  function getLatestTxnDate(){
+    const txns = (STATE && STATE.transactions) || [];
+    let maxD = '';
+    for (let i = 0; i < txns.length; i++) {
+      const d = String(txns[i].date || '');
+      if (d > maxD) maxD = d;
+    }
+    return maxD || fmtLocalISO(new Date());
+  }
+
+  function getMonthStats(ym){
+    const rawYM = String(ym || getLatestTxnDate().slice(0,7));
+    const targetYM = /^\d{4}-\d{2}$/.test(rawYM) ? rawYM : fmtLocalISO(new Date()).slice(0,7);
+    const inMonth = ((STATE && STATE.transactions) || []).filter(t => t.date && t.date.startsWith(targetYM));
+    const living = inMonth.filter(t => t.type === 'Expense' || t.type === 'Refund');
+    const netLiving = living.reduce((a,t) => a + effAmt(t), 0);
+    const baseline = living.filter(t => t.eventTag === 'Baseline').reduce((a,t) => a + effAmt(t), 0);
+    const income = inMonth.filter(t => t.type === 'Income').reduce((a,t) => a + Math.abs(t.amount || 0), 0);
+    const invest = inMonth.filter(t => t.type === 'Investment').reduce((a,t) => a + (t.amount || 0), 0);
+
+    const byCat = Object.create(null);
+    living.forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + effAmt(t); });
+    const budgets = (STATE && STATE.budgets) || {};
+    const totalBudget = Object.values(budgets).reduce((a,v) => a + (Number(v) || 0), 0);
+    let headroom = 0;
+    Object.entries(budgets).forEach(([cat, cap]) => {
+      if (Number(cap) > 0) headroom += Math.max(0, Number(cap) - (byCat[cat] || 0));
+    });
+
+    const today = new Date();
+    const todayYM = fmtLocalISO(today).slice(0,7);
+    const latestYM = AVAILABLE_YMS.length ? AVAILABLE_YMS[AVAILABLE_YMS.length - 1] : todayYM;
+    const isCurrentMonth = targetYM === todayYM || targetYM === latestYM;
+    const y = Number(targetYM.slice(0,4)), m = Number(targetYM.slice(5,7));
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const curDay = targetYM === todayYM ? today.getDate() : Number(getLatestTxnDate().slice(8,10)) || 1;
+    const daysLeft = Math.max(1, daysInMonth - curDay + 1);
+    const safeDailyPace = totalBudget > 0 ? Math.round(headroom / daysLeft) : 0;
+
+    return { ym: targetYM, inMonth, living, livingCount: living.length, netLiving, baseline, income, invest, byCat, totalBudget, headroom, isCurrentMonth, daysLeft, safeDailyPace };
+  }
+
+  function getDateWindow(){
+    const latest = getLatestTxnDate();
+    const y = Number(latest.slice(0,4)), m = Number(latest.slice(5,7)), day = Number(latest.slice(8,10)) || 1;
+    if (DATE_RANGE === 'this_month') return [latest.slice(0,7) + '-01', lastDayOfMonthISO(latest.slice(0,7))];
+    if (DATE_RANGE === 'last_month') {
+      const lm = m === 1 ? `${y-1}-12` : `${y}-${String(m-1).padStart(2,'0')}`;
+      return [lm + '-01', lastDayOfMonthISO(lm)];
+    }
+    if (DATE_RANGE === 'this_quarter') {
+      const qStartM = Math.floor((m - 1) / 3) * 3 + 1;
+      const qEndYM = `${y}-${String(qStartM+2).padStart(2,'0')}`;
+      return [`${y}-${String(qStartM).padStart(2,'0')}-01`, lastDayOfMonthISO(qEndYM)];
+    }
+    if (DATE_RANGE === '30d') {
+      const d = new Date(y, m - 1, day);
+      d.setDate(d.getDate() - 30);
+      return [fmtLocalISO(d), latest];
+    }
+    if (DATE_RANGE === 'custom') return [$('customStart').value || '2020-01-01', $('customEnd').value || '2099-12-31'];
+    return ['2020-01-01', '2099-12-31'];
+  }
+
+  $('datePills').addEventListener('click', e => {
+    const b = e.target.closest('[data-range]'); if (!b) return;
+    DATE_RANGE = b.dataset.range;
+    $('datePills').querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p === b));
+    $('customRangeBar').classList.toggle('show', DATE_RANGE === 'custom');
+    if (DATE_RANGE === 'custom') {
+      const latest = getLatestTxnDate();
+      if (!$('customStart').value) $('customStart').value = latest.slice(0,7) + '-01';
+      if (!$('customEnd').value) $('customEnd').value = latest;
+    }
+    TX_LIMIT = 100;
+    if (STATE) renderTxns();
+  });
+  $('customStart').addEventListener('change', () => STATE && renderTxns());
+  $('customEnd').addEventListener('change', () => STATE && renderTxns());
+
+  $('horizonPills').addEventListener('click', e => {
+    const b = e.target.closest('[data-horizon]'); if (!b) return;
+    HORIZON = b.dataset.horizon;
+    $('horizonPills').querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p === b));
+    if (STATE) renderTrends();
+  });
+  $('trendCatFilter').addEventListener('change', () => STATE && renderTrends());
+  $('trendTagFilter').addEventListener('change', () => STATE && renderTrends());
+
+  // ==================== SMART LIVE AUTOCOMPLETE (so -> South Kitchen Cafe) ====================
+  function buildAutocompleteIndex(){
+    const txns = (STATE && STATE.transactions) || [];
+    const merchMap = Object.create(null);
+    const catMap = Object.create(null);
+    const tagMap = Object.create(null);
+    const acctMap = Object.create(null);
+
+    txns.forEach(t => {
+      if (t.merchant) {
+        const k = t.merchant.trim();
+        if (!merchMap[k]) merchMap[k] = { label: k, kind: 'Merchant', icon: '🏪', count: 0, total: 0 };
+        merchMap[k].count++;
+        if (t.type === 'Expense' || t.type === 'Refund') merchMap[k].total += effAmt(t);
+      }
+      if (t.category) catMap[t.category] = (catMap[t.category] || 0) + 1;
+      if (t.eventTag) tagMap[t.eventTag] = (tagMap[t.eventTag] || 0) + 1;
+      if (t.paymentMethod) acctMap[t.paymentMethod] = (acctMap[t.paymentMethod] || 0) + 1;
+    });
+
+    AC_ITEMS = [
+      ...Object.values(merchMap),
+      ...Object.entries(catMap).map(([k,c]) => ({ label: k, kind: 'Category', icon: '🏷️', count: c, total: 0 })),
+      ...Object.entries(tagMap).map(([k,c]) => ({ label: k, kind: 'Tag', icon: '✨', count: c, total: 0 })),
+      ...Object.entries(acctMap).map(([k,c]) => ({ label: k, kind: 'Account', icon: '💳', count: c, total: 0 }))
+    ];
+  }
+
+  function hideSuggestMenu(){
+    $('txSuggestMenu').classList.remove('show');
+    AC_HL = -1;
+  }
+
+  function highlightMatch(text, query){
+    const safeText = esc(text);
+    if (!query) return safeText;
+    const idx = text.toLowerCase().indexOf(query.toLowerCase());
+    if (idx === -1) return safeText;
+    return esc(text.slice(0, idx)) + '<mark>' + esc(text.slice(idx, idx + query.length)) + '</mark>' + esc(text.slice(idx + query.length));
+  }
+
+  function renderSuggestions(query){
+    const q = query.trim().toLowerCase();
+    const menu = $('txSuggestMenu');
+    if (!q || !AC_ITEMS.length) { hideSuggestMenu(); return; }
+
+    // Rank prefix matches first, then higher frequency, then substring matches
+    const matches = AC_ITEMS
+      .filter(it => it.label.toLowerCase().includes(q))
+      .sort((a, b) => {
+        const ap = a.label.toLowerCase().startsWith(q) ? 1 : 0;
+        const bp = b.label.toLowerCase().startsWith(q) ? 1 : 0;
+        if (ap !== bp) return bp - ap;
+        const am = a.kind === 'Merchant' ? 1 : 0;
+        const bm = b.kind === 'Merchant' ? 1 : 0;
+        if (am !== bm) return bm - am;
+        return b.count - a.count;
+      })
+      .slice(0, 8);
+
+    if (!matches.length) { hideSuggestMenu(); return; }
+    AC_HL = -1;
+    menu._matches = matches;
+    menu.innerHTML = matches.map((m, i) => `
+      <div class="ac-item" data-ac-idx="${i}">
+        <div class="ac-left"><span>${m.icon}</span><span class="ac-title">${highlightMatch(m.label, q)}</span></div>
+        <span class="ac-meta">${m.kind === 'Merchant' ? m.count + ' txn' + (m.count===1?'':'s') : m.kind}</span>
+      </div>`).join('');
+    menu.classList.add('show');
+  }
+
+  function applySuggestion(item){
+    if (!item) return;
+    if (item.kind === 'Category') {
+      $('txCat').value = item.label;
+      $('txSearch').value = '';
+      $('txSearchClear').classList.remove('show');
+    } else if (item.kind === 'Account') {
+      $('txAcct').value = item.label;
+      $('txSearch').value = '';
+      $('txSearchClear').classList.remove('show');
+    } else if (item.kind === 'Tag') {
+      FILTER_TAG = item.label;
+      $('txSearch').value = '';
+      $('txSearchClear').classList.remove('show');
+    } else {
+      $('txSearch').value = item.label;
+      $('txSearchClear').classList.add('show');
+    }
+    hideSuggestMenu();
+    TX_LIMIT = 100;
+    renderTxns();
+    $('txSearch').blur();
+  }
+
+  $('txSearch').addEventListener('input', e => {
+    const val = e.target.value;
+    $('txSearchClear').classList.toggle('show', val.length > 0);
+    renderSuggestions(val);
+    TX_LIMIT = 100;
+    if (STATE) renderTxns();
+  });
+  $('txSearch').addEventListener('focus', e => { if (e.target.value.trim()) renderSuggestions(e.target.value); });
+  $('txSearch').addEventListener('keydown', e => {
+    const menu = $('txSuggestMenu');
+    if (!menu.classList.contains('show')) return;
+    const items = menu.querySelectorAll('.ac-item');
+    if (!items.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); AC_HL = (AC_HL + 1) % items.length; items.forEach((el,i)=>el.classList.toggle('hl', i===AC_HL)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); AC_HL = (AC_HL - 1 + items.length) % items.length; items.forEach((el,i)=>el.classList.toggle('hl', i===AC_HL)); }
+    else if (e.key === 'Enter' && AC_HL >= 0) { e.preventDefault(); applySuggestion(menu._matches[AC_HL]); }
+    else if (e.key === 'Escape') { hideSuggestMenu(); }
+  });
+  // pointerdown fires BEFORE blur on iOS Safari so tapping a suggestion never drops!
+  $('txSuggestMenu').addEventListener('pointerdown', e => {
+    const row = e.target.closest('[data-ac-idx]');
+    if (!row) return;
+    e.preventDefault();
+    applySuggestion($('txSuggestMenu')._matches[Number(row.dataset.acIdx)]);
+  });
+  $('txSearchClear').addEventListener('click', () => {
+    $('txSearch').value = '';
+    $('txSearchClear').classList.remove('show');
+    hideSuggestMenu();
+    TX_LIMIT = 100;
+    if (STATE) renderTxns();
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.search-wrap')) hideSuggestMenu();
+  });
+
+  function populateFilters(){
+    const txns = STATE.transactions || [];
+    const fill = (sel, vals, label) => {
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">${label}</option>` + [...new Set(vals.filter(Boolean))].sort().map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      sel.value = cur;
+    };
+    fill($('txType'), txns.map(t => t.type), 'All Types');
+    fill($('txCat'), txns.map(t => t.category), 'All Categories');
+    fill($('txAcct'), txns.map(t => t.paymentMethod), 'All Accounts');
+    fill($('trendCatFilter'), txns.map(t => t.category), 'All Categories');
+    fill($('trendTagFilter'), txns.map(t => t.eventTag), 'All Event Tags');
+    fill($('holdClass'), (STATE.holdings || []).map(h => h.assetClass || h.cls), 'All Asset Classes');
+  }
+  ['txType','txCat','txAcct'].forEach(id => $(id).addEventListener('change', () => { TX_LIMIT = 100; if (STATE) renderTxns(); }));
+  ['holdSearch','holdClass','holdSort'].forEach(id => $(id).addEventListener('input', () => { HOLD_LIMIT = 60; if (STATE) renderHoldings(); }));
+
+  function renderAll(){
+    renderThisMonth();
+    renderTxns();
+    renderTrends();
+    renderCards();
+    renderWealth();
+  }
+
+  // ==================== TAB 1: THIS MONTH (PRIMARY HOME) ====================
+  function renderThisMonth(){
+    const m = getMonthStats(SELECTED_YM);
+    const idx = AVAILABLE_YMS.indexOf(SELECTED_YM);
+    $('prevMonthBtn').disabled = idx <= 0;
+    $('nextMonthBtn').disabled = idx < 0 || idx >= AVAILABLE_YMS.length - 1;
+    $('activeMonthTitle').textContent = fmtMonthPretty(SELECTED_YM);
+    $('activeMonthSub').textContent = m.isCurrentMonth ? `${m.livingCount} spends • ${m.daysLeft}d left in month` : `${m.livingCount} spends • Closed month`;
+
+    $('mHeroSpend').textContent = inr(m.netLiving);
+    const budPct = m.totalBudget > 0 ? Math.round((m.netLiving / m.totalBudget) * 100) : 0;
+    $('mHeroBudgetBadge').textContent = m.totalBudget > 0 ? `${budPct}% of ${inrShort(m.totalBudget)} budget` : `${m.livingCount} txns`;
+    $('mHeroBase').textContent = inr(m.baseline);
+    $('mHeroPace').textContent = m.isCurrentMonth ? inr(m.safeDailyPace) + '/d' : 'Closed';
+    const sr = m.income > 0 ? ` (${Math.round(((m.income - m.netLiving)/m.income)*100)}%)` : '';
+    $('mHeroIncome').textContent = inrShort(m.income) + sr;
+
+    // Budget Health Pulse — sorted by % used DESC!
+    const budgets = STATE.budgets || {};
+    const budRows = Object.entries(budgets).map(([cat, cap]) => {
+      const cVal = Number(cap) || 0;
+      const sp = m.byCat[cat] || 0;
+      const pct = cVal > 0 ? Math.round((sp / cVal) * 100) : 0;
+      return { cat, cap: cVal, sp, pct };
+    }).sort((a,b) => (b.pct - a.pct) || (b.sp - a.sp));
+
+    const visibleBuds = SHOW_ALL_BUDGETS ? budRows : budRows.slice(0, 6);
+    $('mBudgetSub').textContent = `${fmtMonthPretty(SELECTED_YM)} • Tap category to drill down`;
+    $('mBudgetGrid').innerHTML = visibleBuds.map(b => {
+      const col = b.pct > 100 ? 'var(--red)' : b.pct > 80 ? 'var(--amber)' : 'var(--green)';
+      const badgeCls = b.pct > 100 ? 'b-red' : b.pct > 80 ? 'b-amber' : 'b-green';
+      return `<div class="kpi kpi-clickable" data-jump-cat="${esc(b.cat)}">
+        <div style="display:flex;justify-content:space-between;gap:6px;"><span class="li-title">${esc(b.cat)}</span><span class="badge ${badgeCls}">${b.pct}%</span></div>
+        <div class="li-meta num secret-num" style="margin-top:4px;">${inr(b.sp)} of ${inr(b.cap)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,b.pct)}%;background:${col};"></div></div>
+      </div>`;
+    }).join('') || '<div class="sec-sub">No monthly budgets configured in Dashboard!B10:B21.</div>';
+
+    if (budRows.length > 6) {
+      $('toggleAllBudgetsBtn').style.display = 'block';
+      $('toggleAllBudgetsBtn').textContent = SHOW_ALL_BUDGETS ? 'Show top 6 categories' : `Show all ${budRows.length} categories`;
+    } else {
+      $('toggleAllBudgetsBtn').style.display = 'none';
+    }
+    $('mBudgetGrid').querySelectorAll('[data-jump-cat]').forEach(el => {
+      el.addEventListener('click', () => jumpToMonthTxns(SELECTED_YM, el.dataset.jumpCat, ''));
+    });
+
+    // Life Event Tags for Selected Month
+    const tagMap = Object.create(null);
+    m.living.forEach(t => { const k = t.eventTag || 'Baseline'; tagMap[k] = (tagMap[k] || 0) + effAmt(t); });
+    const tags = Object.entries(tagMap).sort((a,b) => b[1] - a[1]);
+    $('mTagsList').innerHTML = tags.map(([tag, val]) => {
+      const pct = m.netLiving > 0 ? Math.max(0, Math.min(100, Math.round(val / m.netLiving * 100))) : 0;
+      return `<div class="list-item" style="cursor:pointer;" data-jump-tag="${esc(tag)}">
+        <div class="li-main">
+          <div style="display:flex;justify-content:space-between;gap:8px;"><span class="li-title">${esc(tag)}</span><span class="li-amt num secret-num">${inr(val)}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>`;
+    }).join('') || '<div class="sec-sub">No expenses in this month.</div>';
+    $('mTagsList').querySelectorAll('[data-jump-tag]').forEach(el => {
+      el.addEventListener('click', () => jumpToMonthTxns(SELECTED_YM, '', el.dataset.jumpTag));
+    });
+
+    // Upcoming Card Bills & EMIs
+    const bills = (STATE.bills || []).filter(b => !/^paid$/i.test(b.status || ''));
+    const emis = (STATE.liabilities || []).filter(l => (l.emi || 0) > 0);
+    $('mBillsSub').textContent = `${bills.length} card(s) • ${emis.length} EMI(s)`;
+    let bHtml = bills.map(b => {
+      const cName = b.cardName || b.card || b.name || 'Credit Card';
+      const amt = b.totalDue != null ? b.totalDue : (b.due != null ? b.due : (b.amount || 0));
+      const dDate = b.dueDate || b.date || '';
+      const badgeCls = /unpaid/i.test(b.status) ? 'b-red' : 'b-amber';
+      return `<div class="list-item">
+        <div class="li-left"><div class="li-ico">💳</div>
+          <div class="li-main"><div class="li-title">${esc(cName)}${b.last4 ? ' •••• ' + esc(b.last4) : ''}</div>
+          <div class="li-meta">Due ${esc(dDate)} • Min ${inr(b.minDue || 0)}</div></div>
+        </div>
+        <div class="li-right"><div class="li-amt num secret-num">${inr(amt)}</div><span class="badge ${badgeCls}">${esc(b.status || 'Pending')}</span></div>
+      </div>`;
+    }).join('');
+    bHtml += emis.map(l => `<div class="list-item">
+      <div class="li-left"><div class="li-ico">🏦</div>
+        <div class="li-main"><div class="li-title">${esc(l.name)}</div>
+        <div class="li-meta">EMI Day ${esc(l.emiDay || 10)} • ${esc(l.rate || '')}</div></div>
+      </div>
+      <div class="li-right"><div class="li-amt num secret-num">${inr(l.emi)}</div><span class="badge b-blue">Monthly EMI</span></div>
+    </div>`).join('');
+    $('mBillsList').innerHTML = bHtml || '<div class="sec-sub">All bills cleared!</div>';
+
+    // Recent 5 Spends in Selected Month
+    const recent = m.inMonth.slice(0, 5);
+    $('mRecentTitle').textContent = `Recent in ${fmtMonthPretty(SELECTED_YM)}`;
+    $('mRecentList').innerHTML = recent.map((t, i) => {
+      const cls = t.type === 'Income' || t.type === 'Refund' ? 'pos' : (t.type === 'Expense' ? '' : 'warn-txt');
+      const prefix = t.type === 'Income' || t.type === 'Refund' ? '+' : '';
+      return `<div class="list-item" style="cursor:pointer;" data-rec-idx="${i}">
+        <div class="li-left"><div class="li-ico">${t.type==='Income'?'💰':t.type==='Transfer'?'🔄':t.type==='Refund'?'↩️':t.type==='Tax'?'🏛️':'🧾'}</div>
+          <div class="li-main"><div class="li-title">${esc(t.merchant || t.rawMerchant || 'Transaction')}</div>
+          <div class="li-meta">${esc(t.date)} • ${esc(t.category)} • ${esc(t.paymentMethod)}</div></div>
+        </div>
+        <div class="li-right"><div class="li-amt num secret-num ${cls}">${prefix}${inr(Math.abs(t.amount))}</div><span class="badge b-gray">${esc(t.type)}</span></div>
+      </div>`;
+    }).join('') || '<div class="sec-sub">No transactions logged in this month.</div>';
+    $('mRecentList').querySelectorAll('[data-rec-idx]').forEach(el => {
+      el.addEventListener('click', () => openTxModal(recent[Number(el.dataset.recIdx)]));
+    });
+
+    // Quiet Net Worth Glance Bar
+    const s = STATE.summary || {};
+    $('nwGlanceVal').textContent = inrShort(s.netWorth || 0);
+    $('nwGlanceSub').textContent = `Assets ${inrShort(s.grossAssets || 0)} • Liabilities ${inrShort(s.totalLiabilities || 0)}`;
+  }
+
+  // ==================== TAB 2: TRANSACTIONS ====================
+  function openTxModal(t){
+    $('txModalTitle').textContent = t.merchant || t.rawMerchant || 'Transaction Detail';
+    $('txModalBody').innerHTML = [
+      ['Date', t.date],
+      ['Amount', (t.type === 'Income' || t.type === 'Refund' ? '+' : '') + inr(Math.abs(t.amount || 0))],
+      ['Type', t.type],
+      ['Category', t.category],
+      ['Event Tag', t.eventTag],
+      ['Payment Method', t.paymentMethod],
+      ['Raw Merchant', t.rawMerchant || '—'],
+      ['Ref / UTR', t.refId || '—'],
+      ['Source', t.source || '—'],
+      ['Recovered (₹)', inr(t.recovered || 0)],
+      ['Claim Status', t.claimStatus || 'N/A'],
+      ['Status', t.status || 'Cleared']
+    ].map(([k,v]) => `<div class="kv-row"><span class="kv-k">${esc(k)}</span><span class="kv-v">${esc(v)}</span></div>`).join('');
+    $('txModal').classList.add('show');
+  }
+
+  function renderTxns(){
+    const [st, en] = getDateWindow();
+    const q = $('txSearch').value.trim().toLowerCase();
+    const ty = $('txType').value, cat = $('txCat').value, acct = $('txAcct').value;
+    const list = (STATE.transactions || []).filter(t => {
+      if (t.date < st || t.date > en) return false;
+      if (ty && t.type !== ty) return false;
+      if (cat && t.category !== cat) return false;
+      if (acct && t.paymentMethod !== acct) return false;
+      if (FILTER_TAG && t.eventTag !== FILTER_TAG) return false;
+      if (q && !(`${t.merchant} ${t.rawMerchant} ${t.category} ${t.paymentMethod} ${t.eventTag} ${t.refId}`).toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const net = list.filter(t => t.type === 'Expense' || t.type === 'Refund').reduce((a,t) => a + effAmt(t), 0);
+    const trf = list.filter(t => t.type === 'Transfer').reduce((a,t) => a + (t.amount || 0), 0);
+    $('txSummaryBar').innerHTML = `
+      <div class="kpi"><div class="kpi-label">Matching Txns</div><div class="kpi-val num">${list.length}</div><div class="kpi-sub">${FILTER_TAG ? 'Tag: ' + esc(FILTER_TAG) + ' (<a href="#" id="clearTagLink" style="color:var(--accent)">clear</a>)' : (DATE_RANGE === 'all' ? 'All time' : `${st} → ${en}`)}</div></div>
+      <div class="kpi kpi-clickable" data-metric="personal_net_spend"><div class="kpi-head"><div class="kpi-label">Personal Net</div><span class="info-btn" aria-hidden="true">i</span></div><div class="kpi-val num secret-num">${inr(net)}</div><div class="kpi-sub">Net of refunds & recoveries</div></div>
+      <div class="kpi kpi-clickable" data-metric="card_transfers"><div class="kpi-head"><div class="kpi-label">Card Transfers</div><span class="info-btn" aria-hidden="true">i</span></div><div class="kpi-val num secret-num">${inr(trf)}</div><div class="kpi-sub">Bill payments</div></div>`;
+    if ($('clearTagLink')) $('clearTagLink').addEventListener('click', e => { e.preventDefault(); FILTER_TAG = ''; renderTxns(); });
+
+    const visible = list.slice(0, TX_LIMIT);
+    const groups = Object.create(null);
+    visible.forEach((t, idx) => { (groups[t.date] = groups[t.date] || []).push({ t, idx }); });
+    const dates = Object.keys(groups).sort().reverse();
+    let htmlStr = dates.map(d => {
+      const items = groups[d].map(({ t, idx }) => {
+        const cls = t.type === 'Income' || t.type === 'Refund' ? 'pos' : (t.type === 'Expense' ? '' : 'warn-txt');
+        const prefix = t.type === 'Income' || t.type === 'Refund' ? '+' : '';
+        return `<div class="list-item" style="cursor:pointer;" data-tx-idx="${idx}">
+          <div class="li-left"><div class="li-ico">${t.type==='Income'?'💰':t.type==='Transfer'?'🔄':t.type==='Refund'?'↩️':t.type==='Tax'?'🏛️':'🧾'}</div>
+            <div class="li-main"><div class="li-title">${esc(t.merchant || t.rawMerchant || 'Transaction')}</div>
+            <div class="li-meta">${esc(t.category)} • ${esc(t.eventTag)} • ${esc(t.paymentMethod)}</div></div>
+          </div>
+          <div class="li-right"><div class="li-amt num secret-num ${cls}">${prefix}${inr(Math.abs(t.amount))}</div><span class="badge b-gray">${esc(t.type)}</span></div>
+        </div>`;
+      }).join('');
+      return `<div style="margin-bottom:14px;"><div class="sec-sub" style="font-weight:800;margin-bottom:6px;text-transform:uppercase;">${esc(d)}</div>${items}</div>`;
+    }).join('');
+
+    if (list.length > TX_LIMIT) {
+      htmlStr += `<button type="button" class="btn-outline" id="loadMoreTxns">Load More (Showing ${visible.length} of ${list.length})</button>`;
+    }
+    $('txTimeline').innerHTML = htmlStr || '<div class="sec-sub">No matching transactions.</div>';
+
+    $('txTimeline').querySelectorAll('[data-tx-idx]').forEach(el => {
+      el.addEventListener('click', () => openTxModal(visible[Number(el.dataset.txIdx)]));
+    });
+    if ($('loadMoreTxns')) {
+      $('loadMoreTxns').addEventListener('click', () => { TX_LIMIT += 100; renderTxns(); });
+    }
+  }
+
+  // ==================== TAB 3: TRENDS & SUBSCRIPTIONS ====================
+  function computeTrends(){
+    const cFilter = $('trendCatFilter').value;
+    const tFilter = $('trendTagFilter').value;
+    const living = (STATE.transactions || []).filter(t => {
+      if (t.type !== 'Expense' && t.type !== 'Refund') return false;
+      if (cFilter && t.category !== cFilter) return false;
+      if (tFilter && t.eventTag !== tFilter) return false;
+      return true;
+    });
+    if (HORIZON === 'mom') {
+      const map = Object.create(null);
+      living.forEach(t => {
+        const k = t.date.slice(0,7);
+        if (!map[k]) map[k] = { label: k, net: 0, base: 0, count: 0 };
+        const a = effAmt(t);
+        map[k].net += a;
+        if (t.eventTag === 'Baseline') map[k].base += a;
+        map[k].count++;
+      });
+      return Object.values(map).sort((a,b) => a.label.localeCompare(b.label));
+    }
+    if (HORIZON === 'qoq') {
+      const map = Object.create(null);
+      living.forEach(t => {
+        const y = t.date.slice(0,4), m = Number(t.date.slice(5,7));
+        const qNum = Math.floor((m-1)/3) + 1;
+        const sortKey = `${y}-${qNum}`;
+        if (!map[sortKey]) map[sortKey] = { label: `Q${qNum} ${y}`, net: 0, base: 0, count: 0, sortKey };
+        const a = effAmt(t);
+        map[sortKey].net += a;
+        if (t.eventTag === 'Baseline') map[sortKey].base += a;
+        map[sortKey].count++;
+      });
+      return Object.values(map).sort((a,b) => a.sortKey.localeCompare(b.sortKey));
+    }
+    const map = Object.create(null);
+    living.forEach(t => {
+      const y = Number(t.date.slice(0,4)), m = Number(t.date.slice(5,7)), dayNum = Number(t.date.slice(8,10));
+      const d = new Date(y, m - 1, dayNum);
+      const offset = (d.getDay() + 6) % 7;
+      d.setDate(d.getDate() - offset);
+      const wk = fmtLocalISO(d);
+      if (!map[wk]) map[wk] = { label: wk.slice(5), net: 0, base: 0, count: 0, sortKey: wk };
+      const a = effAmt(t);
+      map[wk].net += a;
+      if (t.eventTag === 'Baseline') map[wk].base += a;
+      map[wk].count++;
+    });
+    return Object.values(map).sort((a,b) => a.sortKey.localeCompare(b.sortKey)).slice(-12);
+  }
+
+  function renderTrends(){
+    const rows = computeTrends();
+    $('trendChartTitle').textContent = HORIZON === 'wow' ? 'Rolling 12-Week Spend (WoW)' : HORIZON === 'mom' ? 'Month-on-Month Spend (MoM)' : 'Quarter-on-Quarter Spend (QoQ)';
+    $('trendSub').textContent = `${rows.length} period(s)`;
+
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const gridCol = dark ? 'rgba(255,255,255,.08)' : 'rgba(15,23,42,.06)';
+    const txtCol = dark ? '#94A3B8' : '#64748B';
+    if (typeof Chart !== 'undefined' && rows.length > 0) {
+      if (!$('trendCanvas')) $('trendChartWrap').innerHTML = '<canvas id="trendCanvas"></canvas>';
+      if (TREND_CHART) TREND_CHART.destroy();
+      TREND_CHART = new Chart($('trendCanvas'), {
+        type: 'bar',
+        data: {
+          labels: rows.map(r => r.label),
+          datasets: [
+            { label: 'Personal Net (₹)', data: rows.map(r => Math.round(r.net)), backgroundColor: '#2563EB', borderRadius: 7 },
+            { label: 'Baseline (₹)', data: rows.map(r => Math.round(r.base)), type: 'line', borderColor: '#059669', backgroundColor: '#059669', tension: .3, pointRadius: 3 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: txtCol, boxWidth: 10 } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: txtCol } },
+            y: { grid: { color: gridCol }, ticks: { color: txtCol, callback: v => '₹' + (v>=100000 ? (v/100000).toFixed(1)+'L' : Math.round(v/1000)+'k') } }
+          }
+        }
+      });
+    } else {
+      if (TREND_CHART) { TREND_CHART.destroy(); TREND_CHART = null; }
+      $('trendChartWrap').innerHTML = `<div class="chart-fallback">${rows.length ? 'Chart preview unavailable offline.' : 'No spending data for this filter.'}</div>`;
+    }
+
+    $('trendCardsList').innerHTML = rows.slice().reverse().map((r, idx, arr) => {
+      const prev = arr[idx + 1];
+      const delta = prev ? r.net - prev.net : 0;
+      const pct = prev && prev.net > 0 ? Math.round((delta / prev.net) * 100) : null;
+      const badge = pct === null ? '<span class="badge b-gray">—</span>' : `<span class="badge ${delta > 0 ? 'b-red' : 'b-green'}">${delta > 0 ? '+' : ''}${pct}%</span>`;
+      return `<div class="list-item">
+        <div class="li-main"><div class="li-title">${esc(r.label)}</div><div class="li-meta">${r.count} txns • Baseline ${inr(r.base)}</div></div>
+        <div class="li-right"><div class="li-amt num secret-num">${inr(r.net)}</div>${badge}</div>
+      </div>`;
+    }).join('') || '<div class="sec-sub">No periods match this filter.</div>';
+
+    // Active Subscriptions
+    const subs = (STATE.subscriptions || []).filter(x => !/cancel|inactive/i.test(x.status || ''));
+    const monthlySubTotal = subs.reduce((a,x) => a + (/annual/i.test(x.cycle) ? x.amount/12 : x.amount), 0);
+    $('subsSub').textContent = `~${inr(monthlySubTotal)}/mo`;
+    $('trendsSubsList').innerHTML = subs.map(x => `<div class="list-item">
+      <div class="li-left"><div class="li-ico">🔁</div>
+        <div class="li-main"><div class="li-title">${esc(x.merchant || x.name)}</div>
+        <div class="li-meta">${esc(x.cycle)} • ${esc(x.paymentMethod)} • Last ${esc(x.lastPaid)}</div></div>
+      </div>
+      <div class="li-right"><div class="li-amt num secret-num">${inr(x.amount)}</div><span class="badge b-gray">${esc(x.category)}</span></div>
+    </div>`).join('') || '<div class="sec-sub">No active subscriptions logged.</div>';
+  }
+
+  // ==================== TAB 4: CARDS & REWARDS ====================
+  function renderCards(){
+    const s = STATE.summary || {};
+    $('cardsKpis').innerHTML = [
+      ['Fees at Risk', inr(s.waivableFeesAtRisk || 0), 'Waivable cards', 'fees_at_risk'],
+      ['Fees Saved', inr(s.feesWaived || 0), 'Target achieved', 'fees_saved'],
+      ['Waiver Spend Left', inrShort(s.remainingWaiverSpend || 0), 'Across fee cards', 'waiver_spend_left'],
+      ['Rewards Vault', inr(s.totalRewardValue || 0), `${(s.totalVerifiedPoints || 0).toLocaleString('en-IN')} pts`, 'rewards_vault']
+    ].map(([l,v,sub,mk]) => `<div class="kpi kpi-clickable" data-metric="${mk}"><div class="kpi-head"><div class="kpi-label">${l}</div><span class="info-btn" aria-hidden="true">i</span></div><div class="kpi-val num secret-num">${v}</div><div class="kpi-sub">${sub}</div></div>`).join('');
+
+    $('waiverGrid').innerHTML = (STATE.cards || []).map(c => {
+      const cName = c.name || c.cardName || c.card;
+      const pct = c.progressPct || 0;
+      const isFree = (c.feeInclGst || 0) === 0;
+      const isMilestone = (c.feeInclGst || 0) > 0 && (c.waiverTarget || 0) === 0;
+      const badgeCls = isFree || (c.remainingSpend === 0 && !isMilestone) ? 'b-green' : isMilestone ? 'b-blue' : 'b-red';
+      const fillCol = isFree || c.remainingSpend === 0 ? 'var(--green)' : 'var(--accent)';
+      return `<div class="kpi">
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
+          <div style="min-width:0;"><div class="li-title">${esc(c.variant || cName)}</div><div class="li-meta">${esc(cName)} • ${esc(c.last4)} • Fee ${inr(c.feeInclGst)}</div></div>
+          <span class="badge ${badgeCls}">${isFree ? 'LTF' : isMilestone ? 'Milestone' : pct + '%'}</span>
+        </div>
+        <div class="li-meta" style="margin-top:6px;">Cycle: ${esc(c.cycleStart)} → ${esc(c.cycleEnd)}</div>
+        <div class="li-meta num secret-num">Spend: <strong>${inr(c.qualifyingSpend)}</strong>${c.waiverTarget > 0 ? ' / ' + inr(c.waiverTarget) + ' (Left: ' + inr(c.remainingSpend) + ')' : ''}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,pct)}%;background:${fillCol};"></div></div>
+        <div class="inline-edit">
+          <span class="sec-sub">Prior Adj (₹):</span>
+          <input type="number" min="0" value="${Number(c.priorAdj || 0)}">
+          <button type="button" class="btn-sm" data-save-adj="${esc(cName)}">Save</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    $('waiverGrid').querySelectorAll('[data-save-adj]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const cardName = btn.dataset.saveAdj;
+        const inp = btn.parentElement.querySelector('input');
+        const val = Number(inp ? inp.value : 0);
+        if (!isFinite(val) || val < 0) return toast('Enter a valid non-negative number');
+        btn.disabled = true; btn.textContent = 'Saving…';
+        try {
+          const tok = getActiveToken();
+          const res = await callServer('saveFoldCardEdit', [tok, { kind: 'prior_adj', cardName, value: val }], { action: 'update_fold_card', token: tok, kind: 'prior_adj', cardName, value: val });
+          if (res && res.status === 'ok') { toast('Saved to Google Sheet'); await refreshLiveData(true); }
+          else if (res && res.status === 'unauthorized') { await fullSignOut('Session expired. Please unlock again.'); }
+          else toast((res && res.message) || 'Save failed');
+        } catch (e) { toast('Error: ' + e.message); }
+        finally { btn.disabled = false; btn.textContent = 'Save'; }
+      });
+    });
+
+    $('rewardsGrid').innerHTML = (STATE.rewards || []).map(r => {
+      const pName = r.program || r.name;
+      return `<div class="kpi">
+        <div style="display:flex;justify-content:space-between;gap:6px;">
+          <div style="min-width:0;"><div class="li-title">${esc(pName)}</div><div class="li-meta">${esc(r.currency)} • ₹${r.valPerPoint}/pt</div></div>
+          <div class="li-right"><div class="li-amt num secret-num pos">${inr(r.estValue)}</div><div class="li-meta num">${(r.currentPoints || 0).toLocaleString('en-IN')} pts</div></div>
+        </div>
+        <div class="li-meta" style="margin-top:5px;white-space:normal;">${esc(r.notes || '')}${r.lastVerified ? ' • Verified ' + esc(r.lastVerified) : ''}</div>
+        <div class="inline-edit">
+          <span class="sec-sub">Points:</span>
+          <input type="number" min="0" value="${Number(r.verifiedPoints || 0)}">
+          <button type="button" class="btn-sm" data-save-pts="${esc(pName)}">Save</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    $('rewardsGrid').querySelectorAll('[data-save-pts]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const program = btn.dataset.savePts;
+        const inp = btn.parentElement.querySelector('input');
+        const val = Number(inp ? inp.value : 0);
+        if (!isFinite(val) || val < 0) return toast('Enter a valid non-negative points value');
+        btn.disabled = true; btn.textContent = 'Saving…';
+        try {
+          const tok = getActiveToken();
+          const res = await callServer('saveFoldCardEdit', [tok, { kind: 'reward_points', program, value: val }], { action: 'update_fold_card', token: tok, kind: 'reward_points', program, value: val });
+          if (res && res.status === 'ok') { toast('Points updated in Google Sheet'); await refreshLiveData(true); }
+          else if (res && res.status === 'unauthorized') { await fullSignOut('Session expired. Please unlock again.'); }
+          else toast((res && res.message) || 'Save failed');
+        } catch (e) { toast('Error: ' + e.message); }
+        finally { btn.disabled = false; btn.textContent = 'Save'; }
+      });
+    });
+  }
+
+  // ==================== TAB 5: WEALTH (NET WORTH HERO + PORTFOLIO) ====================
+  function renderWealth(){
+    const s = STATE.summary || {};
+    const incHome = $('homeEquityToggle').checked;
+    const assets = (s.grossAssets || 0) + (incHome ? HOME_EQUITY_EST : 0);
+    const nw = assets - (s.totalLiabilities || 0);
+    $('nwLabel').textContent = incHome ? 'Total Net Worth (Incl. Home)' : 'Liquid & Invested Net Worth';
+    $('heroNW').textContent = inrShort(nw);
+    $('heroAssets').textContent = inrShort(assets);
+    $('heroLiab').textContent = inrShort(s.totalLiabilities || 0);
+    $('heroPL').textContent = (s.unrealizedPL >= 0 ? '+' : '') + inrShort(s.unrealizedPL || 0);
+
+    const alloc = STATE.allocation || [];
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const txtCol = dark ? '#94A3B8' : '#64748B';
+    if (typeof Chart !== 'undefined' && alloc.length > 0) {
+      if (!$('allocCanvas')) $('allocChartWrap').innerHTML = '<canvas id="allocCanvas"></canvas>';
+      if (ALLOC_CHART) ALLOC_CHART.destroy();
+      ALLOC_CHART = new Chart($('allocCanvas'), {
+        type: 'doughnut',
+        data: {
+          labels: alloc.map(a => a.assetClass),
+          datasets: [{ data: alloc.map(a => Math.max(0, a.currentValue)), backgroundColor: ['#2563EB','#7C3AED','#059669','#D97706','#0EA5E9'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { position: 'bottom', labels: { color: txtCol, boxWidth: 10, font: { size: 11 } } } } }
+      });
+    } else {
+      if (ALLOC_CHART) { ALLOC_CHART.destroy(); ALLOC_CHART = null; }
+      $('allocChartWrap').innerHTML = `<div class="chart-fallback">${alloc.length ? 'Chart preview unavailable offline.' : 'No allocation data found.'}</div>`;
+    }
+
+    $('allocList').innerHTML = alloc.map(a => {
+      const ok = /within/i.test(a.status || '');
+      return `<div class="list-item">
+        <div class="li-main"><div class="li-title">${esc(a.assetClass)}</div><div class="li-meta">Actual ${a.currentPct}% vs Target ${a.targetPct}%</div></div>
+        <div class="li-right"><div class="li-amt num secret-num">${inrShort(a.currentValue)}</div><span class="badge ${ok ? 'b-green' : 'b-amber'}">${esc(a.status || '')}</span></div>
+      </div>`;
+    }).join('') || '<div class="sec-sub">No allocation guardrails found.</div>';
+
+    const liabs = STATE.liabilities || [];
+    $('liabSub').textContent = `Total ${inrShort(s.totalLiabilities || 0)}`;
+    $('liabGrid').innerHTML = liabs.map(l => `<div class="kpi">
+      <div class="li-title">${esc(l.name)}</div>
+      <div class="li-meta">${esc(l.lender)} • ${esc(l.type)}${l.rate ? ' • ' + esc(l.rate) : ''}</div>
+      <div class="kpi-val num secret-num neg" style="margin-top:6px;">${inrShort(l.outstanding)}</div>
+      <div class="kpi-sub">${l.emi > 0 ? 'EMI ' + inr(l.emi) + '/mo (Day ' + (l.emiDay || 10) + ')' : 'Revolving / Short-term'}</div>
+    </div>`).join('') || '<div class="sec-sub">Zero liabilities logged.</div>';
+
+    renderHoldings();
+  }
+
+  function renderHoldings(){
+    const q = $('holdSearch').value.trim().toLowerCase();
+    const cls = $('holdClass').value;
+    const sort = $('holdSort').value;
+    const list = (STATE.holdings || []).filter(h => {
+      if (cls && (h.assetClass || h.cls) !== cls) return false;
+      if (q && !(`${h.name} ${h.ticker} ${h.subType}`).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (sort === 'val') list.sort((a,b) => b.currentValue - a.currentValue);
+    else if (sort === 'pl') list.sort((a,b) => b.pl - a.pl);
+    else list.sort((a,b) => a.name.localeCompare(b.name));
+
+    $('holdCountSub').textContent = `${list.length} holdings`;
+    const visible = list.slice(0, HOLD_LIMIT);
+    let hStr = visible.map(h => `<div class="list-item">
+      <div class="li-main"><div class="li-title">${esc(h.name)}</div><div class="li-meta">${esc(h.subType)} • ${esc(h.ticker)} • ${h.units} units</div></div>
+      <div class="li-right"><div class="li-amt num secret-num">${inr(h.currentValue)}</div>
+        <div class="li-meta num secret-num ${h.pl >= 0 ? 'pos' : 'neg'}">${h.pl >= 0 ? '+' : ''}${inr(h.pl)}${h.invested > 0 ? ' (' + h.plPct + '%)' : ''}</div>
+      </div>
+    </div>`).join('');
+    if (list.length > HOLD_LIMIT) {
+      hStr += `<button type="button" class="btn-outline" id="showAllHoldings">Show All ${list.length} Holdings</button>`;
+    }
+    $('holdingsList').innerHTML = hStr || '<div class="sec-sub">No matching holdings.</div>';
+    if ($('showAllHoldings')) {
+      $('showAllHoldings').addEventListener('click', () => { HOLD_LIMIT = list.length; renderHoldings(); });
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      $('txModal').classList.remove('show');
+      $('metricSheet').classList.remove('show');
+      $('securitySheet').classList.remove('show');
+      hideSuggestMenu();
+    }
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
