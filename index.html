@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Wealth OS">
+<meta name="theme-color" content="#0F172A">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://*.googleusercontent.com https://*.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self';">
 <title>Auto Wealth OS — Fold Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -281,7 +286,7 @@ button{touch-action:manipulation;}
       <div class="lock-logo">₹</div>
       <div>
         <h1 class="lock-title">Auto Wealth OS</h1>
-        <p class="lock-sub">Fold Edition v6.1 • Zero-Trust Vault</p>
+        <p class="lock-sub">Fold Edition v6.2 • Zero-Trust Vault</p>
       </div>
     </div>
 
@@ -816,20 +821,32 @@ button{touch-action:manipulation;}
     if (!BIOMETRIC_SUPPORTED) throw new Error('Face ID / Touch ID requires hosting FoldApp on HTTPS (Cloudflare / GitHub Pages).');
     IS_BIO_BUSY = true;
     try {
+      const rpId = window.location.hostname;
       const challenge = crypto.getRandomValues(new Uint8Array(32));
       const userId = crypto.getRandomValues(new Uint8Array(16));
       const cred = await navigator.credentials.create({
         publicKey: {
           challenge,
-          rp: { name: 'Auto Wealth OS' },
-          user: { id: userId, name: 'vault-owner', displayName: 'Auto Wealth OS Vault' },
+          rp: { name: 'Auto Wealth OS', id: rpId },
+          user: { id: userId, name: 'Auto Wealth OS Vault', displayName: 'Auto Wealth OS Vault' },
           pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-          authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+          authenticatorSelection: {
+            authenticatorAttachment: 'platform',
+            userVerification: 'required',
+            residentKey: 'required',
+            requireResidentKey: true
+          },
+          attestation: 'none',
           timeout: 60000
         }
       });
       if (!cred || !cred.rawId) throw new Error('Biometric registration cancelled.');
+      const transports = (cred.response && typeof cred.response.getTransports === 'function')
+        ? cred.response.getTransports()
+        : ['internal'];
       safeSet('fold_bio_cred', b64uEncode(cred.rawId));
+      safeSet('fold_bio_rp', rpId);
+      safeSet('fold_bio_transports', JSON.stringify(transports && transports.length ? transports : ['internal']));
       await encryptAndStoreVault({
         token: MEM.token,
         apiUrl: MEM.apiUrl,
@@ -848,11 +865,18 @@ button{touch-action:manipulation;}
     if (!credB64) throw new Error('Face ID is not enrolled on this device.');
     IS_BIO_BUSY = true;
     try {
+      const rpId = safeGet('fold_bio_rp') || window.location.hostname;
+      let transports = ['internal'];
+      try {
+        const parsedT = JSON.parse(safeGet('fold_bio_transports') || '[]');
+        if (Array.isArray(parsedT) && parsedT.length) transports = parsedT;
+      } catch (_) {}
       const challenge = crypto.getRandomValues(new Uint8Array(32));
       const assertion = await navigator.credentials.get({
         publicKey: {
           challenge,
-          allowCredentials: [{ id: b64uDecode(credB64), type: 'public-key' }],
+          rpId: rpId,
+          allowCredentials: [{ id: b64uDecode(credB64), type: 'public-key', transports: transports }],
           userVerification: 'required',
           timeout: 60000
         }
@@ -872,6 +896,8 @@ button{touch-action:manipulation;}
 
   async function clearBiometricVaultOnly(){
     safeDel('fold_bio_cred');
+    safeDel('fold_bio_rp');
+    safeDel('fold_bio_transports');
     safeDel('fold_vault_blob');
     safeDel('fold_token');
     MEM.token = '';
@@ -880,6 +906,8 @@ button{touch-action:manipulation;}
 
   async function disableBiometrics(keepSession, wipeConn){
     safeDel('fold_bio_cred');
+    safeDel('fold_bio_rp');
+    safeDel('fold_bio_transports');
     safeDel('fold_vault_blob');
     await VaultDB.clear();
     if (!keepSession) {
@@ -1369,7 +1397,7 @@ button{touch-action:manipulation;}
       </div>
 
       ${BIOMETRIC_SUPPORTED ? (bioOn
-        ? `<button type="button" class="btn-outline" id="secDisableBioBtn">Disable Face ID on This Device</button>`
+        ? `<button type="button" class="btn-primary btn-faceid" id="secReenrollBioBtn" style="margin-top:8px;">🔄 Re-register Passkey / Face ID</button><button type="button" class="btn-outline" id="secDisableBioBtn">Disable Face ID on This Device</button>`
         : `<button type="button" class="btn-primary btn-faceid" id="secEnableBioBtn" style="margin-top:8px;">🧬 Enable Face ID on This Device</button>`
       ) : `<div class="ms-tip" style="margin-top:8px;"><strong>Why Face ID is unavailable here:</strong> Google Apps Script renders inside a cross-origin iframe where Apple blocks Face ID and wipes localStorage on close. Host <code>index.html</code> on free Cloudflare Pages or GitHub Pages to unlock instant Face ID + persistent sessions.</div>`}
 
@@ -1390,6 +1418,15 @@ button{touch-action:manipulation;}
           toast('Face ID Vault enabled!');
           openSecuritySheet();
         } catch (err) { toast(err.message || 'Face ID setup cancelled'); }
+      });
+    }
+    if ($('secReenrollBioBtn')) {
+      $('secReenrollBioBtn').addEventListener('click', async () => {
+        try {
+          await enrollBiometricFaceId();
+          toast('Passkey re-registered & sealed!');
+          openSecuritySheet();
+        } catch (err) { toast(err.message || 'Passkey registration cancelled'); }
       });
     }
     if ($('secDisableBioBtn')) {
@@ -1600,7 +1637,8 @@ button{touch-action:manipulation;}
       await verifyBiometricAndUnwrap();
       await refreshLiveData(true);
     } catch (err) {
-      showLockMsg('warn', err.message || 'Face ID cancelled. Tap again or use your password.');
+      $('unlockForm').style.display = 'block';
+      showLockMsg('warn', 'Passkey not found or cancelled. Unlock with your Vault Password below, then tap 🛡️ -> Re-register Passkey.');
     } finally {
       $('faceIdUnlockBtn').disabled = false;
       $('faceIdUnlockBtn').textContent = '🧬 Unlock with Face ID / Touch ID';
