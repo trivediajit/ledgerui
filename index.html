@@ -175,12 +175,46 @@ button{touch-action:manipulation;}
 .list-item:last-child{border-bottom:none;padding-bottom:0;}
 .list-item:first-child{padding-top:0;}
 .li-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1;}
-.li-ico{width:36px;height:36px;border-radius:12px;background:var(--card-2);display:grid;place-items:center;font-size:16px;flex-shrink:0;}
+.li-ico{width:36px;height:36px;border-radius:11px;background:var(--card-2);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .15s;}
+.li-ico svg{width:18px;height:18px;display:block;}
+.li-ico.sm{width:28px;height:28px;border-radius:8px;}
+.li-ico.sm svg{width:14px;height:14px;}
+.li-ico.xs{width:24px;height:24px;border-radius:7px;}
+.li-ico.xs svg{width:13px;height:13px;}
+.li-ico .ico-mono{font-size:11.5px;font-weight:800;letter-spacing:.03em;line-height:1;}
+.li-ico.sm .ico-mono{font-size:10px;}
+.li-ico.xs .ico-mono{font-size:9px;}
+/* Option 1: Tinted Glass Squircles (Light Mode) */
+.ib-cred{background:#141418;border-color:rgba(243,229,171,.28);color:#F3E5AB;}
+.ib-amber{background:rgba(217,119,6,.11);border-color:rgba(217,119,6,.24);color:#B45309;}
+.ib-indigo{background:rgba(79,70,229,.10);border-color:rgba(79,70,229,.22);color:#4338CA;}
+.ib-blue{background:rgba(37,99,235,.10);border-color:rgba(37,99,235,.22);color:#1D4ED8;}
+.ib-sky{background:rgba(2,132,199,.10);border-color:rgba(2,132,199,.22);color:#0369A1;}
+.ib-emerald{background:rgba(5,150,105,.10);border-color:rgba(5,150,105,.22);color:#047857;}
+.ib-teal{background:rgba(13,148,136,.10);border-color:rgba(13,148,136,.22);color:#0F766E;}
+.ib-cyan{background:rgba(8,145,178,.10);border-color:rgba(8,145,178,.22);color:#0E7490;}
+.ib-orange{background:rgba(234,88,12,.11);border-color:rgba(234,88,12,.24);color:#C2410C;}
+.ib-rose{background:rgba(225,29,72,.10);border-color:rgba(225,29,72,.22);color:#BE123C;}
+.ib-purple{background:rgba(124,58,237,.10);border-color:rgba(124,58,237,.22);color:#6D28D9;}
+.ib-slate{background:rgba(100,116,139,.10);border-color:rgba(100,116,139,.22);color:#475569;}
+/* Option 1: Tinted Glass Squircles (Dark Mode) */
+[data-theme="dark"] .ib-cred{background:#111116;border-color:rgba(243,229,171,.30);color:#F3E5AB;}
+[data-theme="dark"] .ib-amber{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.30);color:#FBBF24;}
+[data-theme="dark"] .ib-indigo{background:rgba(129,140,248,.15);border-color:rgba(129,140,248,.30);color:#A5B4FC;}
+[data-theme="dark"] .ib-blue{background:rgba(96,165,250,.15);border-color:rgba(96,165,250,.30);color:#60A5FA;}
+[data-theme="dark"] .ib-sky{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.30);color:#38BDF8;}
+[data-theme="dark"] .ib-emerald{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.30);color:#34D399;}
+[data-theme="dark"] .ib-teal{background:rgba(20,184,166,.15);border-color:rgba(20,184,166,.30);color:#2DD4BF;}
+[data-theme="dark"] .ib-cyan{background:rgba(6,182,212,.15);border-color:rgba(6,182,212,.30);color:#22D3EE;}
+[data-theme="dark"] .ib-orange{background:rgba(249,115,22,.15);border-color:rgba(249,115,22,.30);color:#FB923C;}
+[data-theme="dark"] .ib-rose{background:rgba(244,63,94,.15);border-color:rgba(244,63,94,.30);color:#FB7185;}
+[data-theme="dark"] .ib-purple{background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.30);color:#C4B5FD;}
+[data-theme="dark"] .ib-slate{background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.26);color:#CBD5E1;}
 .li-main{min-width:0;flex:1;}
 .li-title{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .li-meta{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
 .li-right{text-align:right;flex-shrink:0;}
-.li-amt{font-size:13.5px;font-weight:800;}
+.li-amt{font-size:13.5px;font-weight:800;flex-shrink:0;}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;}
 .b-green{background:var(--green-soft);color:var(--green);}
 .b-red{background:var(--red-soft);color:var(--red);}
@@ -290,6 +324,21 @@ button{touch-action:manipulation;}
 .claim-row:last-child{border-bottom:none;}
 .claim-row input[type="checkbox"]{margin-top:3px;width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;}
 
+/* v7.0 COMPONENTS */
+.bulk-bar{display:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:14px;background:var(--accent-soft);border:1px solid rgba(37,99,235,.28);}
+.bulk-bar.show{display:flex;}
+.preset-strip{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.preset-chip{border:1px solid var(--border);background:var(--card-2);color:var(--text);padding:5px 9px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;}
+.preset-chip:hover{border-color:var(--accent);color:var(--accent);}
+.cloud-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;}
+.cloud-grid button{margin-top:0 !important;padding:9px 8px;font-size:12px;}
+.split-row{display:grid;grid-template-columns:1fr 90px;gap:6px;padding:8px;border:1px solid var(--border);border-radius:11px;background:var(--card-2);margin-bottom:7px;}
+.runway-bar{width:100%;height:10px;border-radius:999px;background:var(--card-2);overflow:hidden;margin:8px 0 6px;}
+.runway-fill{height:100%;border-radius:999px;transition:width .3s;}
+.hero-sub-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.hero-chip-btn{border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:#fff;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;}
+.hero-chip-btn.active{background:#fff;color:#0F172A;border-color:#fff;}
+
 /* TOAST */
 #toast{position:fixed;bottom:calc(var(--nav-h) + 16px);left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:85;display:none;max-width:90vw;text-align:center;}
 
@@ -323,7 +372,7 @@ button{touch-action:manipulation;}
       <div class="lock-logo">₹</div>
       <div>
         <h1 class="lock-title">Auto Wealth OS</h1>
-        <p class="lock-sub">Fold Edition v6.7 • Zero-Trust Vault</p>
+        <p class="lock-sub">Fold Edition v7.1 • Zero-Trust Vault</p>
       </div>
     </div>
 
@@ -445,7 +494,13 @@ button{touch-action:manipulation;}
             </div>
             <div class="hero-val num secret-num" id="mHeroSpend">₹0</div>
           </div>
-          <div class="hero-pill" id="mHeroBudgetBadge">0% of budget</div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+            <div class="hero-pill" id="mHeroBudgetBadge">0% of budget</div>
+            <div class="hero-sub-pills">
+              <span class="hero-pill" id="mHero3mBadge" style="display:none;font-size:10.5px;"></span>
+              <button type="button" class="hero-chip-btn" id="exclLoansToggleBtn" title="Exclude fixed Loan EMIs from daily spend & velocity">Excl. Loans</button>
+            </div>
+          </div>
         </div>
         <div class="hero-metrics">
           <div class="hm-tile" data-metric="baseline_burn">
@@ -477,9 +532,12 @@ button{touch-action:manipulation;}
           <div style="font-size:17px;font-weight:800;margin-top:2px;" class="num secret-num" id="freeCashVal">₹0</div>
           <div style="font-size:11.5px;color:var(--muted);" class="num secret-num" id="freeCashSub">Liquid cash minus open bills, EMIs & subscriptions</div>
         </div>
-        <div style="text-align:right;flex-shrink:0;">
+        <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
           <span class="badge b-blue" id="freeCashBadge">Safe</span>
-          <div style="font-size:11px;font-weight:800;color:var(--accent);margin-top:4px;">Timeline →</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="link-btn" id="openBalancesBtn" style="font-size:11px;padding:0;">🏦 Balances</button>
+            <span style="font-size:11px;font-weight:800;color:var(--accent);">Timeline →</span>
+          </div>
         </div>
       </div>
 
@@ -539,7 +597,17 @@ button{touch-action:manipulation;}
         <button type="button" class="pill" data-range="this_quarter">This Quarter</button>
         <button type="button" class="pill" data-range="30d">Last 30D</button>
         <button type="button" class="pill" data-range="custom">Custom</button>
+        <button type="button" class="pill" id="unrecOnlyPill">Unreconciled</button>
+        <button type="button" class="pill" id="bulkSelectTogglePill">☑ Select</button>
+        <button type="button" class="pill" id="exportTxCsvPill">📥 CSV</button>
         <button type="button" class="pill" id="openClaimsPillBtn" style="border-color:rgba(124,58,237,.35);color:var(--purple);">💼 Claims & Splits</button>
+      </div>
+      <div class="bulk-bar" id="txBulkBar">
+        <span style="font-size:12.5px;font-weight:800;color:var(--accent);" id="txBulkCount">0 selected</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-sm" id="txBulkSelectAllBtn" style="background:var(--card);color:var(--text);border:1px solid var(--border);">Select Visible</button>
+          <button type="button" class="btn-sm" id="txBulkEditOpenBtn">✏️ Bulk Edit</button>
+        </div>
       </div>
       <div class="custom-range" id="customRangeBar">
         <input type="date" id="customStart">
@@ -584,6 +652,14 @@ button{touch-action:manipulation;}
       </div>
       <div class="card">
         <div class="sec-head">
+          <div class="sec-title-wrap"><h2 class="sec-title">🏆 Top 5 Merchants</h2><button type="button" class="info-btn" data-metric="top_merchants" aria-label="Explain Top Merchants">i</button></div>
+          <span class="sec-sub" id="topMerchSub">Tap to inspect</span>
+        </div>
+        <div id="topMerchantsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
           <div class="sec-title-wrap"><h2 class="sec-title">Virtual Sinking Funds</h2><button type="button" class="info-btn" data-metric="sinking_funds" aria-label="Explain Sinking Funds">i</button></div>
           <button type="button" class="link-btn" id="addSinkingFundBtn">+ Add / Edit</button>
         </div>
@@ -625,6 +701,7 @@ button{touch-action:manipulation;}
           <span class="sec-sub">Edit Prior Adj & save to Sheet</span>
         </div>
         <div class="grid-2" id="waiverGrid"></div>
+        <button type="button" class="btn-outline" id="toggleArchivedCardsBtn" style="display:none;">Show archived cards</button>
       </div>
       <div class="card">
         <div class="sec-head">
@@ -664,6 +741,14 @@ button{touch-action:manipulation;}
             <div class="hm-val num secret-num" id="heroPL">₹0</div>
           </div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title-wrap"><h2 class="sec-title">🛟 Emergency Fund Runway</h2><button type="button" class="info-btn" data-metric="emergency_runway" aria-label="Explain Emergency Runway">i</button></div>
+          <button type="button" class="pill" id="runwayModeBtn" style="padding:4px 10px;font-size:11px;">Incl. EMIs</button>
+        </div>
+        <div id="runwayGaugeBody"></div>
       </div>
 
       <div class="grid-2">
@@ -756,6 +841,7 @@ button{touch-action:manipulation;}
       <button type="button" class="icon-btn" id="qlClose">✕</button>
     </div>
     <form id="quickLogForm">
+      <div class="preset-strip" id="qlPresetsStrip"></div>
       <div class="receipt-bar">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
           <img id="receiptThumbImg" class="receipt-thumb" alt="Receipt preview" style="display:none;">
@@ -915,6 +1001,54 @@ button{touch-action:manipulation;}
   </div>
 </div>
 
+<!-- OFFLINE OUTBOX INSPECTOR MODAL -->
+<div id="outboxSheet" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sec-head" style="margin-bottom:8px;">
+      <h2 class="sec-title" style="font-size:16px;">⏳ Offline Write Outbox</h2>
+      <button type="button" class="icon-btn" id="outboxClose">✕</button>
+    </div>
+    <div id="outboxSheetBody"></div>
+  </div>
+</div>
+
+<!-- BANK BALANCES & CALIBRATION MODAL -->
+<div id="balancesSheet" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sec-head" style="margin-bottom:8px;">
+      <h2 class="sec-title" style="font-size:16px;">🏦 Bank Balances & Calibration</h2>
+      <button type="button" class="icon-btn" id="balancesClose">✕</button>
+    </div>
+    <div id="balancesSheetBody"></div>
+  </div>
+</div>
+
+<!-- BULK MULTI-SELECT EDIT MODAL -->
+<div id="bulkEditSheet" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sec-head" style="margin-bottom:8px;">
+      <h2 class="sec-title" style="font-size:16px;" id="bulkEditTitle">✏️ Bulk Edit Transactions</h2>
+      <button type="button" class="icon-btn" id="bulkEditClose">✕</button>
+    </div>
+    <div id="bulkEditBody"></div>
+  </div>
+</div>
+
+<!-- 1-TAP PAY CARD BILL MODAL -->
+<div id="payBillSheet" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sec-head" style="margin-bottom:8px;">
+      <h2 class="sec-title" style="font-size:16px;" id="payBillTitle">💳 Mark Card Bill Paid</h2>
+      <button type="button" class="icon-btn" id="payBillClose">✕</button>
+    </div>
+    <div id="payBillBody"></div>
+  </div>
+</div>
+
 <!-- DESKTOP HOVER TOOLTIP -->
 <div id="hoverTip"></div>
 <div id="toast"></div>
@@ -943,6 +1077,12 @@ button{touch-action:manipulation;}
   let IS_FLUSHING_OUTBOX = false;
   let ACTIVE_TX = null;
   let ACTIVE_SPEND_CAT = 'swiggy';
+  let EXCL_LOANS = false;
+  let UNREC_ONLY = false;
+  let BULK_MODE = false;
+  let BULK_SELECTED = new Set();
+  let SHOW_ARCHIVED_CARDS = false;
+  let RUNWAY_INCL_LOANS = true;
   let POLL_TIMER = null;
   let IDLE_TIMER = null;
   let LOCK_COUNTDOWN = null;
@@ -996,6 +1136,165 @@ button{touch-action:manipulation;}
     if (/Android/i.test(ua)) return 'Android Browser';
     return 'Desktop Browser';
   }
+  // ==================== OPTION 1: ZERO-KEY TINTED GLASS SVG ICON ENGINE (v7.1) ====================
+  const ICON_SVGS = {
+    cred: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5L4.5 5.6v6.1c0 4.7 3.2 8.6 7.5 9.8 4.3-1.2 7.5-5.1 7.5-9.8V5.6L12 2.5z"/><path d="M12 6.6l-4 1.6v3.5c0 2.6 1.7 4.9 4 5.8 2.3-.9 4-3.2 4-5.8V8.2L12 6.6z" opacity=".55"/></svg>',
+    carLoan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.5A2 2 0 0 1 8.5 5.2h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7" cy="14" r="1"/><circle cx="17" cy="14" r="1"/><path d="M5 17v2M19 17v2"/></svg>',
+    homeLoan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"/></svg>',
+    loan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M2 21h20M12 3l9 5H3l9-5z"/></svg>',
+    hdfc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M12 3.5v4.5M12 16v4.5M3.5 12h4.5M16 12h4.5"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor" stroke="none" rx=".8"/></svg>',
+    sbi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10.5" r="2.1" fill="currentColor" stroke="none"/><path d="M12 12.6v7.9"/></svg>',
+    unionBank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 5v8.5a5.5 5.5 0 0 0 11 0V5"/><path d="M10 5v8a2 2 0 0 0 4 0V5" opacity=".6"/></svg>',
+    icici: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.2" r="1.6" fill="currentColor" stroke="none"/><path d="M12 10.5v8.5"/><path d="M7 11.5c2-1.8 8-1.8 10 0"/><path d="M8.5 19h7"/></svg>',
+    amex: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M6.5 15l2.3-6 2.3 6M7.2 13.3h3.2M13.5 15V9l2.2 3.2L17.8 9v6"/></svg>',
+    axis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L4.5 19h4.2l3.3-6.8L15.3 19h4.2L12 4z"/></svg>',
+    indusind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h14M7 19V9a5 5 0 0 1 10 0v10"/><path d="M12 4v3M10 13h4"/></svg>',
+    kotak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 8.5a3.5 3.5 0 1 0 0 7c2.5 0 6.5-7 9-7a3.5 3.5 0 1 1 0 7c-2.5 0-6.5-7-9-7z"/></svg>',
+    idfc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 9h7M8.5 12.5h5M8.5 16h3.5"/></svg>',
+    marriott: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 18.5L8.2 6l3.8 8.5L15.8 6l3.7 12.5"/><path d="M4 18.5h3.5M16.5 18.5H20"/></svg>',
+    swiggy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-5.6 6.5-11.2a6.5 6.5 0 1 0-13 0C5.5 15.4 12 21 12 21z"/><path d="M9.5 10.5c0-1.1 1-1.8 2.5-1.8s2.5.7 2.5 1.8c0 1.4-2.5 1.7-2.5 3.2" /></svg>',
+    zomato: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M8.5 9.5h7l-7 5h7"/></svg>',
+    amazon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15.5c4.2 3.2 10.8 3.2 15 0"/><path d="M17.2 14.3l2.6.8-.9 2.6"/><path d="M9 11.5c0-2.5 1.2-4.2 3.2-4.2 1.8 0 2.8 1.1 2.8 3v2.5M15 11c-2.2 0-4 .4-4 1.6s1.1 1.4 2 1.4c1.1 0 2-.7 2-1.7"/></svg>',
+    flipkart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.2 12.5a1.5 1.5 0 0 1-1.5 1.5H8.7a1.5 1.5 0 0 1-1.5-1.5L6 7z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/><path d="M10.5 12h3.5M10.5 12v4.5M10.5 14.3h2.8"/></svg>',
+    fuel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14"/><path d="M3 20h13"/><rect x="7" y="7" width="5" height="4" rx=".8"/><path d="M15 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8.5L19.5 6"/></svg>',
+    fastag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16M6 18V9l12-4"/><path d="M9 14h6M12 11v7"/></svg>',
+    card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',
+    bank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5H3z"/><path d="M5 9.5v8.5M9.7 9.5v8.5M14.3 9.5v8.5M19 9.5v8.5M3 18h18M2 21h20"/></svg>',
+    food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18"/><path d="M17 3v18M17 3a4 4 0 0 1 0 8"/></svg>',
+    groceries: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-1.5 9a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7L4 10z"/><path d="M8.5 10L12 4l3.5 6"/><path d="M10 14v3M14 14v3"/></svg>',
+    shopping: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20L6 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>',
+    transport: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16M8 17v3M16 17v3"/><circle cx="8" cy="14" r=".9"/><circle cx="16" cy="14" r=".9"/></svg>',
+    travel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>',
+    entertainment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>',
+    utilities: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    medical: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+    upi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/><path d="M18 7l-3 3M6 17l3-3"/></svg>',
+    invest: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+    retirement: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5L4.5 6v5.5c0 5 3.4 9.1 7.5 10 4.1-.9 7.5-5 7.5-10V6L12 2.5z"/><path d="M9 12.2l2 2 4-4.2"/></svg>',
+    globalStock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>',
+    tax: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6V3z"/><path d="M14 3v5h5M9.5 13h5M9.5 16.5h3.5"/></svg>',
+    income: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8.5 12.5L12 16l3.5-3.5"/></svg>',
+    refund: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h11a5 5 0 0 1 0 10H9"/><polyline points="7 6 3 10 7 14"/></svg>',
+    insurance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L4.5 6.5v5.2c0 4.7 3.2 8.6 7.5 9.8 4.3-1.2 7.5-5.1 7.5-9.8V6.5L12 3z"/><path d="M9 12l2 2 4-4"/></svg>',
+    grooming: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M20 4.5L8.5 16M8.5 8l11.5 11.5"/></svg>',
+    sub: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+    misc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>'
+  };
+
+  // Tier 1: Signature Brands, Loans & Banks (mapped directly from your CardMap, Rules & Holdings!)
+  const BRAND_ICON_RULES = [
+    { re: /\b(car\s*loan|racpc\s*borivali|taigun|volkswagen|auto\s*loan)\b/i, icon: 'carLoan', cls: 'ib-amber' },
+    { re: /\b(home\s*loan|housing\s*loan|259016650000082|mortgage)\b/i, icon: 'homeLoan', cls: 'ib-indigo' },
+    { re: /\b(cred|razpcredclub|dreamplug)\b/i, icon: 'cred', cls: 'ib-cred' },
+    { re: /\b(swiggy\s*instamart|instamart|bigbasket|innovative_retail|blinkit|zepto|dmart)\b/i, icon: 'groceries', cls: 'ib-emerald' },
+    { re: /\b(swiggy|bundl)\b/i, icon: 'swiggy', cls: 'ib-orange' },
+    { re: /\b(zomato|eternal\s*ltd)\b/i, icon: 'zomato', cls: 'ib-rose' },
+    { re: /\b(amazon|asspl)\b/i, icon: 'amazon', cls: 'ib-amber' },
+    { re: /\b(flipkart)\b/i, icon: 'flipkart', cls: 'ib-blue' },
+    { re: /\b(marriott|bonvoy|sheraton|courtyard)\b/i, icon: 'marriott', cls: 'ib-purple' },
+    { re: /\b(shell|bpcl|octane|hpcl|iocl|indian\s*oil|vishwanath|petrol|fuel)\b/i, icon: 'fuel', cls: 'ib-cyan' },
+    { re: /\b(fastag|ihmcl|nhai|toll)\b/i, icon: 'fastag', cls: 'ib-teal' },
+    { re: /\b(uber|ola|cityflo|blusmart|rapido|metro|irctc)\b/i, icon: 'transport', cls: 'ib-sky' },
+    { re: /\b(loungeone|indigo|air\s*india|vistara|akasa|makemytrip|mmt|radisson|hotel|flight)\b/i, icon: 'travel', cls: 'ib-sky' },
+    { re: /\b(saraogi|cordlife|apollo|pharmeasy|1mg|hospital|clinic|medical|pharmacy)\b/i, icon: 'medical', cls: 'ib-rose' },
+    { re: /\b(tata\s*aig|lic|hdfc\s*ergo|icici\s*lombard|acko|insurance)\b/i, icon: 'insurance', cls: 'ib-teal' },
+    { re: /\b(mango\s*6|salon|urban\s*company)\b/i, icon: 'grooming', cls: 'ib-purple' },
+    { re: /\b(netflix|spotify|youtube|prime\s*video|hotstar|jiohotstar|playstation|ps5|steam|bookmyshow)\b/i, icon: 'entertainment', cls: 'ib-purple' },
+    { re: /\b(cbdt|income\s*tax|challan|property\s*tax)\b/i, icon: 'tax', cls: 'ib-slate' },
+    { re: /\b(epf|epfo|nps|pran|ppf|provident)\b/i, icon: 'retirement', cls: 'ib-purple' },
+    { re: /\b(accenture\s*(espp|rsu|stock)|espp|nyse:acn|rsu|us\s*stock|us\s*equity|nasdaq|s&p\s*500|world\s*gold|overseas)\b/i, icon: 'globalStock', cls: 'ib-indigo' },
+    { re: /\b(zerodha|coin|groww|paytm\s*money|kuvera|cams|kfintech|sip|mutual\s*fund|sbi_funds|elss|nifty|mid\s*cap|multicap)\b/i, icon: 'invest', cls: 'ib-emerald' },
+    { re: /\b(hdfc|diners)\b/i, icon: 'hdfc', cls: 'ib-blue' },
+    { re: /\b(sbi|state\s*bank)\b/i, icon: 'sbi', cls: 'ib-sky' },
+    { re: /\b(union\s*bank|ubi)\b/i, icon: 'unionBank', cls: 'ib-indigo' },
+    { re: /\b(icici)\b/i, icon: 'icici', cls: 'ib-orange' },
+    { re: /\b(amex|american\s*express)\b/i, icon: 'amex', cls: 'ib-cyan' },
+    { re: /\b(axis)\b/i, icon: 'axis', cls: 'ib-rose' },
+    { re: /\b(indusind)\b/i, icon: 'indusind', cls: 'ib-amber' },
+    { re: /\b(kotak)\b/i, icon: 'kotak', cls: 'ib-rose' },
+    { re: /\b(idfc)\b/i, icon: 'idfc', cls: 'ib-rose' },
+    { re: /\b(jio|airtel|ion\s*internet|tata\s*play|mahavitaran|adani\s*elec|mgl|mahanagar|broadband|electricity)\b/i, icon: 'utilities', cls: 'ib-amber' }
+  ];
+
+  // Tier 2: Semantic Category & Type Fallback Map
+  const CAT_ICON_MAP = {
+    Food: ['food', 'ib-orange'],
+    Groceries: ['groceries', 'ib-emerald'],
+    Shopping: ['shopping', 'ib-purple'],
+    Transport: ['transport', 'ib-sky'],
+    Fuel: ['fuel', 'ib-cyan'],
+    Travel: ['travel', 'ib-sky'],
+    Entertainment: ['entertainment', 'ib-purple'],
+    Home: ['homeLoan', 'ib-indigo'],
+    Utilities: ['utilities', 'ib-amber'],
+    Medical: ['medical', 'ib-rose'],
+    UPI: ['upi', 'ib-cyan'],
+    Loans: ['loan', 'ib-indigo'],
+    CreditCardBill: ['card', 'ib-blue'],
+    Investment: ['invest', 'ib-emerald'],
+    Tax: ['tax', 'ib-slate'],
+    Salary: ['income', 'ib-emerald'],
+    Dividend: ['invest', 'ib-emerald'],
+    Interest: ['income', 'ib-teal'],
+    Bonus: ['income', 'ib-emerald'],
+    OtherIncome: ['income', 'ib-emerald']
+  };
+
+  function getMonogram(text){
+    const words = String(text || '').replace(/[^a-zA-Z0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return '₹';
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+
+  function renderIconBadge(opts){
+    const o = opts || {};
+    const sizeCls = o.size ? (' ' + o.size) : '';
+    const text = `${o.merchant || ''} ${o.raw || ''} ${o.name || ''}`.trim();
+    const cat = String(o.category || '').trim();
+    const ty = String(o.type || '').trim();
+
+    // 0. Income inflows always show crisp emerald income/dividend badge (prevents Salary employer names colliding with stock/bank rules)
+    if (ty === 'Income') {
+      const incIcon = cat === 'Dividend' ? 'invest' : 'income';
+      return `<div class="li-ico ib-emerald${sizeCls}">${ICON_SVGS[incIcon]}</div>`;
+    }
+
+    // 1. Check Tier 1 Brand / Loan / Bank rules first
+    if (!o.categoryOnly && text) {
+      for (let i = 0; i < BRAND_ICON_RULES.length; i++) {
+        if (BRAND_ICON_RULES[i].re.test(text)) {
+          const hit = BRAND_ICON_RULES[i];
+          return `<div class="li-ico ${hit.cls}${sizeCls}">${ICON_SVGS[hit.icon]}</div>`;
+        }
+      }
+    }
+
+    // 2. Check explicit type overrides (Refund, Transfer, Investment, Tax)
+    if (ty === 'Refund') return `<div class="li-ico ib-emerald${sizeCls}">${ICON_SVGS.refund}</div>`;
+    if (ty === 'Transfer' && cat === 'CreditCardBill') return `<div class="li-ico ib-blue${sizeCls}">${ICON_SVGS.card}</div>`;
+    if (ty === 'Transfer') return `<div class="li-ico ib-cyan${sizeCls}">${ICON_SVGS.upi}</div>`;
+    if (ty === 'Investment') return `<div class="li-ico ib-emerald${sizeCls}">${ICON_SVGS.invest}</div>`;
+    if (ty === 'Tax') return `<div class="li-ico ib-slate${sizeCls}">${ICON_SVGS.tax}</div>`;
+
+    // 3. Semantic Category SVG
+    if (cat && CAT_ICON_MAP[cat]) {
+      const [ic, cls] = CAT_ICON_MAP[cat];
+      return `<div class="li-ico ${cls}${sizeCls}">${ICON_SVGS[ic]}</div>`;
+    }
+    if (o.categoryOnly && cat === 'Misc') {
+      return `<div class="li-ico ib-slate${sizeCls}">${ICON_SVGS.misc}</div>`;
+    }
+
+    // 4. Explicit fallback icon key (e.g. 'card', 'bank', 'sub', 'loan')
+    if (o.fallbackIcon && ICON_SVGS[o.fallbackIcon]) {
+      return `<div class="li-ico ${o.fallbackCls || 'ib-slate'}${sizeCls}">${ICON_SVGS[o.fallbackIcon]}</div>`;
+    }
+
+    // 5. Tier 3 Smart 2-Letter Monogram Fallback
+    return `<div class="li-ico ib-slate${sizeCls}"><span class="ico-mono">${esc(getMonogram(text || cat))}</span></div>`;
+  }
+
 
   // ==================== SAFE STORAGE + AES-GCM INDEXEDDB BIOMETRIC VAULT ====================
   function safeGet(k){ try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } }
@@ -1899,6 +2198,49 @@ button{touch-action:manipulation;}
       tip: 'Tap the amber "⏳ Pending" pill in the top bar anytime to force an immediate outbox sync.',
       related: ['receipt_scanner', 'personal_net_spend'],
       live: () => `Pending offline writes right now: <b>${$('outboxCount') ? $('outboxCount').textContent : '0'}</b>`
+    },
+    emergency_runway: {
+      title: 'Emergency Fund Runway',
+      cat: 'Wealth',
+      short: 'How many months of core living expenses your liquid cash covers.',
+      desc: 'Divides your verified Liquid Cash across Bank Accounts & Liquid Funds by your 6-month average Baseline Burn. Toggle Incl./Excl. EMIs to stress-test full household survival vs. discretionary burn.',
+      formula: 'Runway (Months) = Total Liquid Cash ÷ 6-Month Avg Monthly Baseline Burn',
+      tip: 'Aim for 6+ months Incl. EMIs as a rock-solid household cushion.',
+      related: ['free_cash_30d', 'baseline_burn', 'net_worth'],
+      live: () => {
+        const s = (STATE && STATE.summary) || {};
+        return `Liquid Cash: <b>${inrShort(s.liquidCash || 0)}</b><br>Runway (Incl. EMIs): <b>${s.runwayMonthsInclLoans || 0} mo</b> • (Excl. EMIs): <b>${s.runwayMonthsExclLoans || 0} mo</b>`;
+      }
+    },
+    top_merchants: {
+      title: 'Top 5 Merchants Leaderboard',
+      cat: 'Trends',
+      short: 'Highest-spend merchants within your active Category/Tag filters.',
+      desc: 'Ranks where your money actually concentrated so you can spot silent spending creep immediately. Tap any merchant row to inspect its exact transactions.',
+      formula: 'SUM(Personal Net Spend) grouped by Merchant, sorted descending',
+      tip: 'Pair with a single Category filter (e.g. Food or Shopping) to audit vendor concentration.',
+      related: ['trends_horizon', 'personal_net_spend'],
+      live: () => `Showing top merchants for <b>${$('trendCatFilter').value || 'All Categories'}</b> / <b>${$('trendTagFilter').value || 'All Tags'}</b>.`
+    },
+    fixed_bills: {
+      title: 'Fixed Household Outflows',
+      cat: 'This Month',
+      short: 'Recurring non-card household commitments (society, staff, broadband).',
+      desc: 'Stored in your Config tab (Cols D–G) and merged directly into your 30-Day Cashflow Timeline & Free Cash calculation so mid-month balance troughs stay realistic.',
+      formula: 'Total Monthly Fixed Bills = SUM(Active rows in Config!D2:G)',
+      tip: 'Tap "⚙️ Manage Fixed Bills" inside the 30-Day Cashflow Timeline to add or edit monthly household costs anytime.',
+      related: ['cashflow_timeline', 'free_cash_30d'],
+      live: () => `<b>${((STATE && STATE.fixedBills) || []).filter(b => b.active).length}</b> active fixed bill(s) totaling <b>${inr(((STATE && STATE.summary) || {}).fixedBillsTotal || 0)}/mo</b>.`
+    },
+    card_float: {
+      title: 'Interest-Free Float & Credit Utilization',
+      cat: 'Cards',
+      short: 'Days of interest-free credit remaining based on each card\'s billing date.',
+      desc: 'Swiping a card right after its statement closes gives ~45–50 days of interest-free float (cycle days + 20d grace), versus ~21 days right before statement generation. Also tracks live utilization when Credit Limit is set in CardMap Col J.',
+      formula: 'Interest-Free Days = Days to Next Statement Close + 20 Grace Days | Utilization = (Unbilled + Open Bill) ÷ Limit',
+      tip: 'Keep individual card utilization under 30% before statement generation to protect your CIBIL score.',
+      related: ['card_checkout', 'waiver_spend_left'],
+      live: () => `Active cards with Billing Day configured: <b>${((STATE && STATE.cards) || []).filter(c => !c.archived && c.billingDay).length}</b>.`
     }
   };
 
@@ -2009,6 +2351,17 @@ button{touch-action:manipulation;}
         <button type="button" class="btn-outline" id="secThemeBtn" style="margin-top:0;">🌓 Dark / Light</button>
         <button type="button" class="btn-outline" id="secGlossaryBtn" style="margin-top:0;">📖 Glossary</button>
       </div>
+      <div class="ms-box" style="margin-top:10px;">
+        <div class="ms-box-title">⚡ Run Cloud Sync Now (On-Demand)</div>
+        <div class="cloud-grid">
+          <button type="button" class="btn-outline" data-cloud-task="sync_emails">📧 Bank Emails</button>
+          <button type="button" class="btn-outline" data-cloud-task="sync_navs">📈 AMFI NAVs</button>
+          <button type="button" class="btn-outline" data-cloud-task="sync_statements">💳 Statements</button>
+          <button type="button" class="btn-outline" data-cloud-task="sync_rewards">🏆 Rewards</button>
+          <button type="button" class="btn-outline" data-cloud-task="nightly_maint">🧹 Maintenance</button>
+          <button type="button" class="btn-outline" data-cloud-task="self_test">🧪 V8 Self-Test</button>
+        </div>
+      </div>
       <button type="button" class="btn-outline" id="secAuditBtn">📜 Recent Audit Trail (${((STATE && STATE.auditLog) || []).length})</button>
       <button type="button" class="btn-outline" id="secSoftLockBtn">🔒 Lock Screen Now (Keep Face ID Ready)</button>
       <button type="button" class="btn-danger" id="secSignOutBtn">🚫 Sign Out & Revoke Server Session</button>
@@ -2049,6 +2402,24 @@ button{touch-action:manipulation;}
     $('secThemeBtn').addEventListener('click', () => { $('themeBtn').click(); });
     $('secGlossaryBtn').addEventListener('click', () => { $('securitySheet').classList.remove('show'); openGlossarySheet(); });
     $('secAuditBtn').addEventListener('click', () => { $('securitySheet').classList.remove('show'); openAuditSheet(); });
+    $('secSheetBody').querySelectorAll('[data-cloud-task]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const task = btn.dataset.cloudTask;
+        const origLbl = btn.textContent;
+        btn.disabled = true; btn.textContent = 'Running…';
+        try {
+          const tok = getActiveToken();
+          const res = await callServer('runFoldCloudAction', [tok, { task, deviceLabel: getDeviceLabel() }], { action: 'run_cloud_action', token: tok, task });
+          if (res && res.status === 'ok') {
+            toast('✅ ' + (res.summary || 'Done!'));
+            if (task !== 'self_test') await refreshLiveData(true);
+          } else if (res && res.status === 'unauthorized') {
+            await fullSignOut('Session expired. Please unlock again.');
+          } else toast((res && res.message) || 'Action failed');
+        } catch (err) { toast('Error: ' + err.message); }
+        finally { btn.disabled = false; btn.textContent = origLbl; }
+      });
+    });
     $('secSoftLockBtn').addEventListener('click', () => {
       $('securitySheet').classList.remove('show');
       softLockVault('Vault locked. Unlock with Face ID or password.');
@@ -2101,13 +2472,13 @@ button{touch-action:manipulation;}
     if (NW_ATTR_CHART) { NW_ATTR_CHART.destroy(); NW_ATTR_CHART = null; }
     if (CF_CHART) { CF_CHART.destroy(); CF_CHART = null; }
     PENDING_RECEIPT = null;
-    ['mBudgetGrid','mTagsList','mBillsList','mRecentList','txSummaryBar','txTimeline','trendCardsList','sinkingFundsGrid','trendsSubsList','cardsKpis','cardPickerResult','waiverGrid','rewardsGrid','allocList','liabGrid','holdingsList','ltcgMeterBody','txModalBody','reviewSheetBody','sfSheetBody','auditSheetBody','secSheetBody','msContent','claimsSheetBody','budgetEditBody','cashflowBody','loanSimBody'].forEach(id => {
+    ['mBudgetGrid','mTagsList','mBillsList','mRecentList','txSummaryBar','txTimeline','trendCardsList','sinkingFundsGrid','trendsSubsList','cardsKpis','cardPickerResult','waiverGrid','rewardsGrid','allocList','liabGrid','holdingsList','ltcgMeterBody','txModalBody','reviewSheetBody','sfSheetBody','auditSheetBody','secSheetBody','msContent','claimsSheetBody','budgetEditBody','cashflowBody','loanSimBody','outboxSheetBody','balancesSheetBody','bulkEditBody','payBillBody','topMerchantsList','runwayGaugeBody'].forEach(id => {
       const el = $(id); if (el) el.innerHTML = '';
     });
     ['mHeroSpend','mHeroBase','mHeroPace','mHeroIncome','nwGlanceVal','heroNW','heroAssets','heroLiab','heroPL'].forEach(id => {
       const el = $(id); if (el) el.textContent = '₹0';
     });
-    ['txModal','metricSheet','securitySheet','quickLogSheet','reviewSheet','sfSheet','auditSheet','claimsSheet','budgetEditSheet','cashflowSheet','loanSimSheet'].forEach(id => {
+    ['txModal','metricSheet','securitySheet','quickLogSheet','reviewSheet','sfSheet','auditSheet','claimsSheet','budgetEditSheet','cashflowSheet','loanSimSheet','outboxSheet','balancesSheet','bulkEditSheet','payBillSheet'].forEach(id => {
       const el = $(id); if (el) el.classList.remove('show');
     });
   }
@@ -2155,6 +2526,7 @@ button{touch-action:manipulation;}
 
   function enterApp(data, isCached){
     STATE = data;
+    BULK_SELECTED.clear();
     $('lockScreen').style.display = 'none';
     $('appShell').style.display = 'block';
     $('syncText').textContent = isCached ? ('Cached • Syncing…') : ('Live • ' + (data.syncedLabel || 'Synced'));
@@ -2217,6 +2589,8 @@ button{touch-action:manipulation;}
   async function boot(){
     if (safeGet('fold_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     if (safeGet('fold_blur') === '1') document.body.classList.add('blur-mode');
+    EXCL_LOANS = safeGet('fold_excl_loans') === '1';
+    if ($('exclLoansToggleBtn')) $('exclLoansToggleBtn').classList.toggle('active', EXCL_LOANS);
     BIOMETRIC_SUPPORTED = await detectBiometrics();
 
     if (!IS_GAS) {
@@ -2418,7 +2792,7 @@ button{touch-action:manipulation;}
     const rawYM = String(ym || getLatestTxnDate().slice(0,7));
     const targetYM = /^\d{4}-\d{2}$/.test(rawYM) ? rawYM : fmtLocalISO(new Date()).slice(0,7);
     const inMonth = ((STATE && STATE.transactions) || []).filter(t => t.date && t.date.startsWith(targetYM));
-    const living = inMonth.filter(t => t.type === 'Expense' || t.type === 'Refund');
+    const living = inMonth.filter(t => (t.type === 'Expense' || t.type === 'Refund') && (!EXCL_LOANS || t.category !== 'Loans'));
     const netLiving = living.reduce((a,t) => a + effAmt(t), 0);
     const baseline = living.filter(t => t.eventTag === 'Baseline').reduce((a,t) => a + effAmt(t), 0);
     const income = inMonth.filter(t => t.type === 'Income').reduce((a,t) => a + Math.abs(t.amount || 0), 0);
@@ -2665,6 +3039,35 @@ button{touch-action:manipulation;}
     $('mHeroPace').textContent = m.isCurrentMonth ? inr(m.safeDailyPace) + '/d' : 'Closed';
     const sr = m.income > 0 ? ` (${Math.round(((m.income - m.netLiving)/m.income)*100)}%)` : '';
     $('mHeroIncome').textContent = inrShort(m.income) + sr;
+    if ($('exclLoansToggleBtn')) {
+      $('exclLoansToggleBtn').classList.toggle('active', EXCL_LOANS);
+      $('exclLoansToggleBtn').textContent = EXCL_LOANS ? '✓ Excl. Loans' : 'Excl. Loans';
+    }
+    // Paced vs. 3-Month Rolling Average Badge (apples-to-apples to same day-of-month!)
+    const prevYMs = AVAILABLE_YMS.filter(ym => ym < SELECTED_YM).slice(-3);
+    if (prevYMs.length > 0 && $('mHero3mBadge')) {
+      const stopD = m.isCurrentMonth ? m.curDay : 31;
+      let sum3 = 0;
+      prevYMs.forEach(pym => {
+        ((STATE && STATE.transactions) || []).forEach(t => {
+          if ((t.type !== 'Expense' && t.type !== 'Refund') || !t.date || !t.date.startsWith(pym)) return;
+          if (EXCL_LOANS && t.category === 'Loans') return;
+          const dNum = Number(t.date.slice(8, 10)) || 1;
+          if (dNum <= stopD) sum3 += effAmt(t);
+        });
+      });
+      const avg3 = sum3 / prevYMs.length;
+      if (avg3 > 500) {
+        const diffPct = Math.round(((m.netLiving - avg3) / avg3) * 100);
+        $('mHero3mBadge').style.display = 'inline-flex';
+        $('mHero3mBadge').textContent = `${diffPct > 0 ? '▲ +' : '▼ '}${diffPct}% vs ${prevYMs.length}m avg`;
+        $('mHero3mBadge').style.background = diffPct > 10 ? 'rgba(220,38,38,.35)' : (diffPct < -5 ? 'rgba(5,150,105,.38)' : 'rgba(255,255,255,.16)');
+      } else {
+        $('mHero3mBadge').style.display = 'none';
+      }
+    } else if ($('mHero3mBadge')) {
+      $('mHero3mBadge').style.display = 'none';
+    }
 
     // Budget Health Pulse — sorted by % used DESC!
     const budgets = STATE.budgets || {};
@@ -2681,7 +3084,7 @@ button{touch-action:manipulation;}
       const col = b.pct > 100 ? 'var(--red)' : b.pct > 80 ? 'var(--amber)' : 'var(--green)';
       const badgeCls = b.pct > 100 ? 'b-red' : b.pct > 80 ? 'b-amber' : 'b-green';
       return `<div class="kpi kpi-clickable" data-jump-cat="${esc(b.cat)}">
-        <div style="display:flex;justify-content:space-between;gap:6px;"><span class="li-title">${esc(b.cat)}</span><span class="badge ${badgeCls}">${b.pct}%</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div style="display:flex;align-items:center;gap:7px;min-width:0;">${renderIconBadge({ category: b.cat, categoryOnly: true, size: 'xs' })}<span class="li-title">${esc(b.cat)}</span></div><span class="badge ${badgeCls}">${b.pct}%</span></div>
         <div class="li-meta num secret-num" style="margin-top:4px;">${inr(b.sp)} of ${inr(b.cap)}</div>
         <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,b.pct)}%;background:${col};"></div></div>
       </div>`;
@@ -2718,27 +3121,43 @@ button{touch-action:manipulation;}
     const bills = (STATE.bills || []).filter(b => !/^paid$/i.test(b.status || ''));
     const emis = (STATE.liabilities || []).filter(l => (l.emi || 0) > 0);
     $('mBillsSub').textContent = `${bills.length} card(s) • ${emis.length} EMI(s)`;
-    let bHtml = bills.map(b => {
+    const todayMidB = new Date(); todayMidB.setHours(12, 0, 0, 0);
+    let bHtml = bills.map((b, bIdx) => {
       const cName = b.cardName || b.card || b.name || 'Credit Card';
-      const amt = b.totalDue != null ? b.totalDue : (b.due != null ? b.due : (b.amount || 0));
-      const dDate = b.dueDate || b.date || '';
-      const badgeCls = /unpaid/i.test(b.status) ? 'b-red' : 'b-amber';
+      const totalDue = b.totalDue != null ? b.totalDue : (b.due != null ? b.due : (b.amount || 0));
+      const remAmt = Math.max(0, totalDue - (Number(b.paidSoFar) || 0));
+      const dDate = String(b.dueDate || b.date || '').slice(0, 10);
+      let dueBadge = esc(b.status || 'Pending'), badgeCls = /unpaid/i.test(b.status) ? 'b-red' : 'b-amber';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dDate)) {
+        const dt = new Date(Number(dDate.slice(0,4)), Number(dDate.slice(5,7))-1, Number(dDate.slice(8,10)), 12, 0, 0);
+        const days = Math.round((dt.getTime() - todayMidB.getTime()) / 86400000);
+        if (days < 0) { dueBadge = `Overdue ${Math.abs(days)}d`; badgeCls = 'b-red'; }
+        else if (days === 0) { dueBadge = 'Due today'; badgeCls = 'b-red'; }
+        else if (days <= 5) { dueBadge = `Due in ${days}d`; badgeCls = 'b-amber'; }
+        else { dueBadge = `Due in ${days}d`; badgeCls = 'b-blue'; }
+      }
       return `<div class="list-item">
-        <div class="li-left"><div class="li-ico">💳</div>
+        <div class="li-left">${renderIconBadge({ name: cName, fallbackIcon: 'card', fallbackCls: 'ib-blue' })}
           <div class="li-main"><div class="li-title">${esc(cName)}${b.last4 ? ' •••• ' + esc(b.last4) : ''}</div>
           <div class="li-meta">Due ${esc(dDate)} • Min ${inr(b.minDue || 0)}</div></div>
         </div>
-        <div class="li-right"><div class="li-amt num secret-num">${inr(amt)}</div><span class="badge ${badgeCls}">${esc(b.status || 'Pending')}</span></div>
+        <div class="li-right" style="display:flex;align-items:center;gap:7px;">
+          <div><div class="li-amt num secret-num">${inr(remAmt)}</div><span class="badge ${badgeCls}">${dueBadge}</span></div>
+          <button type="button" class="btn-sm" data-pay-bill="${bIdx}" style="background:var(--green);padding:5px 8px;">✓ Pay</button>
+        </div>
       </div>`;
     }).join('');
     bHtml += emis.map(l => `<div class="list-item">
-      <div class="li-left"><div class="li-ico">🏦</div>
+      <div class="li-left">${renderIconBadge({ name: `${l.name} ${l.lender || ''} ${l.type || ''}`, category: 'Loans', fallbackIcon: 'loan', fallbackCls: 'ib-indigo' })}
         <div class="li-main"><div class="li-title">${esc(l.name)}</div>
         <div class="li-meta">EMI Day ${esc(l.emiDay || 10)} • ${esc(l.rate || '')}</div></div>
       </div>
       <div class="li-right"><div class="li-amt num secret-num">${inr(l.emi)}</div><span class="badge b-blue">Monthly EMI</span></div>
     </div>`).join('');
     $('mBillsList').innerHTML = bHtml || '<div class="sec-sub">All bills cleared!</div>';
+    $('mBillsList').querySelectorAll('[data-pay-bill]').forEach(btn => {
+      btn.addEventListener('click', e => { e.stopPropagation(); openPayBillSheet(bills[Number(btn.dataset.payBill)]); });
+    });
 
     // Recent 5 Spends in Selected Month
     const recent = m.inMonth.slice(0, 5);
@@ -2747,7 +3166,7 @@ button{touch-action:manipulation;}
       const cls = t.type === 'Income' || t.type === 'Refund' ? 'pos' : (t.type === 'Expense' ? '' : 'warn-txt');
       const prefix = t.type === 'Income' || t.type === 'Refund' ? '+' : '';
       return `<div class="list-item" style="cursor:pointer;" data-rec-idx="${i}">
-        <div class="li-left"><div class="li-ico">${t.type==='Income'?'💰':t.type==='Transfer'?'🔄':t.type==='Refund'?'↩️':t.type==='Tax'?'🏛️':'🧾'}</div>
+        <div class="li-left">${renderIconBadge({ merchant: t.merchant, raw: t.rawMerchant, category: t.category, type: t.type })}
           <div class="li-main"><div class="li-title">${esc(t.merchant || t.rawMerchant || 'Transaction')}</div>
           <div class="li-meta">${esc(t.date)} • ${esc(t.category)} • ${esc(t.paymentMethod)}</div></div>
         </div>
@@ -2778,7 +3197,7 @@ button{touch-action:manipulation;}
     const fc = s.next30dFreeCash != null ? s.next30dFreeCash : (s.liquidCash || 0);
     $('freeCashVal').textContent = inrShort(fc);
     $('freeCashVal').className = 'num secret-num ' + (fc >= 0 ? 'pos' : 'neg');
-    $('freeCashSub').textContent = `Cash ${inrShort(s.liquidCash || 0)} − Bills ${inr(s.openBillsTotal || 0)} − EMIs ${inr(s.monthlyEmisTotal || 0)} − Subs ${inr(s.monthlySubsTotal || 0)}`;
+    $('freeCashSub').textContent = `Cash ${inrShort(s.liquidCash || 0)} − Bills ${inr(s.openBillsTotal || 0)} − EMIs ${inr(s.monthlyEmisTotal || 0)} − Subs/Fixed ${inr((s.monthlySubsTotal || 0) + (s.fixedBillsTotal || 0))}`;
     $('freeCashBadge').textContent = fc >= 50000 ? 'Healthy' : (fc >= 0 ? 'Tight' : 'Shortfall');
     $('freeCashBadge').className = 'badge ' + (fc >= 50000 ? 'b-green' : (fc >= 0 ? 'b-amber' : 'b-red'));
 
@@ -2913,7 +3332,9 @@ button{touch-action:manipulation;}
         </div>
         <label class="chk-line"><input type="checkbox" id="edReconciled" ${t.reconciled ? 'checked' : ''}> Mark as Reconciled</label>
         <label class="chk-line"><input type="checkbox" id="edSaveRule"> Save as Approved Merchant Rule for future SMS</label>
+        <label class="chk-line"><input type="checkbox" id="edSaveSmartRule"> Smart Rule: Match Account + Exact Amount (±₹5) for generic alerts</label>
         <button type="submit" class="btn-primary" id="edSaveBtn" style="margin-top:14px;">💾 Save Changes to Sheet</button>
+        <button type="button" class="btn-outline" id="edSplitBtn" style="margin-top:8px;">✂️ Split Mixed-Basket Transaction</button>
         <button type="button" class="btn-danger" id="edDeleteBtn" style="margin-top:8px;">🗑️ Void / Delete Transaction</button>
       </form>`;
 
@@ -2947,7 +3368,7 @@ button{touch-action:manipulation;}
           recovered: Number($('edRec').value) || 0,
           claimStatus: $('edClaim').value,
           reconciled: $('edReconciled').checked,
-          saveAsRule: $('edSaveRule').checked,
+          saveAsRule: $('edSaveRule').checked, saveSmartRule: $('edSaveSmartRule').checked,
           deviceLabel: getDeviceLabel()
         };
         const res = await callServer('saveFoldTxnEdit', [tok, payload], Object.assign({ action: 'update_fold_txn', token: tok }, payload));
@@ -2970,7 +3391,7 @@ button{touch-action:manipulation;}
             merchant: $('edMerch').value.trim(), type: $('edType').value,
             category: $('edCat').value, eventTag: $('edTag').value,
             recovered: Number($('edRec').value) || 0, claimStatus: $('edClaim').value,
-            reconciled: $('edReconciled').checked, saveAsRule: $('edSaveRule').checked,
+            reconciled: $('edReconciled').checked, saveAsRule: $('edSaveRule').checked, saveSmartRule: $('edSaveSmartRule').checked,
             deviceLabel: getDeviceLabel()
           };
           await enqueueOfflineWrite('saveFoldTxnEdit', offPayload, 'Edit ' + offPayload.merchant);
@@ -2982,6 +3403,8 @@ button{touch-action:manipulation;}
       }
       finally { btn.disabled = false; btn.textContent = '💾 Save Changes to Sheet'; }
     });
+
+    $('edSplitBtn').addEventListener('click', () => renderTxModalSplit(t));
 
     // 2-tap Void / Delete Transaction (archives full row in _AuditLog for 1-Tap Undo!)
     let delArmed = false;
@@ -3012,6 +3435,75 @@ button{touch-action:manipulation;}
     });
   }
 
+  function renderTxModalSplit(t){
+    const meta = (STATE && STATE.meta) || {};
+    const cats = meta.categories || ['Food','Groceries','Shopping','Home','Medical','Loans','Misc'];
+    const tags = meta.eventTags || ['Baseline','Maternity/Baby','Travel','Car/Fuel','Home Setup','Recurring','Work/Reimbursable'];
+    const totalAbs = Math.round(Math.abs(Number(t.amount) || 0) * 100) / 100;
+    const half1 = Math.round((totalAbs / 2) * 100) / 100;
+    const half2 = Math.round((totalAbs - half1) * 100) / 100;
+    const parts = [
+      { merchant: t.merchant || '', category: t.category || 'Misc', eventTag: t.eventTag || 'Baseline', amount: half1 },
+      { merchant: t.merchant || '', category: 'Misc', eventTag: t.eventTag || 'Baseline', amount: half2 }
+    ];
+    const opts = (arr, cur) => arr.map(v => `<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`).join('');
+
+    $('txModalTitle').textContent = '✂️ Split Transaction';
+    const draw = () => {
+      const sum = Math.round(parts.reduce((a, p) => a + (Number(p.amount) || 0), 0) * 100) / 100;
+      const rem = Math.round((totalAbs - sum) * 100) / 100;
+      $('txModalBody').innerHTML = `
+        <div class="ms-box" style="padding:10px 12px;">
+          <div class="kv-row"><span class="kv-k">Original Total</span><span class="kv-v num secret-num">${inr(totalAbs)}</span></div>
+          <div class="kv-row"><span class="kv-k">Remaining to Allocate</span><span class="kv-v num ${Math.abs(rem)<=0.05?'pos':'neg'}">${rem >= 0 ? '' : '-'}${inr(Math.abs(rem))}</span></div>
+        </div>
+        ${parts.map((p, i) => `
+          <div class="split-row">
+            <input data-sp-f="merchant" data-sp-i="${i}" value="${esc(p.merchant)}" placeholder="Item / Merchant" style="padding:7px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:12.5px;">
+            <input type="number" step="0.01" min="0.01" data-sp-f="amount" data-sp-i="${i}" value="${p.amount}" style="padding:7px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:12.5px;font-weight:700;">
+            <select data-sp-f="category" data-sp-i="${i}" style="padding:7px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:12px;">${opts(cats, p.category)}</select>
+            <select data-sp-f="eventTag" data-sp-i="${i}" style="padding:7px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:12px;">${opts(tags, p.eventTag)}</select>
+          </div>`).join('')}
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          ${parts.length < 5 ? '<button type="button" class="btn-outline" id="spAddBtn" style="margin-top:0;flex:1;">+ Add Part</button>' : ''}
+          ${parts.length > 2 ? '<button type="button" class="btn-outline" id="spPopBtn" style="margin-top:0;flex:1;">− Remove Last</button>' : ''}
+        </div>
+        <button type="button" class="btn-primary" id="spSaveBtn" style="margin-top:12px;" ${Math.abs(rem) > 0.05 ? 'disabled' : ''}>✂️ Save ${parts.length} Split Rows</button>`;
+
+      $('txModalBody').querySelectorAll('[data-sp-f]').forEach(el => {
+        el.addEventListener('input', () => {
+          const idx = Number(el.dataset.spI), f = el.dataset.spF;
+          parts[idx][f] = f === 'amount' ? (Number(el.value) || 0) : el.value;
+          if (f === 'amount') {
+            const s2 = Math.round(parts.reduce((a, p) => a + (Number(p.amount) || 0), 0) * 100) / 100;
+            const r2 = Math.round((totalAbs - s2) * 100) / 100;
+            const remEl = $('txModalBody').querySelectorAll('.kv-v')[1];
+            if (remEl) { remEl.textContent = (r2 >= 0 ? '' : '-') + inr(Math.abs(r2)); remEl.className = 'kv-v num ' + (Math.abs(r2) <= 0.05 ? 'pos' : 'neg'); }
+            if ($('spSaveBtn')) $('spSaveBtn').disabled = Math.abs(r2) > 0.05;
+          }
+        });
+      });
+      if ($('spAddBtn')) $('spAddBtn').addEventListener('click', () => { parts.push({ merchant: t.merchant || '', category: 'Misc', eventTag: t.eventTag || 'Baseline', amount: Math.max(0, rem) }); draw(); });
+      if ($('spPopBtn')) $('spPopBtn').addEventListener('click', () => { parts.pop(); draw(); });
+      $('spSaveBtn').addEventListener('click', async () => {
+        const b = $('spSaveBtn'); b.disabled = true; b.textContent = 'Splitting…';
+        try {
+          const tok = getActiveToken();
+          const payload = { rowNum: t.rowNum, origDate: t.date, origAmount: t.amount, splits: parts, deviceLabel: getDeviceLabel() };
+          const res = await callServer('splitFoldTxn', [tok, payload], Object.assign({ action: 'split_fold_txn', token: tok }, payload));
+          if (res && res.status === 'ok') {
+            $('txModal').classList.remove('show');
+            toast(`✂️ Split into ${res.parts} rows (1-Tap Undo available)!`);
+            await refreshLiveData(true);
+          } else if (res && res.status === 'unauthorized') {
+            await fullSignOut('Session expired. Please unlock again.');
+          } else { toast((res && res.message) || 'Split failed'); b.disabled = false; b.textContent = `✂️ Save ${parts.length} Split Rows`; }
+        } catch (err) { toast('Error: ' + err.message); b.disabled = false; b.textContent = `✂️ Save ${parts.length} Split Rows`; }
+      });
+    };
+    draw();
+  }
+
   function openTxModal(t){
     ACTIVE_TX = t;
     renderTxModalView(t);
@@ -3033,9 +3525,11 @@ button{touch-action:manipulation;}
       if (cat && t.category !== cat) return false;
       if (acct && t.paymentMethod !== acct) return false;
       if (FILTER_TAG && t.eventTag !== FILTER_TAG) return false;
+      if (UNREC_ONLY && t.reconciled) return false;
       if (q && !(`${t.merchant} ${t.rawMerchant} ${t.category} ${t.paymentMethod} ${t.eventTag} ${t.refId}`).toLowerCase().includes(q)) return false;
       return true;
     });
+    $('txTimeline')._filtered = list;
 
     const net = list.filter(t => t.type === 'Expense' || t.type === 'Refund').reduce((a,t) => a + effAmt(t), 0);
     const trf = list.filter(t => t.type === 'Transfer').reduce((a,t) => a + (t.amount || 0), 0);
@@ -3053,8 +3547,9 @@ button{touch-action:manipulation;}
       const items = groups[d].map(({ t, idx }) => {
         const cls = t.type === 'Income' || t.type === 'Refund' ? 'pos' : (t.type === 'Expense' ? '' : 'warn-txt');
         const prefix = t.type === 'Income' || t.type === 'Refund' ? '+' : '';
+        const chkHtml = BULK_MODE ? `<input type="checkbox" class="bulk-tx-chk" data-bulk-row="${t.rowNum}" ${BULK_SELECTED.has(t.rowNum)?'checked':''} style="width:17px;height:17px;accent-color:var(--accent);flex-shrink:0;">` : '';
         return `<div class="list-item" style="cursor:pointer;" data-tx-idx="${idx}">
-          <div class="li-left"><div class="li-ico">${t.type==='Income'?'💰':t.type==='Transfer'?'🔄':t.type==='Refund'?'↩️':t.type==='Tax'?'🏛️':'🧾'}</div>
+          <div class="li-left">${chkHtml}${renderIconBadge({ merchant: t.merchant, raw: t.rawMerchant, category: t.category, type: t.type })}
             <div class="li-main"><div class="li-title">${esc(t.merchant || t.rawMerchant || 'Transaction')}</div>
             <div class="li-meta">${esc(t.category)} • ${esc(t.eventTag)} • ${esc(t.paymentMethod)}</div></div>
           </div>
@@ -3070,8 +3565,23 @@ button{touch-action:manipulation;}
     $('txTimeline').innerHTML = htmlStr || '<div class="sec-sub">No matching transactions.</div>';
 
     $('txTimeline').querySelectorAll('[data-tx-idx]').forEach(el => {
-      el.addEventListener('click', () => openTxModal(visible[Number(el.dataset.txIdx)]));
+      el.addEventListener('click', e => {
+        const tx = visible[Number(el.dataset.txIdx)];
+        if (BULK_MODE) {
+          if (e.target.type !== 'checkbox') {
+            const c = el.querySelector('.bulk-tx-chk');
+            if (c) c.checked = !c.checked;
+          }
+          const c = el.querySelector('.bulk-tx-chk');
+          if (c && c.checked) BULK_SELECTED.add(tx.rowNum);
+          else BULK_SELECTED.delete(tx.rowNum);
+          updateBulkBarUi();
+          return;
+        }
+        openTxModal(tx);
+      });
     });
+    updateBulkBarUi();
     if ($('loadMoreTxns')) {
       $('loadMoreTxns').addEventListener('click', () => { TX_LIMIT += 100; renderTxns(); });
     }
@@ -3174,6 +3684,7 @@ button{touch-action:manipulation;}
       </div>`;
     }).join('') || '<div class="sec-sub">No periods match this filter.</div>';
 
+    renderTopMerchants();
     renderSinkingFunds();
 
     // Active Subscriptions
@@ -3181,7 +3692,7 @@ button{touch-action:manipulation;}
     const monthlySubTotal = subs.reduce((a,x) => a + (/annual/i.test(x.cycle) ? x.amount/12 : x.amount), 0);
     $('subsSub').textContent = `~${inr(monthlySubTotal)}/mo`;
     $('trendsSubsList').innerHTML = subs.map(x => `<div class="list-item">
-      <div class="li-left"><div class="li-ico">🔁</div>
+      <div class="li-left">${renderIconBadge({ merchant: x.merchant || x.name, category: x.category, fallbackIcon: 'sub', fallbackCls: 'ib-purple' })}
         <div class="li-main"><div class="li-title">${esc(x.merchant || x.name)}</div>
         <div class="li-meta">${esc(x.cycle)} • ${esc(x.paymentMethod)} • Last ${esc(x.lastPaid)}</div></div>
       </div>
@@ -3191,12 +3702,38 @@ button{touch-action:manipulation;}
 
   // ==================== TAB 4: CARDS & REWARDS ====================
   function renderCardCheckoutAssistant(){
-    const cards = (STATE && STATE.cards) || [];
+    const allCards = (STATE && STATE.cards) || [];
+    const cards = allCards.filter(c => !c.archived);
     const txns = (STATE && STATE.transactions) || [];
+    const bills = (STATE && STATE.bills) || [];
+    const accounts = (STATE && STATE.accounts) || [];
     const cat = ACTIVE_SPEND_CAT || 'swiggy';
     const findCard = re => cards.find(c => re.test(`${c.variant || ''} ${c.name || ''}`));
 
-    // Compute live MTD & QTD spend per card key from Transactions
+    // Interest-free float calculator (days to next statement close + 20-day grace window)
+    const todayD = new Date(); todayD.setHours(12, 0, 0, 0);
+    const calcFloatDays = billingDay => {
+      const bd = Number(billingDay);
+      if (!bd || bd < 1 || bd > 31) return 0;
+      const curDim = new Date(todayD.getFullYear(), todayD.getMonth() + 1, 0).getDate();
+      let stmtDt = new Date(todayD.getFullYear(), todayD.getMonth(), Math.min(bd, curDim), 12, 0, 0);
+      if (stmtDt <= todayD) {
+        const nxtDim = new Date(todayD.getFullYear(), todayD.getMonth() + 2, 0).getDate();
+        stmtDt = new Date(todayD.getFullYear(), todayD.getMonth() + 1, Math.min(bd, nxtDim), 12, 0, 0);
+      }
+      return Math.round((stmtDt.getTime() - todayD.getTime()) / 86400000) + 20;
+    };
+    const calcUtilPct = card => {
+      const lim = Number(card.creditLimit) || 0;
+      if (lim <= 0) return null;
+      const cLow = (card.name || '').toLowerCase();
+      const acc = accounts.find(a => (a.name || '').toLowerCase() === cLow);
+      const unbilled = Math.max(0, Number(acc && acc.unbilledSpend) || 0);
+      const openBill = bills.filter(b => !/^paid$/i.test(b.status || '') && (b.cardName || '').toLowerCase() === cLow)
+        .reduce((a, b) => a + Math.max(0, (Number(b.totalDue) || 0) - (Number(b.paidSoFar) || 0)), 0);
+      return Math.min(100, Math.round(((unbilled + openBill) / lim) * 100));
+    };
+
     const latest = getLatestTxnDate();
     const curYM = latest.slice(0, 7);
     const y = Number(latest.slice(0, 4)), m = Number(latest.slice(5, 7));
@@ -3212,28 +3749,32 @@ button{touch-action:manipulation;}
       if (t.date.slice(0, 7) >= qStartYM && t.date.slice(0, 7) <= curYM) qtdByCard[pm] = (qtdByCard[pm] || 0) + a;
     });
 
-    // Category earn rules with known Indian monthly reward caps & #2 spillover card
-    const rules = {
-      swiggy:  { re: /swiggy/i, capMo: 15000, capNote: '10% Swiggy cashback cap ~₹1,500/mo (₹15k spend)', why: '10% cashback on Swiggy food, Instamart & Dineout (Swiggy BLCK)', backupRe: /diners|amex|marriott/i },
-      fuel:    { re: /bpcl|octane/i, capMo: 10000, capNote: '25x BPCL Octane cap ~₹10,000/mo fuel spend', why: '6.25% valueback (25 pts/₹100 + surcharge waiver) at BPCL pumps', backupRe: /diners|amex|marriott/i },
-      travel:  { re: /makemytrip|mmt|marriott|diners|amex/i, capMo: 0, capNote: '', why: 'Accelerated hotel/flight miles & lounge/milestone benefits', backupRe: /diners|marriott/i },
-      amazon:  { re: /amazon/i, capMo: 0, capNote: 'Uncapped 5% Prime cashback on Amazon India', why: '5% unlimited cashback (Prime) on Amazon India (Lifetime Free)', backupRe: /diners|amex/i },
-      upi:     { re: /rupay/i, capMo: 0, capNote: '', why: 'Direct UPI Scan & Pay on Credit Card (earns rewards on daily QR)', backupRe: /amazon|diners/i },
-      dining:  { re: /diners|swiggy|amex/i, capMo: 0, capNote: '', why: '2x–5x dining points / Swiggy Dineout 10% stack', backupRe: /marriott|amex/i },
-      forex:   { re: /makemytrip|mmt|diners|marriott/i, capMo: 0, capNote: '', why: 'Strong international acceptance & milestone/Bonvoy points', backupRe: /diners|amex/i },
-      misc:    { re: /amex|diners|marriott/i, capMo: 0, capNote: '', why: 'Counts toward high-value milestones & Marriott Bonvoy points', backupRe: /diners|marriott/i }
+    const fallbackRules = {
+      swiggy:  { re: /swiggy/i, capMo: 15000, why: '10% cashback on Swiggy food, Instamart & Dineout (Swiggy BLCK)', backupRe: /diners|amex|marriott/i },
+      fuel:    { re: /bpcl|octane/i, capMo: 10000, why: '6.25% valueback (25 pts/₹100 + surcharge waiver) at BPCL pumps', backupRe: /diners|amex|marriott/i },
+      travel:  { re: /makemytrip|mmt|marriott|diners|amex/i, capMo: 0, why: 'Accelerated hotel/flight miles & lounge/milestone benefits', backupRe: /diners|marriott/i },
+      amazon:  { re: /amazon/i, capMo: 0, why: '5% unlimited cashback (Prime) on Amazon India (Lifetime Free)', backupRe: /diners|amex/i },
+      upi:     { re: /rupay/i, capMo: 0, why: 'Direct UPI Scan & Pay on Credit Card (earns rewards on daily QR)', backupRe: /amazon|diners/i },
+      dining:  { re: /diners|swiggy|amex/i, capMo: 0, why: '2x–5x dining points / Swiggy Dineout 10% stack', backupRe: /marriott|amex/i },
+      forex:   { re: /makemytrip|mmt|diners|marriott/i, capMo: 0, why: 'Strong international acceptance & milestone/Bonvoy points', backupRe: /diners|amex/i },
+      misc:    { re: /amex|diners|marriott/i, capMo: 0, why: 'Counts toward high-value milestones & Marriott Bonvoy points', backupRe: /diners|marriott/i }
     };
-    const rule = rules[cat] || rules.misc;
-    const bestRewardCard = findCard(rule.re) || cards[0];
-    const backupCard = rule.backupRe ? cards.find(c => rule.backupRe.test(`${c.variant || ''} ${c.name || ''}`) && (!bestRewardCard || c.name !== bestRewardCard.name)) : null;
+    const rule = fallbackRules[cat] || fallbackRules.misc;
 
-    // Live Fee-Waiver Priority
+    // Prefer Sheet-driven CardMap BestCategories (Col K), sorted by SpilloverPriority (Col M), then fallback to built-in rules!
+    const sheetMatched = cards
+      .filter(c => Array.isArray(c.bestCategories) && c.bestCategories.includes(cat))
+      .sort((a, b) => (a.spilloverPriority || 99) - (b.spilloverPriority || 99));
+    const bestRewardCard = sheetMatched[0] || findCard(rule.re) || cards[0];
+    const backupCard = sheetMatched[1]
+      || cards.filter(c => (!bestRewardCard || c.name !== bestRewardCard.name) && (c.spilloverPriority || 99) < 99).sort((a, b) => a.spilloverPriority - b.spilloverPriority)[0]
+      || (rule.backupRe ? cards.find(c => rule.backupRe.test(`${c.variant || ''} ${c.name || ''}`) && (!bestRewardCard || c.name !== bestRewardCard.name)) : null);
+
     const waiverCands = cards
       .filter(c => (c.feeInclGst || 0) > 0 && (c.waiverTarget || 0) > 0 && (c.remainingSpend || 0) > 0)
       .sort((a, b) => (a.cycleEnd || '9999').localeCompare(b.cycleEnd || '9999') || (a.remainingSpend - b.remainingSpend));
     const bestWaiver = waiverCands[0] || null;
 
-    // Live Quarterly Milestone Priority (from CardMap!I quarterlyTarget)
     const qCands = cards
       .filter(c => (c.quarterlyTarget || 0) > 0)
       .map(c => {
@@ -3244,20 +3785,31 @@ button{touch-action:manipulation;}
       .filter(x => x.rem > 0)
       .sort((a, b) => b.pct - a.pct);
 
+    const metaPillsHtml = c => {
+      const fl = calcFloatDays(c.billingDay);
+      const ut = calcUtilPct(c);
+      let s = '';
+      if (fl > 0) s += `<span class="badge ${fl >= 35 ? 'b-green' : 'b-blue'}" data-metric="card_float" style="cursor:pointer;">${fl}d interest-free</span> `;
+      if (ut !== null) s += `<span class="badge ${ut >= 30 ? 'b-amber' : 'b-gray'}">Util ${ut}%</span>`;
+      return s;
+    };
+
     let out = '';
     if (bestRewardCard) {
+      const effCap = (Number(bestRewardCard.monthlyCap) > 0) ? Number(bestRewardCard.monthlyCap) : rule.capMo;
+      const effWhy = bestRewardCard.earnNote || rule.why;
       const mtdSpent = Math.max(0, mtdByCard[(bestRewardCard.name || '').toLowerCase()] || 0);
-      const capPct = rule.capMo > 0 ? Math.min(100, Math.round((mtdSpent / rule.capMo) * 100)) : 0;
-      const capLeft = rule.capMo > 0 ? Math.max(0, rule.capMo - mtdSpent) : 0;
-      const isCapNear = rule.capMo > 0 && capPct >= 85;
+      const capPct = effCap > 0 ? Math.min(100, Math.round((mtdSpent / effCap) * 100)) : 0;
+      const capLeft = effCap > 0 ? Math.max(0, effCap - mtdSpent) : 0;
+      const isCapNear = effCap > 0 && capPct >= 85;
       out += `<div class="rec-box">
-        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="badge ${isCapNear ? 'b-amber' : 'b-green'}">${isCapNear ? (capLeft === 0 ? '⚠️ Monthly Cap Maxed' : '⚠️ Cap ' + capPct + '% Full') : '🏆 Best Reward Return'}</span>
-          <span class="sec-sub">${esc(bestRewardCard.last4 ? '•••• ' + bestRewardCard.last4 : '')}</span>
+          <div style="display:flex;gap:4px;align-items:center;">${metaPillsHtml(bestRewardCard)}<span class="sec-sub">${esc(bestRewardCard.last4 ? '•••• ' + bestRewardCard.last4 : '')}</span></div>
         </div>
         <div class="li-title" style="margin-top:5px;">${esc(bestRewardCard.variant || bestRewardCard.name)}</div>
-        <div class="li-meta" style="white-space:normal;margin-top:2px;">${esc(rule.why)}</div>
-        ${rule.capMo > 0 ? `<div class="li-meta num secret-num" style="white-space:normal;margin-top:5px;">MTD: <strong>${inr(mtdSpent)}</strong> / ${inr(rule.capMo)} cap (${capLeft > 0 ? inr(capLeft) + ' left at peak rate' : 'maxed out'})</div>
+        <div class="li-meta" style="white-space:normal;margin-top:2px;">${esc(effWhy)}</div>
+        ${effCap > 0 ? `<div class="li-meta num secret-num" style="white-space:normal;margin-top:5px;">MTD: <strong>${inr(mtdSpent)}</strong> / ${inr(effCap)} cap (${capLeft > 0 ? inr(capLeft) + ' left at peak rate' : 'maxed out'})</div>
         <div class="bar-track"><div class="bar-fill" style="width:${capPct}%;background:${isCapNear ? 'var(--amber)' : 'var(--green)'};"></div></div>` : ''}
         ${isCapNear && backupCard ? `<div class="li-meta" style="white-space:normal;margin-top:6px;color:var(--accent);font-weight:700;">↪ Spillover #2 Card: ${esc(backupCard.variant || backupCard.name)}</div>` : ''}
       </div>`;
@@ -3272,9 +3824,9 @@ button{touch-action:manipulation;}
       </div>`;
     } else if (bestWaiver) {
       out += `<div class="rec-box">
-        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="badge b-blue">🎯 Best Fee-Waiver Routing</span>
-          <span class="sec-sub num secret-num">Saves ${inr(bestWaiver.feeInclGst)} fee</span>
+          <div style="display:flex;gap:4px;align-items:center;">${metaPillsHtml(bestWaiver)}<span class="sec-sub num secret-num">Saves ${inr(bestWaiver.feeInclGst)}</span></div>
         </div>
         <div class="li-title" style="margin-top:5px;">${esc(bestWaiver.variant || bestWaiver.name)}</div>
         <div class="li-meta num secret-num" style="white-space:normal;margin-top:2px;">${inr(bestWaiver.remainingSpend)} left before ${esc(bestWaiver.cycleEnd)} (${bestWaiver.progressPct}% done)</div>
@@ -3314,7 +3866,14 @@ button{touch-action:manipulation;}
       ['Rewards Vault', inr(s.totalRewardValue || 0), `${(s.totalVerifiedPoints || 0).toLocaleString('en-IN')} pts`, 'rewards_vault']
     ].map(([l,v,sub,mk]) => `<div class="kpi kpi-clickable" data-metric="${mk}"><div class="kpi-head"><div class="kpi-label">${l}</div><span class="info-btn" aria-hidden="true">i</span></div><div class="kpi-val num secret-num">${v}</div><div class="kpi-sub">${sub}</div></div>`).join('');
 
-    $('waiverGrid').innerHTML = (STATE.cards || []).map(c => {
+    const allCardsRC = STATE.cards || [];
+    const archCardsCnt = allCardsRC.filter(c => c.archived).length;
+    const shownCardsRC = SHOW_ARCHIVED_CARDS ? allCardsRC : allCardsRC.filter(c => !c.archived);
+    if ($('toggleArchivedCardsBtn')) {
+      $('toggleArchivedCardsBtn').style.display = archCardsCnt > 0 ? 'block' : 'none';
+      $('toggleArchivedCardsBtn').textContent = SHOW_ARCHIVED_CARDS ? `Hide ${archCardsCnt} archived card(s)` : `Show ${archCardsCnt} archived card(s)`;
+    }
+    $('waiverGrid').innerHTML = shownCardsRC.map(c => {
       const cName = c.name || c.cardName || c.card;
       const pct = c.progressPct || 0;
       const isFree = (c.feeInclGst || 0) === 0;
@@ -3322,8 +3881,8 @@ button{touch-action:manipulation;}
       const badgeCls = isFree || (c.remainingSpend === 0 && !isMilestone) ? 'b-green' : isMilestone ? 'b-blue' : 'b-red';
       const fillCol = isFree || c.remainingSpend === 0 ? 'var(--green)' : 'var(--accent)';
       return `<div class="kpi">
-        <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
-          <div style="min-width:0;"><div class="li-title">${esc(c.variant || cName)}</div><div class="li-meta">${esc(cName)} • ${esc(c.last4)} • Fee ${inr(c.feeInclGst)}</div></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">${renderIconBadge({ name: `${c.variant || ''} ${cName}`, fallbackIcon: 'card', fallbackCls: 'ib-blue', size: 'sm' })}<div style="min-width:0;"><div class="li-title">${esc(c.variant || cName)}</div><div class="li-meta">${esc(cName)} • ${esc(c.last4)} • Fee ${inr(c.feeInclGst)}</div></div></div>
           <span class="badge ${badgeCls}">${isFree ? 'LTF' : isMilestone ? 'Milestone' : pct + '%'}</span>
         </div>
         <div class="li-meta" style="margin-top:6px;">Cycle: ${esc(c.cycleStart)} → ${esc(c.cycleEnd)}</div>
@@ -3358,8 +3917,8 @@ button{touch-action:manipulation;}
     $('rewardsGrid').innerHTML = (STATE.rewards || []).map(r => {
       const pName = r.program || r.name;
       return `<div class="kpi">
-        <div style="display:flex;justify-content:space-between;gap:6px;">
-          <div style="min-width:0;"><div class="li-title">${esc(pName)}</div><div class="li-meta">${esc(r.currency)} • ₹${r.valPerPoint}/pt</div></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">${renderIconBadge({ name: pName, fallbackIcon: 'card', fallbackCls: 'ib-purple', size: 'sm' })}<div style="min-width:0;"><div class="li-title">${esc(pName)}</div><div class="li-meta">${esc(r.currency)} • ₹${r.valPerPoint}/pt</div></div></div>
           <div class="li-right"><div class="li-amt num secret-num pos">${inr(r.estValue)}</div><div class="li-meta num">${(r.currentPoints || 0).toLocaleString('en-IN')} pts</div></div>
         </div>
         <div class="li-meta" style="margin-top:5px;white-space:normal;">${esc(r.notes || '')}${r.lastVerified ? ' • Verified ' + esc(r.lastVerified) : ''}</div>
@@ -3402,6 +3961,7 @@ button{touch-action:manipulation;}
     $('heroLiab').textContent = inrShort(s.totalLiabilities || 0);
     $('heroPL').textContent = (s.unrealizedPL >= 0 ? '+' : '') + inrShort(s.unrealizedPL || 0);
 
+    renderRunwayGauge(s);
     renderNetWorthAttribution(s);
     renderLtcgMeter(s);
 
@@ -3435,8 +3995,11 @@ button{touch-action:manipulation;}
     const liabs = STATE.liabilities || [];
     $('liabSub').textContent = `Total ${inrShort(s.totalLiabilities || 0)}`;
     $('liabGrid').innerHTML = liabs.map((l, idx) => `<div class="kpi">
-      <div class="li-title">${esc(l.name)}</div>
-      <div class="li-meta">${esc(l.lender)} • ${esc(l.type)}${l.rate ? ' • ' + esc(l.rate) : ''}</div>
+      <div style="display:flex;align-items:center;gap:9px;">
+        ${renderIconBadge({ name: `${l.name} ${l.lender || ''} ${l.type || ''}`, fallbackIcon: /revolving/i.test(l.type || '') ? 'card' : 'loan', fallbackCls: /revolving/i.test(l.type || '') ? 'ib-rose' : 'ib-indigo', size: 'sm' })}
+        <div style="min-width:0;flex:1;"><div class="li-title">${esc(l.name)}</div>
+        <div class="li-meta">${esc(l.lender)} • ${esc(l.type)}${l.rate ? ' • ' + esc(l.rate) : ''}</div></div>
+      </div>
       <div class="kpi-val num secret-num neg" style="margin-top:6px;">${inrShort(l.outstanding)}</div>
       <div class="kpi-sub">${l.emi > 0 ? 'EMI ' + inr(l.emi) + '/mo (Day ' + (l.emiDay || 10) + ')' : 'Revolving / Short-term'}</div>
       ${l.emi > 0 && l.outstanding > 0 && !/revolving/i.test(l.type || '') ? `<button type="button" class="btn-outline" data-sim-loan="${idx}" style="margin-top:9px;padding:7px 10px;font-size:12px;">🧮 Simulate Prepayment</button>` : ''}
@@ -3464,7 +4027,9 @@ button{touch-action:manipulation;}
     $('holdCountSub').textContent = `${list.length} holdings`;
     const visible = list.slice(0, HOLD_LIMIT);
     let hStr = visible.map(h => `<div class="list-item">
-      <div class="li-main"><div class="li-title">${esc(h.name)}</div><div class="li-meta">${esc(h.subType)} • ${esc(h.ticker)} • ${h.units} units</div></div>
+      <div class="li-left">${renderIconBadge({ name: `${h.name} ${h.subType || ''}`, fallbackIcon: /retirement/i.test(h.assetClass || '') ? 'retirement' : (/global|us/i.test(h.assetClass || '') ? 'globalStock' : (/fixed|debt/i.test(h.assetClass || '') ? 'bank' : 'invest')), fallbackCls: /retirement/i.test(h.assetClass || '') ? 'ib-purple' : (/global|us/i.test(h.assetClass || '') ? 'ib-indigo' : (/fixed|debt/i.test(h.assetClass || '') ? 'ib-teal' : 'ib-emerald')), size: 'sm' })}
+        <div class="li-main"><div class="li-title">${esc(h.name)}</div><div class="li-meta">${esc(h.subType)} • ${esc(h.ticker)} • ${h.units} units</div></div>
+      </div>
       <div class="li-right"><div class="li-amt num secret-num">${inr(h.currentValue)}</div>
         <div class="li-meta num secret-num ${h.pl >= 0 ? 'pos' : 'neg'}">${h.pl >= 0 ? '+' : ''}${inr(h.pl)}${h.invested > 0 ? ' (' + h.plPct + '%)' : ''}</div>
       </div>
@@ -3612,18 +4177,34 @@ button{touch-action:manipulation;}
 
   function openReviewSheet(){
     const list = (STATE && STATE.reviewQueue) || [];
+    const txns = (STATE && STATE.transactions) || [];
     $('revCountBadge').textContent = `${list.length} Pending`;
-    $('reviewSheetBody').innerHTML = list.map((r, idx) => {
-      let parsedSummary = '', jumpMerch = '';
+
+    const findMatchingTxn = p => {
+      if (!p || !p.date || !p.amount) return null;
+      const pAmt = Math.abs(Number(p.amount) || 0);
+      return txns.find(t => t.date === String(p.date).slice(0, 10) && Math.abs(Math.abs(t.amount || 0) - pAmt) <= 1 && (!p.payment_method || String(t.paymentMethod || '').toLowerCase().includes(String(p.payment_method).toLowerCase().slice(0, 5))));
+    };
+
+    let topBulkHtml = list.length > 1 ? `<div style="display:flex;gap:6px;margin-bottom:10px;">
+      <button type="button" class="btn-sm" id="revResolveAllBtn" style="flex:1;background:var(--green);padding:8px;">✓ Resolve All (${list.length})</button>
+      <button type="button" class="btn-sm" id="revDismissAllBtn" style="flex:1;background:var(--muted);padding:8px;">✕ Dismiss All (${list.length})</button>
+    </div>` : '';
+
+    const matchedTxns = [];
+    const cardsHtml = list.map((r, idx) => {
+      let parsedSummary = '', jumpMerch = '', matched = null;
       if (r.parsedData && r.parsedData.startsWith('{')) {
         try {
           const p = JSON.parse(r.parsedData);
           if (p && (p.merchant || p.amount)) {
             parsedSummary = `${p.date || ''} • ${p.merchant || 'Txn'} • ${inr(p.amount || 0)} (${p.payment_method || ''})`;
             jumpMerch = p.merchant || '';
+            matched = findMatchingTxn(p);
           }
         } catch (_) {}
       }
+      matchedTxns[idx] = matched;
       return `
       <div class="ms-box">
         <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
@@ -3633,14 +4214,67 @@ button{touch-action:manipulation;}
         <div class="li-title" style="white-space:normal;margin-top:6px;">${esc(r.reason)}</div>
         ${parsedSummary ? `<div class="li-meta num secret-num" style="white-space:normal;margin-top:4px;color:var(--text);font-weight:700;">${esc(parsedSummary)}</div>` : ''}
         ${r.rawPayload ? `<div class="li-meta" style="white-space:normal;margin-top:4px;">Raw: ${esc(r.rawPayload)}</div>` : ''}
-        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
-          ${jumpMerch ? `<button type="button" class="btn-sm" style="background:var(--accent);" data-rev-jump="${esc(jumpMerch)}">🔍 Inspect</button>` : ''}
+        <div style="display:flex;gap:5px;margin-top:10px;flex-wrap:wrap;">
+          ${matched ? `<button type="button" class="btn-sm" style="background:var(--accent);" data-rev-edit-idx="${idx}">✏️ Edit</button>
+          <button type="button" class="btn-sm" style="background:var(--red);" data-rev-del-idx="${idx}" data-rev-row="${r.rowNum}" data-rev-ts="${esc(r.timestamp)}">🗑️ Del + Dismiss</button>` : (jumpMerch ? `<button type="button" class="btn-sm" style="background:var(--accent);" data-rev-jump="${esc(jumpMerch)}">🔍 Inspect</button>` : '')}
           <button type="button" class="btn-sm" style="flex:1;background:var(--green);" data-rev-act="Resolved" data-rev-row="${r.rowNum}" data-rev-ts="${esc(r.timestamp)}">✓ Resolved</button>
           <button type="button" class="btn-sm" style="flex:1;background:var(--muted);" data-rev-act="Dismissed" data-rev-row="${r.rowNum}" data-rev-ts="${esc(r.timestamp)}">✕ Dismiss</button>
         </div>
       </div>`;
-    }).join('') || '<div class="sec-sub">All clear! No pending items in ReviewQueue.</div>';
+    }).join('');
+    $('reviewSheetBody').innerHTML = (list.length ? topBulkHtml + cardsHtml : '<div class="sec-sub">All clear! No pending items in ReviewQueue.</div>');
 
+    const runBulkRev = async (mode, btnEl) => {
+      btnEl.disabled = true; btnEl.textContent = 'Updating…';
+      try {
+        const tok = getActiveToken();
+        const res = await callServer('bulkResolveFoldReview', [tok, { mode, deviceLabel: getDeviceLabel() }], { action: 'bulk_resolve_review', token: tok, mode });
+        if (res && res.status === 'ok') {
+          toast(`${res.count || 0} item(s) marked ${res.statusSet || 'updated'}`);
+          await refreshLiveData(true);
+          openReviewSheet();
+        } else if (res && res.status === 'unauthorized') {
+          await fullSignOut('Session expired. Please unlock again.');
+        } else toast((res && res.message) || 'Bulk update failed');
+      } catch (err) { toast('Error: ' + err.message); }
+    };
+    if ($('revResolveAllBtn')) $('revResolveAllBtn').addEventListener('click', () => runBulkRev('resolve_all', $('revResolveAllBtn')));
+    if ($('revDismissAllBtn')) {
+      let armDis = false;
+      $('revDismissAllBtn').addEventListener('click', () => {
+        if (!armDis) { armDis = true; $('revDismissAllBtn').textContent = '⚠️ Tap again to Dismiss All'; setTimeout(() => { armDis = false; if ($('revDismissAllBtn')) $('revDismissAllBtn').textContent = `✕ Dismiss All (${list.length})`; }, 4000); return; }
+        runBulkRev('dismiss_all', $('revDismissAllBtn'));
+      });
+    }
+    $('reviewSheetBody').querySelectorAll('[data-rev-edit-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tx = matchedTxns[Number(btn.dataset.revEditIdx)];
+        if (!tx) return;
+        $('reviewSheet').classList.remove('show');
+        ACTIVE_TX = tx;
+        renderTxModalEdit(tx);
+        $('txModal').classList.add('show');
+      });
+    });
+    $('reviewSheetBody').querySelectorAll('[data-rev-del-idx]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const tx = matchedTxns[Number(btn.dataset.revDelIdx)];
+        if (!tx) return;
+        btn.disabled = true; btn.textContent = 'Deleting…';
+        try {
+          const tok = getActiveToken();
+          const payload = { mode: 'delete_txn_and_dismiss', rowNum: Number(btn.dataset.revRow), origTimestamp: btn.dataset.revTs || '', txnRowNum: tx.rowNum, txnOrigDate: tx.date, txnOrigAmount: tx.amount, deviceLabel: getDeviceLabel() };
+          const res = await callServer('bulkResolveFoldReview', [tok, payload], Object.assign({ action: 'bulk_resolve_review', token: tok }, payload));
+          if (res && res.status === 'ok') {
+            toast(res.deletedTxn ? 'Deleted txn & dismissed (1-Tap Undo available)' : 'Review item dismissed');
+            await refreshLiveData(true);
+            openReviewSheet();
+          } else if (res && res.status === 'unauthorized') {
+            await fullSignOut('Session expired. Please unlock again.');
+          } else toast((res && res.message) || 'Action failed');
+        } catch (err) { toast('Error: ' + err.message); }
+      });
+    });
     $('reviewSheetBody').querySelectorAll('[data-rev-jump]').forEach(btn => {
       btn.addEventListener('click', () => {
         $('reviewSheet').classList.remove('show');
@@ -3679,7 +4313,7 @@ button{touch-action:manipulation;}
     const cats = meta.categories || ['Food','Groceries','Shopping','Transport','Fuel','Travel','Entertainment','Home','Utilities','Medical','UPI','CreditCardBill','Investment','Tax','Salary','Dividend','Interest','Bonus','OtherIncome','Misc'];
     const tags = meta.eventTags || ['Baseline','Maternity/Baby','Travel','Car/Fuel','Home Setup','Recurring','Work/Reimbursable'];
     const types = meta.types || ['Expense','Refund','Income','Transfer','Investment','Tax'];
-    const accts = ['Cash', ...new Set(((STATE && STATE.accounts) || []).map(a => a.name).filter(Boolean))];
+    const accts = ['Cash', ...new Set(((STATE && STATE.accounts) || []).filter(a => !a.archived).map(a => a.name).filter(Boolean))];
 
     const fillSel = (id, arr, def) => { $(id).innerHTML = arr.map(v => `<option value="${esc(v)}" ${v===def?'selected':''}>${esc(v)}</option>`).join(''); };
     $('qlDate').value = fmtLocalISO(new Date());
@@ -3691,6 +4325,7 @@ button{touch-action:manipulation;}
     fillSel('qlTag', tags, 'Baseline');
     fillSel('qlAcct', accts, 'Cash');
     $('qlRec').disabled = false;
+    renderQuickLogPresets();
     clearPendingReceipt();
     $('quickLogSheet').classList.add('show');
     setTimeout(() => $('qlAmt').focus(), 120);
@@ -4158,6 +4793,13 @@ button{touch-action:manipulation;}
       if (hit) events.push({ off: hit.off, date: hit.iso, label: sub.merchant || sub.name, amount: -(Number(sub.amount) || 0), kind: 'Sub' });
     });
 
+    // 3b. Fixed Household Outflows (from Config tab Cols D..G)
+    ((STATE && STATE.fixedBills) || []).forEach(fb => {
+      if (!fb.active || (Number(fb.amount) || 0) <= 0) return;
+      const hit = nextDaySkippingPaidYM(fb.dayOfMonth || 1, '');
+      if (hit) events.push({ off: hit.off, date: hit.iso, label: fb.name, amount: -(Number(fb.amount) || 0), kind: 'Fixed' });
+    });
+
     // 4. Expected Monthly Salary Inflow (skip current month if Salary already landed this month!)
     const salaries = ((STATE && STATE.transactions) || []).filter(t => t.type === 'Income' && t.category === 'Salary' && (Number(t.amount) || 0) > 10000);
     if (salaries.length > 0) {
@@ -4200,13 +4842,16 @@ button{touch-action:manipulation;}
         <div class="li-meta num secret-num" style="margin-top:3px;">Start: ${inrShort(proj.startCash)} → Day 30 Est: ${inrShort(proj.endCash)}</div>
       </div>
       <div class="vel-box" id="cfChartWrap" style="margin-bottom:12px;"><canvas id="cfCanvas"></canvas></div>
-      <div class="sec-head" style="margin-bottom:6px;"><h3 class="sec-title">Scheduled Inflows & Outflows</h3><span class="sec-sub">${proj.events.length} event(s)</span></div>
+      <div class="sec-head" style="margin-bottom:6px;"><h3 class="sec-title">Scheduled Inflows & Outflows</h3><button type="button" class="link-btn" id="manageFixedBillsBtn">⚙️ Fixed Bills (${((STATE && STATE.fixedBills) || []).filter(b=>b.active).length})</button></div>
       <div>${proj.events.map(ev => `
         <div class="list-item" style="padding:8px 0;">
-          <div class="li-main"><div class="li-title">${esc(ev.label)}</div><div class="li-meta">${esc(ev.date)} • ${esc(ev.kind)}</div></div>
+          <div class="li-left">${renderIconBadge({ name: ev.label, type: ev.kind === 'Income' ? 'Income' : '', fallbackIcon: ev.kind === 'Bill' ? 'card' : (ev.kind === 'EMI' ? 'loan' : (ev.kind === 'Fixed' ? 'homeLoan' : 'sub')), fallbackCls: ev.kind === 'Income' ? 'ib-emerald' : (ev.kind === 'Fixed' ? 'ib-indigo' : (ev.kind === 'Sub' ? 'ib-purple' : 'ib-blue')), size: 'sm' })}
+            <div class="li-main"><div class="li-title">${esc(ev.label)}</div><div class="li-meta">${esc(ev.date)} • ${esc(ev.kind)}</div></div>
+          </div>
           <div class="li-right"><div class="li-amt num secret-num ${ev.amount >= 0 ? 'pos' : 'neg'}">${ev.amount >= 0 ? '+' : ''}${inr(ev.amount)}</div></div>
         </div>`).join('') || '<div class="sec-sub">No scheduled bills, EMIs or subscriptions in the next 30 days.</div>'}</div>`;
 
+    if ($('manageFixedBillsBtn')) $('manageFixedBillsBtn').addEventListener('click', openFixedBillsEditor);
     $('cashflowSheet').classList.add('show');
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
     const gridCol = dark ? 'rgba(255,255,255,.08)' : 'rgba(15,23,42,.06)';
@@ -4275,6 +4920,13 @@ button{touch-action:manipulation;}
     const maxLump = Math.min(2500000, Math.max(1000, Math.min(Math.round(prin), Math.max(50000, Math.round((prin * 0.5) / 10000) * 10000))));
     const lumpStep = maxLump <= 50000 ? 1000 : (maxLump <= 250000 ? 5000 : 25000);
     $('loanSimTitle').textContent = '🧮 ' + (loan.name || 'Loan Simulator');
+    const sch = (STATE && STATE.loanSchedule) || {};
+    const fyLoan = (sch.byLoanFY && sch.byLoanFY[loan.name]) || null;
+    const fySummaryHtml = fyLoan ? `<div class="ms-box" style="margin-top:10px;">
+      <div class="ms-box-title">${esc(sch.fyLabel || 'Current FY')} Tax Split (${fyLoan.count} entries)</div>
+      <div class="kv-row"><span class="kv-k">Interest Paid (Sec 24)</span><span class="kv-v num secret-num warn-txt">${inr(fyLoan.interest)}</span></div>
+      <div class="kv-row"><span class="kv-k">Principal Repaid (Sec 80C)</span><span class="kv-v num secret-num pos">${inr(fyLoan.principal)}</span></div>
+    </div>` : '';
 
     const fmtTenure = mo => {
       const y = Math.floor(mo / 12), m = mo % 12;
@@ -4320,7 +4972,29 @@ button{touch-action:manipulation;}
           <div class="kv-row"><span class="kv-k">Original Payoff</span><span class="kv-v">${fmtTenure(sim.base.months)} (${esc(fmtPayoffDate(sim.base.months))})</span></div>
           <div class="kv-row"><span class="kv-k">New Payoff</span><span class="kv-v pos">${fmtTenure(sim.next.months)} (${esc(fmtPayoffDate(sim.next.months))})</span></div>
           <div class="kv-row"><span class="kv-k">Remaining Interest (Before → After)</span><span class="kv-v num secret-num">${inrShort(sim.base.interest)} → ${inrShort(sim.next.interest)}</span></div>
-        </div>`;
+        </div>
+        ${fySummaryHtml}
+        ${lump > 0 ? `<div class="ms-box" style="margin-top:10px;padding:10px 12px;">
+          <label class="chk-line" style="margin:0 0 8px;"><input type="checkbox" id="simLogTxnChk" checked> Also log ₹${lump.toLocaleString('en-IN')} under Transactions (Loans)</label>
+          <button type="button" class="btn-primary" id="simLogPrepBtn">💾 Log Actual ₹${lump.toLocaleString('en-IN')} Prepayment</button>
+        </div>` : ''}`;
+      if ($('simLogPrepBtn')) {
+        $('simLogPrepBtn').addEventListener('click', async () => {
+          const b = $('simLogPrepBtn'); b.disabled = true; b.textContent = 'Logging…';
+          try {
+            const tok = getActiveToken();
+            const payload = { loanName: loan.name, amount: lump, date: fmtLocalISO(new Date()), logTransaction: $('simLogTxnChk') ? $('simLogTxnChk').checked : true, deviceLabel: getDeviceLabel() };
+            const res = await callServer('logFoldLoanPrepayment', [tok, payload], Object.assign({ action: 'log_loan_prepayment', token: tok }, payload));
+            if (res && res.status === 'ok') {
+              $('loanSimSheet').classList.remove('show');
+              toast(`✅ Prepayment logged! New principal: ${inrShort(res.newPrincipal)}`);
+              await refreshLiveData(true);
+            } else if (res && res.status === 'unauthorized') {
+              await fullSignOut('Session expired. Please unlock again.');
+            } else { toast((res && res.message) || 'Prepayment failed'); b.disabled = false; b.textContent = `💾 Log Actual ₹${lump.toLocaleString('en-IN')} Prepayment`; }
+          } catch (err) { toast('Error: ' + err.message); b.disabled = false; b.textContent = `💾 Log Actual ₹${lump.toLocaleString('en-IN')} Prepayment`; }
+        });
+      }
     };
     $('simLumpRange').addEventListener('input', update);
     $('simAnnRange').addEventListener('input', update);
@@ -4329,16 +5003,404 @@ button{touch-action:manipulation;}
   }
   $('loanSimClose').addEventListener('click', () => $('loanSimSheet').classList.remove('show'));
   $('loanSimSheet').addEventListener('click', e => { if (e.target === $('loanSimSheet')) $('loanSimSheet').classList.remove('show'); });
-  $('outboxPill').addEventListener('click', () => flushOfflineOutbox(false));
+  $('outboxPill').addEventListener('click', openOutboxSheet);
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      ['txModal','metricSheet','securitySheet','quickLogSheet','reviewSheet','sfSheet','auditSheet','claimsSheet','budgetEditSheet','cashflowSheet','loanSimSheet'].forEach(id => {
+      ['txModal','metricSheet','securitySheet','quickLogSheet','reviewSheet','sfSheet','auditSheet','claimsSheet','budgetEditSheet','cashflowSheet','loanSimSheet','outboxSheet','balancesSheet','bulkEditSheet','payBillSheet'].forEach(id => {
         const el = $(id); if (el) el.classList.remove('show');
       });
       hideSuggestMenu();
     }
   });
+
+
+  // ==================== v7.0 QOL & WORKFLOW MODULES ====================
+  $('exclLoansToggleBtn').addEventListener('click', () => {
+    EXCL_LOANS = !EXCL_LOANS;
+    safeSet('fold_excl_loans', EXCL_LOANS ? '1' : '0');
+    if (STATE) renderThisMonth();
+  });
+
+  $('toggleArchivedCardsBtn').addEventListener('click', () => {
+    SHOW_ARCHIVED_CARDS = !SHOW_ARCHIVED_CARDS;
+    if (STATE) renderCards();
+  });
+
+  $('runwayModeBtn').addEventListener('click', () => {
+    RUNWAY_INCL_LOANS = !RUNWAY_INCL_LOANS;
+    if (STATE) renderRunwayGauge(STATE.summary || {});
+  });
+
+  function renderRunwayGauge(s){
+    const mo = RUNWAY_INCL_LOANS ? (Number(s.runwayMonthsInclLoans) || 0) : (Number(s.runwayMonthsExclLoans) || 0);
+    const burn = RUNWAY_INCL_LOANS ? (Number(s.avgBaselineInclLoans) || 0) : (Number(s.avgBaselineExclLoans) || 0);
+    $('runwayModeBtn').textContent = RUNWAY_INCL_LOANS ? 'Incl. EMIs' : 'Excl. EMIs';
+    const pct = Math.min(100, Math.round((mo / 12) * 100));
+    const col = mo >= 6 ? 'var(--green)' : (mo >= 3 ? 'var(--amber)' : 'var(--red)');
+    const lbl = mo >= 6 ? 'Strong Cushion' : (mo >= 3 ? 'Building Buffer' : 'Low Runway');
+    const bCls = mo >= 6 ? 'b-green' : (mo >= 3 ? 'b-amber' : 'b-red');
+    $('runwayGaugeBody').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+        <div class="kpi-val num secret-num" style="margin:0;color:${col};">${mo.toFixed(1)} months</div>
+        <span class="badge ${bCls}">${lbl}</span>
+      </div>
+      <div class="runway-bar"><div class="runway-fill" style="width:${pct}%;background:${col};"></div></div>
+      <div class="li-meta num secret-num" style="white-space:normal;">Liquid Cash <strong>${inrShort(s.liquidCash || 0)}</strong> ÷ Avg Monthly Burn <strong>${inr(burn)}/mo</strong> (6-mo target: ${inrShort(burn * 6)})</div>`;
+  }
+
+  function renderTopMerchants(){
+    const cFilter = $('trendCatFilter').value;
+    const tFilter = $('trendTagFilter').value;
+    const map = Object.create(null);
+    let grand = 0;
+    ((STATE && STATE.transactions) || []).forEach(t => {
+      if (t.type !== 'Expense' && t.type !== 'Refund') return;
+      if (cFilter && t.category !== cFilter) return;
+      if (tFilter && t.eventTag !== tFilter) return;
+      const a = effAmt(t);
+      if (a <= 0) return;
+      const k = (t.merchant || t.rawMerchant || 'Unknown').trim();
+      if (!map[k]) map[k] = { name: k, total: 0, count: 0, cat: t.category || '' };
+      map[k].total += a; map[k].count++; grand += a;
+    });
+    const top = Object.values(map).sort((a, b) => b.total - a.total).slice(0, 5);
+    $('topMerchSub').textContent = top.length ? `${top.length} highest • Tap to view` : '';
+    $('topMerchantsList').innerHTML = top.map((m, idx) => {
+      const share = grand > 0 ? Math.round((m.total / grand) * 100) : 0;
+      return `<div class="list-item" style="cursor:pointer;" data-top-merch="${esc(m.name)}">
+        <div class="li-left">${renderIconBadge({ merchant: m.name, category: m.cat })}
+          <div class="li-main">
+            <div style="display:flex;justify-content:space-between;gap:8px;"><span class="li-title">${idx + 1}. ${esc(m.name)}</span><span class="li-amt num secret-num">${inr(m.total)}</span></div>
+            <div class="li-meta">${m.count} txn(s) • ${share}% of filtered spend</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('') || '<div class="sec-sub">No merchant spend matches this filter.</div>';
+    $('topMerchantsList').querySelectorAll('[data-top-merch]').forEach(el => {
+      el.addEventListener('click', () => {
+        $('txSearch').value = el.dataset.topMerch;
+        $('txSearchClear').classList.add('show');
+        setTab('txns');
+      });
+    });
+  }
+
+  // Smart + Log Presets & Merchant Auto-Fill
+  function renderQuickLogPresets(){
+    const strip = $('qlPresetsStrip');
+    if (!strip) return;
+    const txns = (STATE && STATE.transactions) || [];
+    const freq = Object.create(null);
+    txns.forEach(t => {
+      if (t.type !== 'Expense' || !t.merchant) return;
+      const k = t.merchant.trim();
+      const weight = (t.source === 'FoldApp' || t.paymentMethod === 'Cash') ? 3 : 1;
+      if (!freq[k]) freq[k] = { merchant: k, category: t.category, eventTag: t.eventTag, paymentMethod: t.paymentMethod, amount: Math.abs(t.amount || 0), score: 0 };
+      freq[k].score += weight;
+    });
+    const top = Object.values(freq).sort((a, b) => b.score - a.score).slice(0, 5);
+    strip.innerHTML = top.map((p, i) => `<button type="button" class="preset-chip" data-ql-pre="${i}">⚡ ${esc(p.merchant)}</button>`).join('');
+    strip.querySelectorAll('[data-ql-pre]').forEach(b => {
+      b.addEventListener('click', () => {
+        const p = top[Number(b.dataset.qlPre)];
+        if (!p) return;
+        $('qlMerch').value = p.merchant;
+        $('qlAmt').value = String(p.amount);
+        if ([...$('qlCat').options].some(o => o.value === p.category)) $('qlCat').value = p.category;
+        if ([...$('qlTag').options].some(o => o.value === p.eventTag)) $('qlTag').value = p.eventTag;
+        if ([...$('qlAcct').options].some(o => o.value === p.paymentMethod)) $('qlAcct').value = p.paymentMethod;
+        toast('Pre-filled from past entry!');
+      });
+    });
+  }
+  $('qlMerch').addEventListener('change', () => {
+    const val = $('qlMerch').value.trim().toLowerCase();
+    if (!val || !STATE) return;
+    const hit = (STATE.transactions || []).find(t => t.merchant && t.merchant.trim().toLowerCase() === val);
+    if (!hit) return;
+    if ([...$('qlCat').options].some(o => o.value === hit.category)) $('qlCat').value = hit.category;
+    if ([...$('qlTag').options].some(o => o.value === hit.eventTag)) $('qlTag').value = hit.eventTag;
+    if ([...$('qlAcct').options].some(o => o.value === hit.paymentMethod)) $('qlAcct').value = hit.paymentMethod;
+  });
+
+  // Txns: Unreconciled Pill, Bulk Multi-Select Edit & Filtered CSV Export
+  $('unrecOnlyPill').addEventListener('click', () => {
+    UNREC_ONLY = !UNREC_ONLY;
+    $('unrecOnlyPill').classList.toggle('active', UNREC_ONLY);
+    TX_LIMIT = 100;
+    if (STATE) renderTxns();
+  });
+  function updateBulkBarUi(){
+    if (!$('txBulkBar')) return;
+    $('txBulkBar').classList.toggle('show', BULK_MODE);
+    if ($('txBulkCount')) $('txBulkCount').textContent = `${BULK_SELECTED.size} selected`;
+    if ($('txBulkEditOpenBtn')) $('txBulkEditOpenBtn').disabled = BULK_SELECTED.size === 0;
+  }
+  $('bulkSelectTogglePill').addEventListener('click', () => {
+    BULK_MODE = !BULK_MODE;
+    if (!BULK_MODE) BULK_SELECTED.clear();
+    $('bulkSelectTogglePill').classList.toggle('active', BULK_MODE);
+    if (STATE) renderTxns();
+  });
+  $('txBulkSelectAllBtn').addEventListener('click', () => {
+    const boxes = $('txTimeline').querySelectorAll('.bulk-tx-chk');
+    const allChecked = boxes.length > 0 && [...boxes].every(b => b.checked);
+    boxes.forEach(b => {
+      b.checked = !allChecked;
+      const rn = Number(b.dataset.bulkRow);
+      if (b.checked && BULK_SELECTED.size < 50) BULK_SELECTED.add(rn);
+      else BULK_SELECTED.delete(rn);
+    });
+    updateBulkBarUi();
+  });
+  $('txBulkEditOpenBtn').addEventListener('click', () => {
+    if (!BULK_SELECTED.size) return toast('Select at least 1 transaction first');
+    const meta = (STATE && STATE.meta) || {};
+    const cats = meta.categories || [];
+    const tags = meta.eventTags || [];
+    $('bulkEditTitle').textContent = `✏️ Bulk Edit (${BULK_SELECTED.size} Selected)`;
+    $('bulkEditBody').innerHTML = `
+      <p class="sec-sub" style="margin:0 0 8px;">Leave any field blank to keep existing values unchanged. Fully reversible via 1-Tap Undo.</p>
+      <div class="form-grid">
+        <div><label>Set Category</label><select id="beCat"><option value="">(Keep unchanged)</option>${cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></div>
+        <div><label>Set Event Tag</label><select id="beTag"><option value="">(Keep unchanged)</option>${tags.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select></div>
+        <div><label>Claim Status</label><select id="beClaim"><option value="">(Keep unchanged)</option><option value="N/A">N/A</option><option value="Unclaimed">Unclaimed</option><option value="Submitted">Submitted</option><option value="Reimbursed">Reimbursed</option></select></div>
+        <div><label>Reconciled</label><select id="beRec"><option value="">(Keep unchanged)</option><option value="true">Mark Reconciled</option><option value="false">Mark Unreconciled</option></select></div>
+      </div>
+      <button type="button" class="btn-primary" id="beApplyBtn" style="margin-top:14px;">💾 Apply to ${BULK_SELECTED.size} Transaction(s)</button>`;
+    $('beApplyBtn').addEventListener('click', async () => {
+      const b = $('beApplyBtn'); b.disabled = true; b.textContent = 'Updating…';
+      try {
+        const tok = getActiveToken();
+        const txMap = Object.create(null);
+        ((STATE && STATE.transactions) || []).forEach(t => { txMap[t.rowNum] = t; });
+        const items = [...BULK_SELECTED].slice(0, 50).map(rn => txMap[rn]).filter(Boolean).map(t => ({ rowNum: t.rowNum, origDate: t.date, origAmount: t.amount }));
+        const payload = {
+          items,
+          category: $('beCat').value,
+          eventTag: $('beTag').value,
+          claimStatus: $('beClaim').value,
+          ...( $('beRec').value !== '' ? { reconciled: $('beRec').value === 'true' } : {} ),
+          deviceLabel: getDeviceLabel()
+        };
+        const res = await callServer('bulkEditFoldTxns', [tok, payload], Object.assign({ action: 'bulk_edit_txns', token: tok }, payload));
+        if (res && res.status === 'ok') {
+          BULK_SELECTED.clear(); BULK_MODE = false;
+          $('bulkSelectTogglePill').classList.remove('active');
+          $('bulkEditSheet').classList.remove('show');
+          toast(`✅ Updated ${res.updated} transaction(s)!`);
+          await refreshLiveData(true);
+        } else if (res && res.status === 'unauthorized') {
+          await fullSignOut('Session expired. Please unlock again.');
+        } else { toast((res && res.message) || 'Bulk edit failed'); b.disabled = false; b.textContent = `💾 Apply to ${BULK_SELECTED.size} Transaction(s)`; }
+      } catch (err) { toast('Error: ' + err.message); b.disabled = false; b.textContent = `💾 Apply to ${BULK_SELECTED.size} Transaction(s)`; }
+    });
+    $('bulkEditSheet').classList.add('show');
+  });
+  $('bulkEditClose').addEventListener('click', () => $('bulkEditSheet').classList.remove('show'));
+  $('bulkEditSheet').addEventListener('click', e => { if (e.target === $('bulkEditSheet')) $('bulkEditSheet').classList.remove('show'); });
+
+  $('exportTxCsvPill').addEventListener('click', () => {
+    const rows = $('txTimeline')._filtered || [];
+    if (!rows.length) return toast('No matching transactions to export');
+    const hdr = ['Date','Amount','Type','Merchant','Category','EventTag','PaymentMethod','Recovered','ClaimStatus','Reconciled','RefID','Source','Notes'];
+    const lines = [hdr.join(','), ...rows.map(t => [
+      t.date, t.amount, t.type, t.merchant, t.category, t.eventTag, t.paymentMethod,
+      t.recovered || 0, t.claimStatus || 'N/A', t.reconciled ? 'TRUE' : 'FALSE', t.refId || '', t.source || '', t.forexNote || ''
+    ].map(csvSafeCell).join(','))];
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `WealthOS_Transactions_${fmtLocalISO(new Date())}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    toast(`📥 Exported ${rows.length} transaction(s) to CSV`);
+  });
+
+  // 1-Tap Pay Card Bill Sheet
+  function openPayBillSheet(bill){
+    if (!bill) return;
+    const rem = Math.max(0, (Number(bill.totalDue) || 0) - (Number(bill.paidSoFar) || 0));
+    const banks = ((STATE && STATE.accounts) || []).filter(a => !a.archived && /bank account/i.test(a.type || '')).map(a => a.name);
+    const payOpts = [...new Set([...banks, 'CRED / Bank Transfer'])];
+    $('payBillTitle').textContent = `💳 Pay ${bill.cardName || 'Card'} Bill`;
+    $('payBillBody').innerHTML = `
+      <div class="ms-box">
+        <div class="kv-row"><span class="kv-k">Amount Due</span><span class="kv-v num secret-num">${inr(rem)}</span></div>
+        <div class="kv-row"><span class="kv-k">Due Date</span><span class="kv-v">${esc(bill.dueDate || '')}</span></div>
+      </div>
+      <div class="form-grid">
+        <div class="full"><label>Paid From Bank Account</label><select id="pbBankSel">${payOpts.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('')}</select></div>
+      </div>
+      <label class="chk-line"><input type="checkbox" id="pbLogTrfChk" checked> Also log CreditCardBill Transfer in Transactions</label>
+      <button type="button" class="btn-primary" id="pbConfirmBtn" style="margin-top:14px;background:var(--green);">✅ Confirm Paid (${inr(rem)})</button>`;
+    $('pbConfirmBtn').addEventListener('click', async () => {
+      const b = $('pbConfirmBtn'); b.disabled = true; b.textContent = 'Recording…';
+      try {
+        const tok = getActiveToken();
+        const payload = {
+          rowNum: bill.rowNum, cardName: bill.cardName, dueDate: bill.dueDate,
+          amount: rem, paymentMethod: $('pbBankSel').value, logTransfer: $('pbLogTrfChk').checked,
+          deviceLabel: getDeviceLabel()
+        };
+        const res = await callServer('markFoldBillPaid', [tok, payload], Object.assign({ action: 'mark_bill_paid', token: tok }, payload));
+        if (res && res.status === 'ok') {
+          $('payBillSheet').classList.remove('show');
+          toast(`✅ ${bill.cardName} marked Paid!`);
+          await refreshLiveData(true);
+        } else if (res && res.status === 'unauthorized') {
+          await fullSignOut('Session expired. Please unlock again.');
+        } else { toast((res && res.message) || 'Could not mark paid'); b.disabled = false; b.textContent = `✅ Confirm Paid (${inr(rem)})`; }
+      } catch (err) { toast('Error: ' + err.message); b.disabled = false; b.textContent = `✅ Confirm Paid (${inr(rem)})`; }
+    });
+    $('payBillSheet').classList.add('show');
+  }
+  $('payBillClose').addEventListener('click', () => $('payBillSheet').classList.remove('show'));
+  $('payBillSheet').addEventListener('click', e => { if (e.target === $('payBillSheet')) $('payBillSheet').classList.remove('show'); });
+
+  // Bank Balances & Calibration Drawer
+  function openBalancesSheet(){
+    const banks = ((STATE && STATE.accounts) || []).filter(a => !a.archived && /bank account/i.test(a.type || ''));
+    $('balancesSheetBody').innerHTML = `
+      <p class="sec-sub" style="margin:0 0 10px;">Tap Save next to any bank account if a UPI/cash debit missed its Avl Bal SMS. Keeps Liquid Cash & 30-Day Trough accurate without creating ₹0 rows.</p>
+      ${banks.map((a, idx) => `
+        <div class="ms-box" style="padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">${renderIconBadge({ name: a.name, fallbackIcon: 'bank', fallbackCls: 'ib-blue', size: 'sm' })}<div style="min-width:0;"><div class="li-title">${esc(a.name)}</div><div class="li-meta">Last updated: ${esc(a.lastUpdated || '—')}</div></div></div>
+            <div class="li-amt num secret-num pos">${a.balance !== null ? inr(a.balance) : '—'}</div>
+          </div>
+          <div class="inline-edit">
+            <span class="sec-sub">Actual Bal (₹):</span>
+            <input type="number" step="0.01" min="0" data-cal-inp="${idx}" value="${a.balance !== null ? a.balance : ''}">
+            <button type="button" class="btn-sm" data-cal-save="${idx}">Save</button>
+          </div>
+        </div>`).join('') || '<div class="sec-sub">No active bank accounts found.</div>'}`;
+    $('balancesSheetBody').querySelectorAll('[data-cal-save]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const idx = Number(btn.dataset.calSave);
+        const acc = banks[idx];
+        const inp = $('balancesSheetBody').querySelector(`[data-cal-inp="${idx}"]`);
+        const val = Number(inp ? inp.value : NaN);
+        if (!isFinite(val) || val < 0) return toast('Enter a valid non-negative balance');
+        btn.disabled = true; btn.textContent = 'Saving…';
+        try {
+          const tok = getActiveToken();
+          const payload = { accountName: acc.name, balance: val, deviceLabel: getDeviceLabel() };
+          const res = await callServer('calibrateFoldAccountBalance', [tok, payload], Object.assign({ action: 'calibrate_account_bal', token: tok }, payload));
+          if (res && res.status === 'ok') {
+            toast(`🏦 ${acc.name} calibrated to ${inr(val)}!`);
+            await refreshLiveData(true);
+            openBalancesSheet();
+          } else if (res && res.status === 'unauthorized') {
+            await fullSignOut('Session expired. Please unlock again.');
+          } else { toast((res && res.message) || 'Calibration failed'); btn.disabled = false; btn.textContent = 'Save'; }
+        } catch (err) { toast('Error: ' + err.message); btn.disabled = false; btn.textContent = 'Save'; }
+      });
+    });
+    $('balancesSheet').classList.add('show');
+  }
+  $('openBalancesBtn').addEventListener('click', e => { e.stopPropagation(); openBalancesSheet(); });
+  $('balancesClose').addEventListener('click', () => $('balancesSheet').classList.remove('show'));
+  $('balancesSheet').addEventListener('click', e => { if (e.target === $('balancesSheet')) $('balancesSheet').classList.remove('show'); });
+
+  // Fixed Household Outflows Editor (inside Cashflow Sheet)
+  function openFixedBillsEditor(){
+    const bills = JSON.parse(JSON.stringify((STATE && STATE.fixedBills) || []));
+    const draw = () => {
+      $('cashflowBody').innerHTML = `
+        <div class="sec-head" style="margin-bottom:8px;">
+          <h3 class="sec-title">⚙️ Fixed Household Outflows</h3>
+          <button type="button" class="link-btn" id="fbBackBtn">← Back to Timeline</button>
+        </div>
+        <p class="sec-sub" style="margin:0 0 10px;">Add recurring non-card bills (Society Maintenance, Staff, Broadband). Saved to your Config tab & included in 30-Day Cashflow.</p>
+        ${bills.map((b, i) => `
+          <div class="ms-box" style="padding:9px 11px;">
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input data-fb-f="name" data-fb-i="${i}" value="${esc(b.name)}" placeholder="Bill name (e.g. Society Maint)" style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:12.5px;font-weight:700;">
+              <button type="button" class="icon-btn" data-fb-del="${i}" style="height:30px;min-width:30px;color:var(--red);">✕</button>
+            </div>
+            <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:6px;margin-top:0;">
+              <div><label>Day of Month (1-31)</label><input type="number" min="1" max="31" data-fb-f="dayOfMonth" data-fb-i="${i}" value="${Number(b.dayOfMonth || 5)}"></div>
+              <div><label>Monthly Amount (₹)</label><input type="number" min="1" data-fb-f="amount" data-fb-i="${i}" value="${Number(b.amount || 0)}"></div>
+            </div>
+          </div>`).join('') || '<div class="sec-sub" style="margin-bottom:10px;">No fixed household bills configured yet.</div>'}
+        <button type="button" class="btn-outline" id="fbAddBtn">+ Add Fixed Bill</button>
+        <button type="button" class="btn-primary" id="fbSaveBtn" style="margin-top:10px;">💾 Save Fixed Bills to Config</button>`;
+      $('fbBackBtn').addEventListener('click', openCashflowSheet);
+      $('cashflowBody').querySelectorAll('[data-fb-f]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const i = Number(inp.dataset.fbI), f = inp.dataset.fbF;
+          bills[i][f] = f === 'name' ? inp.value : (Number(inp.value) || 0);
+        });
+      });
+      $('cashflowBody').querySelectorAll('[data-fb-del]').forEach(btn => {
+        btn.addEventListener('click', () => { bills.splice(Number(btn.dataset.fbDel), 1); draw(); });
+      });
+      $('fbAddBtn').addEventListener('click', () => {
+        if (bills.length >= 25) return toast('Max 25 fixed bills');
+        bills.push({ name: 'Society Maintenance', dayOfMonth: 5, amount: 5000, active: true });
+        draw();
+      });
+      $('fbSaveBtn').addEventListener('click', async () => {
+        const b = $('fbSaveBtn'); b.disabled = true; b.textContent = 'Saving…';
+        try {
+          const tok = getActiveToken();
+          const res = await callServer('saveFoldFixedBills', [tok, { bills, deviceLabel: getDeviceLabel() }], { action: 'save_fixed_bills', token: tok, bills });
+          if (res && res.status === 'ok') {
+            STATE.fixedBills = res.fixedBills;
+            toast('✅ Fixed bills saved to Config!');
+            await refreshLiveData(true);
+            openCashflowSheet();
+          } else if (res && res.status === 'unauthorized') {
+            await fullSignOut('Session expired. Please unlock again.');
+          } else { toast((res && res.message) || 'Save failed'); b.disabled = false; b.textContent = '💾 Save Fixed Bills to Config'; }
+        } catch (err) { toast('Error: ' + err.message); b.disabled = false; b.textContent = '💾 Save Fixed Bills to Config'; }
+      });
+    };
+    draw();
+  }
+
+  // Offline Outbox Inspector Modal
+  async function openOutboxSheet(){
+    const rawList = await VaultDB.loadOutboxEntries();
+    const decoded = [];
+    for (let i = 0; i < rawList.length; i++) {
+      const it = await decodeOutboxEntry(rawList[i]);
+      decoded.push({ id: rawList[i].id, label: (it && it.label) || rawList[i].id, fnName: (it && it.fnName) || 'Queued Write', queuedAt: rawList[i].queuedAt || Date.now(), corrupt: !it });
+    }
+    $('outboxSheetBody').innerHTML = `
+      ${decoded.length ? `<button type="button" class="btn-primary" id="obSyncAllBtn" style="margin-bottom:10px;">☁️ Sync All ${decoded.length} Queued Item(s)</button>` : ''}
+      ${decoded.map(d => `
+        <div class="ms-box" style="padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <span class="li-title">${esc(d.label)}</span>
+            <span class="badge ${d.corrupt ? 'b-red' : 'b-amber'}">${d.corrupt ? 'Corrupt' : 'Pending'}</span>
+          </div>
+          <div class="li-meta" style="margin-top:3px;">${esc(d.fnName)} • Queued ${new Date(d.queuedAt).toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' })}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button type="button" class="btn-sm" style="background:var(--red);" data-ob-del="${esc(d.id)}">✕ Discard</button>
+          </div>
+        </div>`).join('') || '<div class="sec-sub">Outbox is empty — all changes are synced to Google Sheets!</div>'}`;
+    if ($('obSyncAllBtn')) {
+      $('obSyncAllBtn').addEventListener('click', async () => {
+        $('obSyncAllBtn').disabled = true; $('obSyncAllBtn').textContent = 'Syncing…';
+        await flushOfflineOutbox(false);
+        await openOutboxSheet();
+      });
+    }
+    $('outboxSheetBody').querySelectorAll('[data-ob-del]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        await VaultDB.deleteOutboxEntry(btn.dataset.obDel);
+        await updateOutboxBadge();
+        toast('Queued item discarded');
+        await openOutboxSheet();
+      });
+    });
+    $('outboxSheet').classList.add('show');
+  }
+  $('outboxClose').addEventListener('click', () => $('outboxSheet').classList.remove('show'));
+  $('outboxSheet').addEventListener('click', e => { if (e.target === $('outboxSheet')) $('outboxSheet').classList.remove('show'); });
 
   boot();
 })();
