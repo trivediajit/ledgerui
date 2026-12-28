@@ -2,10 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Wealth OS">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
@@ -1586,20 +1585,56 @@ body::before,body::after{display:none !important;opacity:0 !important;}
 }
 
 
-/* ==================== v8.1.3 ZERO TOP BLUR & NATIVE VOICE CHAT ==================== */
-/* Solid opaque status-bar shield + zero blur / zero button glow on topbar */
-#statusBarCap{
-  position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);
-  background:var(--bg);z-index:45;pointer-events:none;
+/* ==================== v8.1.4 FIXED OPAQUE TOPBAR (WEBKIT STANDALONE BLUR FIX) ==================== */
+/* True position:fixed opaque bar from y=0 with no backdrop-filter, transform, or filter so iOS standalone
+   WebKit suppresses the top scroll-edge blur pocket. */
+html,body{
+  overscroll-behavior-y:none;
 }
 .topbar,.topbar.scrolled,.topbar.collapsed{
-  background:var(--bg) !important;
+  position:fixed !important;
+  top:0 !important;left:0 !important;right:0 !important;width:100% !important;
+  box-sizing:border-box !important;
+  z-index:40 !important;
+  margin:0 !important;
+  padding-top:env(safe-area-inset-top) !important;
+  padding-left:0 !important;padding-right:0 !important;padding-bottom:0 !important;
+  background:#F2F2F7 !important;
   backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
   box-shadow:none !important;
-  padding-top:calc(env(safe-area-inset-top) + 8px) !important;
+  transform:none !important;
+  filter:none !important;
+  border-radius:0 !important;
+  border-top:none !important;border-left:none !important;border-right:none !important;
+  border-bottom:.5px solid transparent !important;
+  transition:border-color .18s ease !important;
+  will-change:auto !important;
+}
+[data-theme="dark"] .topbar,
+[data-theme="dark"] .topbar.scrolled,
+[data-theme="dark"] .topbar.collapsed{
+  background:#000000 !important;
 }
 .topbar.scrolled,.topbar.collapsed{
-  border-bottom:.5px solid var(--border) !important;
+  border-bottom-color:var(--border) !important;
+}
+.topbar-inner{
+  min-height:48px;
+  padding:8px 16px !important;
+  box-sizing:border-box;
+}
+/* Keep fixed topbar completely untouched during modal open/close (modal backdrop covers it cleanly) */
+#appShell > .topbar{
+  transition:border-color .18s ease !important;
+  transform:none !important;filter:none !important;border-radius:0 !important;
+}
+body.sheet-open #appShell > .topbar{
+  transform:none !important;filter:none !important;border-radius:0 !important;
+  pointer-events:none;
+}
+/* Offset scroll content cleanly beneath the fixed topbar */
+#appShell > .container{
+  padding-top:calc(var(--topbar-h, calc(env(safe-area-inset-top) + 64px)) + 10px) !important;
 }
 .topbar .brand-dot,
 .topbar .btn-accent-pill,
@@ -1652,7 +1687,6 @@ body::before,body::after{display:none !important;opacity:0 !important;}
 </style>
 </head>
 <body>
-<div id="statusBarCap" aria-hidden="true"></div>
 <!-- STATUS-ADAPTIVE AMBIENT LIGHT LAYER (v7.2) -->
 <div class="ambient-bg" id="ambientBg" aria-hidden="true">
   <div class="ambient-orb o1"></div>
@@ -4547,6 +4581,7 @@ body::before,body::after{display:none !important;opacity:0 !important;}
     if ($('skelLoader')) $('skelLoader').classList.remove('show');
     $('lockScreen').style.display = 'none';
     $('appShell').style.display = 'block';
+    if (window.__syncTopbarH) window.__syncTopbarH();
     applyHomeLayoutPrefs();
     const fullSyncLbl = isCached ? 'Cached • Syncing…' : ('Live • ' + (data.syncedLabel || 'Synced'));
     $('syncText').textContent = isCached ? 'Cached' : 'Live';
@@ -4811,9 +4846,15 @@ body::before,body::after{display:none !important;opacity:0 !important;}
   (function trackTopbarHeight(){
     const tb = document.querySelector('.topbar');
     if (!tb) return;
-    const set = () => document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px');
+    const set = () => {
+      const h = Math.round(tb.getBoundingClientRect().height || tb.offsetHeight || 0);
+      if (h > 0) document.documentElement.style.setProperty('--topbar-h', h + 'px');
+    };
+    window.__syncTopbarH = set;
     set();
     if (window.ResizeObserver) new ResizeObserver(set).observe(tb);
+    window.addEventListener('resize', set, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(set, 120), { passive: true });
   })();
 
   // ==================== v8.1 UNDO FROM TOAST ====================
@@ -4932,6 +4973,16 @@ body::before,body::after{display:none !important;opacity:0 !important;}
     const dark = pref === 'dark' || (pref === 'auto' && DARK_MQ && DARK_MQ.matches);
     if (dark) document.documentElement.setAttribute('data-theme', 'dark');
     else document.documentElement.removeAttribute('data-theme');
+    try {
+      const bg = dark ? '#000000' : '#F2F2F7';
+      document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+        if (pref === 'auto') {
+          m.setAttribute('content', m.getAttribute('media') && m.getAttribute('media').includes('dark') ? '#000000' : '#F2F2F7');
+        } else {
+          m.setAttribute('content', bg);
+        }
+      });
+    } catch (_) {}
   }
   if (DARK_MQ && DARK_MQ.addEventListener) {
     DARK_MQ.addEventListener('change', () => { if (getThemePref() === 'auto') { applyThemePref(); if (STATE) renderTab(ACTIVE_TAB); } });
@@ -9295,9 +9346,17 @@ body::before,body::after{display:none !important;opacity:0 !important;}
   let AI_MEDIA_REC = null;
   let AI_MEDIA_STREAM = null;
   let AI_AUDIO_CHUNKS = [];
+  let AI_AUDIO_CTX = null;
+  let AI_AUDIO_SRC = null;
+  let AI_AUDIO_PROC = null;
+  let AI_AUDIO_GAIN = null;
+  let AI_PCM_CHUNKS = [];
+  let AI_PCM_RATE = 48000;
+  let AI_WAV_MODE = false;
   let AI_REC_TIMER = null;
   let AI_REC_SEC = 0;
   let AI_REC_CANCELLED = false;
+  let AI_REC_STARTING = false;
   let AI_SPEAK_ENABLED = safeGet('fold_ai_tts') !== '0';
 
   function syncAiSpeakBtn(){
@@ -9313,7 +9372,7 @@ body::before,body::after{display:none !important;opacity:0 !important;}
   }
 
   function speakAiAnswer(mdText){
-    if (!AI_SPEAK_ENABLED || !('speechSynthesis' in window)) return;
+    if (!AI_SPEAK_ENABLED || !('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') return;
     try {
       stopAiSpeech();
       const plain = String(mdText || '')
@@ -9343,8 +9402,74 @@ body::before,body::after{display:none !important;opacity:0 !important;}
     if (can) can.style.display = showCancel ? 'inline-flex' : 'none';
   }
 
+  function downsamplePcmTo16k(chunks, inRate, outRate){
+    let total = 0;
+    for (let i = 0; i < chunks.length; i++) total += chunks[i].length;
+    const merged = new Float32Array(total);
+    let off = 0;
+    for (let i = 0; i < chunks.length; i++) { merged.set(chunks[i], off); off += chunks[i].length; }
+    if (!inRate || inRate <= outRate) return { pcm: merged, sampleRate: inRate || outRate };
+    const ratio = inRate / outRate;
+    const newLen = Math.floor(total / ratio);
+    const out = new Float32Array(newLen);
+    for (let i = 0; i < newLen; i++) {
+      const start = Math.floor(i * ratio);
+      const end = Math.min(total, Math.floor((i + 1) * ratio));
+      if (end <= start) { out[i] = merged[start] || 0; continue; }
+      let sum = 0;
+      for (let j = start; j < end; j++) sum += merged[j];
+      out[i] = sum / (end - start);
+    }
+    return { pcm: out, sampleRate: outRate };
+  }
+
+  function computePcmRms(samples){
+    if (!samples || !samples.length) return 0;
+    let sumSq = 0;
+    for (let i = 0; i < samples.length; i++) sumSq += samples[i] * samples[i];
+    return Math.sqrt(sumSq / samples.length);
+  }
+
+  function encodePcmWav(samples, sampleRate){
+    const buf = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buf);
+    const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+    let p = 44;
+    for (let i = 0; i < samples.length; i++, p += 2) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+
   function cleanupAiMedia(){
     clearInterval(AI_REC_TIMER); AI_REC_TIMER = null;
+    AI_REC_STARTING = false;
+    AI_WAV_MODE = false;
+    if (AI_AUDIO_PROC) {
+      try { AI_AUDIO_PROC.onaudioprocess = null; AI_AUDIO_PROC.disconnect(); } catch (_) {}
+      AI_AUDIO_PROC = null;
+    }
+    if (AI_AUDIO_SRC) { try { AI_AUDIO_SRC.disconnect(); } catch (_) {} AI_AUDIO_SRC = null; }
+    if (AI_AUDIO_GAIN) { try { AI_AUDIO_GAIN.disconnect(); } catch (_) {} AI_AUDIO_GAIN = null; }
+    if (AI_AUDIO_CTX) {
+      const ctx = AI_AUDIO_CTX;
+      AI_AUDIO_CTX = null;
+      try { if (ctx.state !== 'closed') ctx.close().catch(() => {}); } catch (_) {}
+    }
     if (AI_MEDIA_STREAM) {
       try { AI_MEDIA_STREAM.getTracks().forEach(t => t.stop()); } catch (_) {}
       AI_MEDIA_STREAM = null;
@@ -9361,6 +9486,34 @@ body::before,body::after{display:none !important;opacity:0 !important;}
       AI_MIC_REC = null;
       cleanupAiMedia();
       setAiVoiceStatus('', '');
+      return;
+    }
+    if (AI_WAV_MODE) {
+      const chunks = AI_PCM_CHUNKS.slice();
+      const inRate = AI_PCM_RATE || 48000;
+      const wasCancelled = AI_REC_CANCELLED;
+      AI_PCM_CHUNKS = [];
+      cleanupAiMedia();
+      if (wasCancelled) { setAiVoiceStatus('', ''); return; }
+      let rawCount = 0;
+      for (let i = 0; i < chunks.length; i++) rawCount += chunks[i].length;
+      if (!rawCount) {
+        setAiVoiceStatus('error', 'No audio samples captured (mic inactive or suspended by iOS). Tap again or use the iPhone keyboard mic.', false);
+        return;
+      }
+      const { pcm, sampleRate } = downsamplePcmTo16k(chunks, inRate, 16000);
+      const durSec = pcm.length / sampleRate;
+      if (durSec < 0.35) {
+        setAiVoiceStatus('error', 'Recording too short (' + durSec.toFixed(1) + 's) — tap mic, speak your question, then tap again.', false);
+        return;
+      }
+      const rms = computePcmRms(pcm);
+      if (rms < 0.0005) {
+        setAiVoiceStatus('error', 'Audio was completely silent — check mic access / mute switch, or use the iPhone keyboard mic.', false);
+        return;
+      }
+      const wavBlob = encodePcmWav(pcm, sampleRate);
+      submitAiAudioClip(wavBlob, 'audio/wav');
       return;
     }
     if (AI_MEDIA_REC && AI_MEDIA_REC.state !== 'inactive') {
@@ -9397,13 +9550,13 @@ body::before,body::after{display:none !important;opacity:0 !important;}
     log.appendChild(thinkDiv);
     log.scrollTop = log.scrollHeight;
 
-    setAiVoiceStatus('info', 'Sending voice clip to Gemini…', false);
+    setAiVoiceStatus('info', 'Sending voice clip (' + Math.max(1, Math.round(blob.size / 1024)) + ' KB) to Gemini…', false);
     if ($('aiMicBtn')) $('aiMicBtn').classList.add('processing');
     if ($('aiChatSendBtn')) $('aiChatSendBtn').disabled = true;
     try {
       const audioBase64 = await blobToBase64NoPrefix(blob);
       const tok = getActiveToken();
-      const payload = { audioBase64, audioMimeType: mimeType || 'audio/mp4', history: AI_CHAT_HISTORY.slice(-4), deviceLabel: getDeviceLabel() };
+      const payload = { audioBase64, audioMimeType: mimeType || 'audio/wav', history: AI_CHAT_HISTORY.slice(-4), deviceLabel: getDeviceLabel() };
       const res = await callServer('askFoldLedger', [tok, payload], Object.assign({ action: 'ask_fold_ledger', token: tok }, payload));
       if (res && res.status === 'ok') {
         const heard = String(res.transcript || 'Voice question').trim();
@@ -9418,16 +9571,15 @@ body::before,body::after{display:none !important;opacity:0 !important;}
         await fullSignOut('Session expired. Please unlock again.');
       } else {
         const msg = (res && res.message) || 'Could not process voice clip.';
-        if (/enter a question/i.test(msg)) {
-          thinkDiv.textContent = 'Update Code.gs to v8.1.3 (and deploy a New version) to enable direct iPhone voice chat — or tap the mic key on your iPhone keyboard.';
-        } else {
-          thinkDiv.textContent = msg;
-        }
-        setAiVoiceStatus('error', 'Voice reply failed — see chat message above.', false);
+        thinkDiv.textContent = /enter a question/i.test(msg)
+          ? 'Update Code.gs to v8.1.4 (and deploy a New version) to enable direct iPhone WAV voice chat — or tap the mic key on your iPhone keyboard.'
+          : msg;
+        setAiVoiceStatus('error', 'Voice reply failed — ' + msg.slice(0, 90), false);
       }
     } catch (err) {
-      thinkDiv.textContent = 'Offline or connection error: ' + err.message;
-      setAiVoiceStatus('error', 'Could not send audio clip.', false);
+      const errMsg = (err && err.message) || 'Connection error';
+      thinkDiv.textContent = 'Offline or connection error: ' + errMsg;
+      setAiVoiceStatus('error', 'Could not send audio clip: ' + errMsg.slice(0, 70), false);
     } finally {
       if ($('aiMicBtn')) $('aiMicBtn').classList.remove('processing');
       if ($('aiChatSendBtn')) $('aiChatSendBtn').disabled = false;
@@ -9504,52 +9656,165 @@ body::before,body::after{display:none !important;opacity:0 !important;}
     const b = e.target.closest('[data-ai-q]'); if (b) submitAiQuestion(b.dataset.aiQ);
   });
   $('aiChatForm').addEventListener('submit', e => { e.preventDefault(); submitAiQuestion($('aiChatInput').value); });
+
   $('aiMicBtn').addEventListener('click', async () => {
-    triggerHaptic(8);
-    // Tap again while listening/recording -> stop & send!
-    if (AI_MEDIA_REC || AI_MIC_REC) {
+    // 1. Tap again while recording/listening -> stop & send (haptics safe here)
+    if (AI_WAV_MODE || AI_MEDIA_REC || AI_MIC_REC) {
       stopAiRecording(false);
       return;
     }
+    if (AI_REC_STARTING) return;
     if (!navigator.onLine) {
       setAiVoiceStatus('error', 'You are offline — voice chat needs internet.', false);
       return;
     }
-    // Primary path: native MediaRecorder + Gemini multimodal audio (works inside iOS Safari & standalone PWAs!)
-    if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function' && typeof window.MediaRecorder === 'function') {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      if (!startLegacySpeechRec()) {
+        setAiVoiceStatus('error', 'Mic API unavailable in this view — tap the mic key on your iPhone keyboard.', false);
+        $('aiChatInput').focus();
+      }
+      return;
+    }
+
+    // 2. Call getUserMedia + AudioContext synchronously on the FIRST tick of the tap gesture
+    //    (no synthetic triggerHaptic click beforehand, so iOS WebKit preserves user activation!)
+    AI_REC_CANCELLED = false;
+    AI_REC_STARTING = true;
+    setAiVoiceStatus('info', 'Opening microphone…', true);
+    const streamPromise = navigator.mediaDevices.getUserMedia({ audio: true });
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    if (AC) {
+      try { ctx = new AC(); } catch (_) { ctx = null; }
+    }
+
+    let stream = null;
+    try {
+      stream = await streamPromise;
+    } catch (err) {
+      if (ctx) { try { ctx.close().catch(() => {}); } catch (_) {} }
+      AI_REC_STARTING = false;
+      if (AI_REC_CANCELLED || !$('aiChatSheet').classList.contains('show')) {
+        setAiVoiceStatus('', '');
+        return;
+      }
+      const errName = (err && err.name) || 'Error';
+      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+        setAiVoiceStatus('error', 'Microphone blocked — allow access in iPhone Settings → Apps → Safari → Microphone, or use the keyboard mic.', false);
+      } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+        setAiVoiceStatus('error', 'No microphone found on this device — use the keyboard mic.', false);
+      } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+        setAiVoiceStatus('error', 'Microphone busy (another app/call?) — retry or use the keyboard mic.', false);
+      } else {
+        setAiVoiceStatus('error', 'Mic open failed (' + errName + ') — use the iPhone keyboard mic.', false);
+      }
+      return;
+    }
+
+    // Guard if user tapped Cancel / closed sheet while permission sheet was up
+    if (AI_REC_CANCELLED || !$('aiChatSheet').classList.contains('show')) {
+      try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+      if (ctx) { try { ctx.close().catch(() => {}); } catch (_) {} }
+      AI_REC_STARTING = false;
+      setAiVoiceStatus('', '');
+      return;
+    }
+
+    AI_MEDIA_STREAM = stream;
+    AI_REC_CANCELLED = false;
+    AI_REC_SEC = 0;
+
+    // 3. Primary path: 16 kHz mono 16-bit PCM WAV (universally accepted by Gemini Developer API!)
+    if (ctx && typeof ctx.createMediaStreamSource === 'function' && typeof ctx.createScriptProcessor === 'function') {
       try {
-        setAiVoiceStatus('info', 'Opening microphone…', true);
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        AI_MEDIA_STREAM = stream;
-        AI_AUDIO_CHUNKS = [];
-        AI_REC_CANCELLED = false;
-        AI_REC_SEC = 0;
-        const mimeOpts = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
-        let chosenMime = '';
-        if (typeof MediaRecorder.isTypeSupported === 'function') {
-          chosenMime = mimeOpts.find(t => MediaRecorder.isTypeSupported(t)) || '';
+        if (ctx.state === 'suspended') {
+          try { await ctx.resume(); } catch (_) {}
         }
-        const rec = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream);
-        AI_MEDIA_REC = rec;
-        rec.ondataavailable = ev => { if (ev.data && ev.data.size > 0) AI_AUDIO_CHUNKS.push(ev.data); };
-        rec.onerror = () => {
-          cleanupAiMedia();
-          setAiVoiceStatus('error', 'Recording error — try tapping the keyboard mic instead.', false);
+        AI_AUDIO_CTX = ctx;
+        AI_PCM_RATE = ctx.sampleRate || 48000;
+        AI_PCM_CHUNKS = [];
+        const src = ctx.createMediaStreamSource(stream);
+        const proc = ctx.createScriptProcessor(4096, 1, 1);
+        const silentGain = ctx.createGain();
+        silentGain.gain.value = 0;
+        proc.onaudioprocess = ev => {
+          if (!AI_WAV_MODE) return;
+          const ch = ev.inputBuffer.getChannelData(0);
+          if (ch && ch.length) AI_PCM_CHUNKS.push(new Float32Array(ch));
         };
-        rec.onstop = () => {
+        src.connect(proc);
+        proc.connect(silentGain);
+        silentGain.connect(ctx.destination);
+        AI_AUDIO_SRC = src;
+        AI_AUDIO_PROC = proc;
+        AI_AUDIO_GAIN = silentGain;
+        AI_WAV_MODE = true;
+        AI_REC_STARTING = false;
+
+        $('aiMicBtn').classList.add('listening');
+        $('aiChatInput').placeholder = 'Tap mic to send…';
+        setAiVoiceStatus('recording', 'Recording 0:00 — tap mic to send', true);
+        AI_REC_TIMER = setInterval(() => {
+          AI_REC_SEC++;
+          const m = Math.floor(AI_REC_SEC / 60), s = String(AI_REC_SEC % 60).padStart(2, '0');
+          if (AI_REC_SEC === 2 && AI_PCM_CHUNKS.length === 0) {
+            clearInterval(AI_REC_TIMER);
+            AI_REC_TIMER = null;
+            setAiVoiceStatus('error', 'Mic opened but iOS paused audio — tap Cancel and use the keyboard mic.', true);
+            return;
+          }
+          setAiVoiceStatus('recording', `Recording ${m}:${s} — tap mic to send`, true);
+          if (AI_REC_SEC >= 45) stopAiRecording(false);
+        }, 1000);
+        return;
+      } catch (wavErr) {
+        if (ctx) { try { ctx.close().catch(() => {}); } catch (_) {} ctx = null; }
+        AI_AUDIO_CTX = null;
+        AI_WAV_MODE = false;
+        // Fall through to clean MediaRecorder fallback below
+      }
+    } else if (ctx) {
+      try { ctx.close().catch(() => {}); } catch (_) {}
+    }
+
+    // 4. Fallback path: MediaRecorder without audioBitsPerSecond or 250ms timeslice
+    if (typeof window.MediaRecorder === 'function') {
+      try {
+        const wavOrOgg = ['audio/ogg;codecs=opus', 'audio/ogg', 'audio/wav'];
+        const chosenMime = (typeof MediaRecorder.isTypeSupported === 'function')
+          ? (wavOrOgg.find(t => MediaRecorder.isTypeSupported(t)) || '')
+          : '';
+        if (!chosenMime && !AC) {
+          cleanupAiMedia();
+          setAiVoiceStatus('error', 'Browser cannot record Gemini-compatible WAV/OGG audio — tap the keyboard mic key instead.', false);
+          $('aiChatInput').focus();
+          return;
+        }
+        const rec = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+        AI_AUDIO_CHUNKS = [];
+        AI_MEDIA_REC = rec;
+        AI_REC_STARTING = false;
+        rec.ondataavailable = ev => { if (ev.data && ev.data.size > 0) AI_AUDIO_CHUNKS.push(ev.data); };
+        rec.onerror = () => { cleanupAiMedia(); setAiVoiceStatus('error', 'Recording error — tap the keyboard mic key instead.', false); };
+        rec.onstop = async () => {
           const chunks = AI_AUDIO_CHUNKS.slice();
-          const finalMime = (rec.mimeType || chosenMime || 'audio/mp4').split(';')[0];
+          const finalMime = (rec.mimeType || chosenMime || 'audio/ogg').split(';')[0];
           const wasCancelled = AI_REC_CANCELLED;
           cleanupAiMedia();
           if (wasCancelled) { setAiVoiceStatus('', ''); return; }
           const blob = new Blob(chunks, { type: finalMime });
           if (!blob.size || blob.size < 400) {
-            setAiVoiceStatus('error', 'Recording too short — tap mic, speak your question, then tap again.', false);
+            setAiVoiceStatus('error', 'Recording too short — tap mic, speak, then tap again.', false);
             return;
           }
-          submitAiAudioClip(blob, finalMime);
+          if (/^audio\/(ogg|wav|mp3|mpeg|aac|flac)$/.test(finalMime)) {
+            submitAiAudioClip(blob, finalMime);
+          } else {
+            setAiVoiceStatus('error', 'Format ' + finalMime + ' not supported by Gemini — tap the keyboard mic key instead.', false);
+            $('aiChatInput').focus();
+          }
         };
-        rec.start(250);
+        rec.start();
         $('aiMicBtn').classList.add('listening');
         $('aiChatInput').placeholder = 'Tap mic to send…';
         setAiVoiceStatus('recording', 'Recording 0:00 — tap mic to send', true);
@@ -9560,20 +9825,20 @@ body::before,body::after{display:none !important;opacity:0 !important;}
           if (AI_REC_SEC >= 45) stopAiRecording(false);
         }, 1000);
         return;
-      } catch (err) {
+      } catch (mrErr) {
         cleanupAiMedia();
-        const errName = (err && err.name) || '';
-        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
-          setAiVoiceStatus('error', 'Microphone blocked — allow mic access in iPhone Settings, then try again.', false);
-          return;
-        }
-        // If MediaRecorder failed unexpectedly, fall through to SpeechRecognition watchdog
+        setAiVoiceStatus('error', 'Recording failed (' + ((mrErr && mrErr.name) || 'error') + ') — tap the keyboard mic key instead.', false);
+        return;
       }
     }
-    if (!startLegacySpeechRec()) {
-      setAiVoiceStatus('error', 'Direct mic unavailable here — tap the mic key on your iPhone keyboard.', false);
-      $('aiChatInput').focus();
-    }
+
+    cleanupAiMedia();
+    setAiVoiceStatus('error', 'Direct mic recording unavailable here — tap the keyboard mic key instead.', false);
+    $('aiChatInput').focus();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && (AI_WAV_MODE || AI_MEDIA_REC || AI_MIC_REC)) stopAiRecording(true);
   });
 
   // --- TIER 2.5: PWA VOICE DICTATION INSIDE + LOG MODAL ---
