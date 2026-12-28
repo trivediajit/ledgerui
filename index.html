@@ -1514,6 +1514,77 @@ body::before,body::after{display:none !important;opacity:0 !important;}
 .rev-card{touch-action:pan-y;will-change:transform;}
 .rev-swipe-hint{color:var(--muted);font-size:min(0.7353rem,16.9px);margin:0 0 8px;}
 @media (prefers-reduced-motion: reduce){ .rev-card{transition:none !important;} }
+
+/* ==================== v8.1.2 TOPBAR, AMBIENT BLUR & HERO POLISH ==================== */
+/* 1. Kill muddy red/purple ambient blur blotches behind status bar & top banner */
+.ambient-bg,.ambient-orb{display:none !important;opacity:0 !important;}
+
+/* 2. Crisp neutral Liquid Glass topbar (zero color bleed, perfect vertical alignment) */
+.topbar{
+  background:var(--bg) !important;
+  border-bottom:.5px solid transparent !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+}
+.topbar.scrolled,.topbar.collapsed{
+  background:rgba(242,242,247,.82) !important;
+  backdrop-filter:blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(180%) !important;
+  border-bottom-color:var(--border) !important;
+  box-shadow:none !important;
+}
+[data-theme="dark"] .topbar.scrolled,[data-theme="dark"] .topbar.collapsed{
+  background:rgba(16,16,20,.82) !important;
+  border-bottom-color:rgba(255,255,255,.10) !important;
+}
+.topbar-inner{
+  min-height:48px;
+  padding:6px 16px !important;
+  gap:10px !important;
+}
+.brand-row{gap:8px;min-width:0;flex:1 1 auto;align-items:center;}
+.brand-text{
+  display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;
+}
+.brand-name{
+  display:none;
+  opacity:1 !important;transform:none !important;
+  font-size:16px !important;font-weight:700 !important;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.status-pill{
+  border:none;cursor:pointer;
+  padding:4px 9px;font-size:11.5px;font-weight:700;line-height:1.1;
+  flex-shrink:0;transition:transform .16s var(--spring),opacity .16s ease;
+}
+.status-pill:active{transform:scale(.94);}
+/* When scrolled on mobile: cleanly swap syncPill -> inline title (or sticky summary pill on hero tabs) */
+@media(max-width:899px){
+  .hide-mobile-topbar{display:none !important;}
+  .topbar.collapsed .status-pill,.topbar.scrolled .status-pill{display:none !important;}
+  .topbar.collapsed:not(.scrolled) .brand-name{display:block !important;}
+  .topbar.scrolled .brand-text{display:none !important;}
+  .top-actions{gap:7px !important;}
+  .sticky-pill{padding:5px 10px;font-size:12px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;}
+  .ios-large-head{padding:2px 2px 4px;}
+}
+@media(min-width:900px){
+  .hide-mobile-topbar{display:inline-flex !important;}
+  .brand-name{display:block !important;}
+}
+@media(max-width:380px){
+  .btn-accent-pill .ql-lbl{display:none;}
+  .btn-accent-pill{width:34px;padding:0 !important;justify-content:center;}
+}
+
+/* 3. Clean Hero Pill Alignment & Lowercase (i) Info Badges */
+.info-btn{text-transform:none !important;font-style:normal;}
+.hero-meta-col{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+@media(max-width:640px){
+  .hero-top{flex-direction:column;align-items:stretch;gap:10px;}
+  .hero-meta-col{align-items:flex-start;gap:7px;}
+  .hero-sub-pills{margin-top:0;justify-content:flex-start;}
+}
+
 </style>
 </head>
 <body>
@@ -1638,7 +1709,7 @@ body::before,body::after{display:none !important;opacity:0 !important;}
         <div class="brand-dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M7 6h10M7 10h10M10 6c2.6 0 4.3 1.3 4.3 3.6S12.6 13.3 10 13.3H7.5L14 19"/></svg></div>
         <div class="brand-text" style="min-width:0;">
           <div class="brand-name" id="topInlineTitle">This Month</div>
-          <div id="syncPill" class="status-pill"><span class="status-dot"></span><span id="syncText">Connecting…</span></div><button type="button" id="outboxPill" class="outbox-pill" title="Tap to sync queued offline entries"><span id="outboxCount">0</span> Pending</button>
+          <button type="button" id="syncPill" class="status-pill" title="Tap to refresh live sheet" aria-label="Sync status — tap to refresh"><span class="status-dot"></span><span id="syncText">Connecting…</span></button><button type="button" id="outboxPill" class="outbox-pill" title="Tap to sync queued offline entries"><span id="outboxCount">0</span> Pending</button>
         </div>
       </div>
 
@@ -1658,10 +1729,10 @@ body::before,body::after{display:none !important;opacity:0 !important;}
         <button type="button" class="icon-btn ai-btn-glow" id="askAiBtn" title="Ask Your Ledger (Gemini AI)" aria-label="Ask AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg></button>
         <button type="button" class="icon-btn" id="securityBtn" title="Face ID & Security Settings" aria-label="Security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5L4.5 5.8v5.8c0 4.8 3.2 8.7 7.5 9.9 4.3-1.2 7.5-5.1 7.5-9.9V5.8L12 2.5z"/><path d="M9.2 12.2l2 2 3.8-4"/></svg></button>
         <button type="button" class="icon-btn hide-mobile" id="glossaryBtn" title="Metric Definitions & Glossary" aria-label="Glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2.2-2.4 3.7"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg></button>
-        <button type="button" class="icon-btn" id="refreshBtn" title="Refresh live sheet" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg></button>
+        <button type="button" class="icon-btn hide-mobile-topbar" id="refreshBtn" title="Refresh live sheet" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg></button>
         <button type="button" class="icon-btn" id="blurBtn" title="Toggle Privacy Blur" aria-label="Privacy Blur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
         <button type="button" class="icon-btn hide-mobile" id="themeBtn" title="Toggle Dark Mode" aria-label="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-        <button type="button" class="icon-btn" id="lockNowBtn" title="Lock Vault" aria-label="Lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></button>
+        <button type="button" class="icon-btn hide-mobile-topbar" id="lockNowBtn" title="Lock Vault" aria-label="Lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></button>
       </div>
     </div>
   </header>
@@ -1690,7 +1761,7 @@ body::before,body::after{display:none !important;opacity:0 !important;}
             </div>
             <div class="hero-val num secret-num" id="mHeroSpend">₹0</div>
           </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+          <div class="hero-meta-col">
             <div class="hero-pill" id="mHeroBudgetBadge">0% of budget</div>
             <div class="hero-sub-pills">
               <span class="hero-pill" id="mHero3mBadge" style="display:none;font-size:10.5px;"></span>
@@ -4410,7 +4481,9 @@ body::before,body::after{display:none !important;opacity:0 !important;}
     $('lockScreen').style.display = 'none';
     $('appShell').style.display = 'block';
     applyHomeLayoutPrefs();
-    $('syncText').textContent = isCached ? ('Cached • Syncing…') : ('Live • ' + (data.syncedLabel || 'Synced'));
+    const fullSyncLbl = isCached ? 'Cached • Syncing…' : ('Live • ' + (data.syncedLabel || 'Synced'));
+    $('syncText').textContent = isCached ? 'Cached' : 'Live';
+    if ($('syncPill')) $('syncPill').title = fullSyncLbl + ' (tap to refresh)';
     if (!isCached && hasBioVault()) saveEncryptedStateCache(data);
 
     // Compute available months sorted ascending
@@ -4445,7 +4518,7 @@ body::before,body::after{display:none !important;opacity:0 !important;}
       const knownVersion = (STATE && STATE.dataVersion) || '';
       const res = await callServer('getFoldAppData', [tok], { action: 'fold_data', token: tok, knownVersion, force: !silent });
       if (res && res.status === 'not_modified' && STATE) {
-        $('syncText').textContent = 'Live • ' + (STATE.syncedLabel || 'Up to date');
+        $('syncText').textContent = 'Live'; if ($('syncPill')) $('syncPill').title = 'Live • ' + (STATE.syncedLabel || 'Up to date') + ' (tap to refresh)';
         if ($('skelLoader')) $('skelLoader').classList.remove('show');
       } else if (res && res.status === 'ok') {
         enterApp(res);
@@ -4460,7 +4533,7 @@ body::before,body::after{display:none !important;opacity:0 !important;}
       }
     } catch (err) {
       if (STATE && STATE.syncedLabel) {
-        $('syncText').textContent = 'Offline • ' + STATE.syncedLabel;
+        $('syncText').textContent = 'Offline'; if ($('syncPill')) $('syncPill').title = 'Offline • ' + STATE.syncedLabel;
         if (!silent) toast('Offline — showing encrypted cache');
       } else if (!silent) {
         toast('Sync failed: ' + err.message);
@@ -4938,6 +5011,7 @@ body::before,body::after{display:none !important;opacity:0 !important;}
   $('bottomNav').addEventListener('click', handleNavClick);
 
   $('refreshBtn').addEventListener('click', () => refreshLiveData(false));
+  if ($('syncPill')) $('syncPill').addEventListener('click', () => { triggerHaptic(8); refreshLiveData(false); });
   $('blurBtn').addEventListener('click', () => {
     document.body.classList.toggle('blur-mode');
     safeSet('fold_blur', document.body.classList.contains('blur-mode') ? '1' : '0');
