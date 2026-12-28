@@ -1,24 +1,42 @@
 {
-  "name": "Auto Wealth OS \u2014 Fold Edition",
+  "id": "./",
+  "name": "Auto Wealth OS",
   "short_name": "Wealth OS",
-  "description": "Zero-Trust Biometric Personal Finance & Net Worth Vault",
+  "description": "Private personal finance and net worth vault",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0B0F17",
-  "theme_color": "#0F172A",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
