@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Wealth OS">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
@@ -1585,9 +1585,74 @@ body::before,body::after{display:none !important;opacity:0 !important;}
   .hero-sub-pills{margin-top:0;justify-content:flex-start;}
 }
 
+
+/* ==================== v8.1.3 ZERO TOP BLUR & NATIVE VOICE CHAT ==================== */
+/* Solid opaque status-bar shield + zero blur / zero button glow on topbar */
+#statusBarCap{
+  position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);
+  background:var(--bg);z-index:45;pointer-events:none;
+}
+.topbar,.topbar.scrolled,.topbar.collapsed{
+  background:var(--bg) !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  box-shadow:none !important;
+  padding-top:calc(env(safe-area-inset-top) + 8px) !important;
+}
+.topbar.scrolled,.topbar.collapsed{
+  border-bottom:.5px solid var(--border) !important;
+}
+.topbar .brand-dot,
+.topbar .btn-accent-pill,
+.topbar .icon-btn{
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  box-shadow:none !important;
+}
+.topbar .brand-dot{
+  background:linear-gradient(145deg,#2563EB,#0A84FF) !important;
+}
+.topbar .icon-btn{
+  background:var(--card) !important;
+  border:.5px solid var(--border) !important;
+}
+.topbar .btn-accent-pill{
+  background:var(--accent) !important;
+  border:none !important;
+}
+/* Voice chat controls in Ask sheet */
+.ai-mic-btn{
+  color:var(--text) !important;
+  position:relative;flex-shrink:0;
+}
+.ai-mic-btn.listening{
+  background:rgba(239,68,68,.16) !important;
+  border-color:rgba(239,68,68,.55) !important;
+  color:#EF4444 !important;
+  animation:avPulse 1.15s ease-in-out infinite;
+}
+.ai-mic-btn.processing{opacity:.6;pointer-events:none;}
+@keyframes avPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.38);}50%{box-shadow:0 0 0 6px rgba(239,68,68,0);}}
+.ai-voice-status{
+  display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 12px;
+  border-radius:12px;background:var(--card-2);border:1px solid var(--border);
+  font-size:12px;font-weight:700;color:var(--text);
+}
+.ai-voice-status.recording{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#FCA5A5;}
+[data-theme="light"] .ai-voice-status.recording{color:#B91C1C;}
+.ai-voice-status.error{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:var(--amber);}
+.ai-voice-status .av-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.ai-voice-status.recording .av-dot{background:#EF4444;}
+.ai-voice-status #aiVoiceStatusTxt{flex:1;min-width:0;}
+.ai-voice-status .av-cancel{
+  border:none;background:rgba(128,128,128,.18);color:var(--text);
+  font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer;flex-shrink:0;
+}
+#aiSpeakToggle[aria-pressed="true"]{color:var(--purple) !important;border-color:rgba(124,58,237,.45) !important;background:var(--purple-soft) !important;}
+#aiSpeakToggle[aria-pressed="false"]{opacity:.68;}
+
 </style>
 </head>
 <body>
+<div id="statusBarCap" aria-hidden="true"></div>
 <!-- STATUS-ADAPTIVE AMBIENT LIGHT LAYER (v7.2) -->
 <div class="ambient-bg" id="ambientBg" aria-hidden="true">
   <div class="ambient-orb o1"></div>
@@ -2520,6 +2585,7 @@ body::before,body::after{display:none !important;opacity:0 !important;}
         <span class="badge b-purple" id="aiModelBadge">Live</span>
       </div>
       <div style="display:flex;gap:6px;">
+        <button type="button" class="icon-btn" id="aiSpeakToggle" title="Toggle spoken replies" aria-label="Toggle spoken replies" aria-pressed="true" style="width:auto;padding:0 9px;font-size:11px;gap:4px;"><svg class="ui-ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="aiSpeakLbl">Voice On</span></button>
         <button type="button" class="icon-btn" id="aiClearBtn" title="New conversation" style="width:auto;padding:0 9px;font-size:11px;">Clear</button>
         <button type="button" class="icon-btn" id="aiChatClose"><svg class="ui-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
       </div>
@@ -2534,6 +2600,7 @@ body::before,body::after{display:none !important;opacity:0 !important;}
     <div class="ai-chat-log" id="aiChatLog">
       <div class="ai-msg bot">Ask about spend, cards, bills, or net worth.</div>
     </div>
+    <div id="aiVoiceStatus" class="ai-voice-status" role="status" aria-live="polite" style="display:none;"><span class="av-dot"></span><span id="aiVoiceStatusTxt">Listening…</span><button type="button" id="aiVoiceCancelBtn" class="av-cancel">Cancel</button></div>
     <form class="ai-input-row" id="aiChatForm">
       <button type="button" class="ai-mic-btn" id="aiMicBtn" title="Dictate question" aria-label="Dictate question"><svg class="ui-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" fill-opacity=".18"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
       <input id="aiChatInput" placeholder="Ask anything…" autocomplete="off" required>
@@ -9225,63 +9292,288 @@ body::before,body::after{display:none !important;opacity:0 !important;}
     }
   }
   $('askAiBtn').addEventListener('click', () => { $('aiChatSheet').classList.add('show'); setTimeout(() => $('aiChatInput').focus(), 160); });
-  $('aiChatClose').addEventListener('click', () => $('aiChatSheet').classList.remove('show'));
-  $('aiChatSheet').addEventListener('click', e => { if (e.target === $('aiChatSheet')) $('aiChatSheet').classList.remove('show'); });
+  let AI_MEDIA_REC = null;
+  let AI_MEDIA_STREAM = null;
+  let AI_AUDIO_CHUNKS = [];
+  let AI_REC_TIMER = null;
+  let AI_REC_SEC = 0;
+  let AI_REC_CANCELLED = false;
+  let AI_SPEAK_ENABLED = safeGet('fold_ai_tts') !== '0';
+
+  function syncAiSpeakBtn(){
+    const btn = $('aiSpeakToggle'), lbl = $('aiSpeakLbl');
+    if (!btn || !lbl) return;
+    btn.setAttribute('aria-pressed', AI_SPEAK_ENABLED ? 'true' : 'false');
+    lbl.textContent = AI_SPEAK_ENABLED ? 'Voice On' : 'Muted';
+  }
+  syncAiSpeakBtn();
+
+  function stopAiSpeech(){
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+  }
+
+  function speakAiAnswer(mdText){
+    if (!AI_SPEAK_ENABLED || !('speechSynthesis' in window)) return;
+    try {
+      stopAiSpeech();
+      const plain = String(mdText || '')
+        .replace(/[*_`#>]+/g, ' ')
+        .replace(/₹\s*/g, 'rupees ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 700);
+      if (!plain) return;
+      const utt = new SpeechSynthesisUtterance(plain);
+      utt.lang = 'en-IN';
+      utt.rate = 1.02;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const pick = voices.find(v => /en[-_]IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+      if (pick) utt.voice = pick;
+      window.speechSynthesis.speak(utt);
+    } catch (_) {}
+  }
+
+  function setAiVoiceStatus(mode, msg, showCancel){
+    const box = $('aiVoiceStatus'), txt = $('aiVoiceStatusTxt'), can = $('aiVoiceCancelBtn');
+    if (!box || !txt) return;
+    if (!mode) { box.style.display = 'none'; box.className = 'ai-voice-status'; return; }
+    box.style.display = 'flex';
+    box.className = 'ai-voice-status ' + mode;
+    txt.textContent = msg || '';
+    if (can) can.style.display = showCancel ? 'inline-flex' : 'none';
+  }
+
+  function cleanupAiMedia(){
+    clearInterval(AI_REC_TIMER); AI_REC_TIMER = null;
+    if (AI_MEDIA_STREAM) {
+      try { AI_MEDIA_STREAM.getTracks().forEach(t => t.stop()); } catch (_) {}
+      AI_MEDIA_STREAM = null;
+    }
+    AI_MEDIA_REC = null;
+    if ($('aiMicBtn')) $('aiMicBtn').classList.remove('listening', 'processing');
+    if ($('aiChatInput')) $('aiChatInput').placeholder = 'Ask anything…';
+  }
+
+  function stopAiRecording(cancel){
+    AI_REC_CANCELLED = Boolean(cancel);
+    if (AI_MIC_REC) {
+      try { AI_MIC_REC.stop(); } catch (_) {}
+      AI_MIC_REC = null;
+      cleanupAiMedia();
+      setAiVoiceStatus('', '');
+      return;
+    }
+    if (AI_MEDIA_REC && AI_MEDIA_REC.state !== 'inactive') {
+      try { AI_MEDIA_REC.stop(); } catch (_) { cleanupAiMedia(); setAiVoiceStatus('', ''); }
+      return;
+    }
+    cleanupAiMedia();
+    setAiVoiceStatus('', '');
+  }
+
+  function blobToBase64NoPrefix(blob){
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        const res = String(fr.result || '');
+        const idx = res.indexOf(',');
+        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+      };
+      fr.onerror = () => reject(new Error('Could not read audio clip.'));
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  async function submitAiAudioClip(blob, mimeType){
+    const log = $('aiChatLog');
+    const userDiv = document.createElement('div');
+    userDiv.className = 'ai-msg user';
+    userDiv.textContent = 'Voice question…';
+    log.appendChild(userDiv);
+
+    const thinkDiv = document.createElement('div');
+    thinkDiv.className = 'ai-msg bot';
+    thinkDiv.textContent = 'Listening & analyzing your live ledger…';
+    log.appendChild(thinkDiv);
+    log.scrollTop = log.scrollHeight;
+
+    setAiVoiceStatus('info', 'Sending voice clip to Gemini…', false);
+    if ($('aiMicBtn')) $('aiMicBtn').classList.add('processing');
+    if ($('aiChatSendBtn')) $('aiChatSendBtn').disabled = true;
+    try {
+      const audioBase64 = await blobToBase64NoPrefix(blob);
+      const tok = getActiveToken();
+      const payload = { audioBase64, audioMimeType: mimeType || 'audio/mp4', history: AI_CHAT_HISTORY.slice(-4), deviceLabel: getDeviceLabel() };
+      const res = await callServer('askFoldLedger', [tok, payload], Object.assign({ action: 'ask_fold_ledger', token: tok }, payload));
+      if (res && res.status === 'ok') {
+        const heard = String(res.transcript || 'Voice question').trim();
+        userDiv.textContent = heard;
+        thinkDiv.innerHTML = formatAiMarkdown(res.answer) + `<div class="ai-msg-meta">Answered via ${esc(res.model || 'Gemini')}</div>`;
+        if ($('aiModelBadge') && res.model) $('aiModelBadge').textContent = res.model;
+        AI_CHAT_HISTORY.push({ role: 'user', text: heard }, { role: 'assistant', text: res.answer });
+        setAiVoiceStatus('', '');
+        speakAiAnswer(res.answer);
+      } else if (res && res.status === 'unauthorized') {
+        $('aiChatSheet').classList.remove('show');
+        await fullSignOut('Session expired. Please unlock again.');
+      } else {
+        const msg = (res && res.message) || 'Could not process voice clip.';
+        if (/enter a question/i.test(msg)) {
+          thinkDiv.textContent = 'Update Code.gs to v8.1.3 (and deploy a New version) to enable direct iPhone voice chat — or tap the mic key on your iPhone keyboard.';
+        } else {
+          thinkDiv.textContent = msg;
+        }
+        setAiVoiceStatus('error', 'Voice reply failed — see chat message above.', false);
+      }
+    } catch (err) {
+      thinkDiv.textContent = 'Offline or connection error: ' + err.message;
+      setAiVoiceStatus('error', 'Could not send audio clip.', false);
+    } finally {
+      if ($('aiMicBtn')) $('aiMicBtn').classList.remove('processing');
+      if ($('aiChatSendBtn')) $('aiChatSendBtn').disabled = false;
+      log.scrollTop = log.scrollHeight;
+    }
+  }
+
+  function startLegacySpeechRec(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return false;
+    try {
+      const rec = new SR();
+      let gotEvent = false;
+      AI_MIC_REC = rec;
+      rec.lang = 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
+      $('aiMicBtn').classList.add('listening');
+      $('aiChatInput').placeholder = 'Listening…';
+      setAiVoiceStatus('recording', 'Listening… tap mic again when done', true);
+      const watchdog = setTimeout(() => {
+        if (!gotEvent && AI_MIC_REC === rec) {
+          stopAiRecording(true);
+          setAiVoiceStatus('error', 'Mic did not respond — tap the keyboard mic key instead.', false);
+          $('aiChatInput').focus();
+        }
+      }, 3200);
+      rec.onaudiostart = () => { gotEvent = true; };
+      rec.onresult = ev => {
+        gotEvent = true; clearTimeout(watchdog);
+        const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+        AI_MIC_REC = null;
+        cleanupAiMedia();
+        setAiVoiceStatus('', '');
+        if (transcript) submitAiQuestion(transcript);
+      };
+      rec.onerror = ev => {
+        gotEvent = true; clearTimeout(watchdog);
+        const code = ev && ev.error ? String(ev.error) : '';
+        AI_MIC_REC = null;
+        cleanupAiMedia();
+        if (code === 'no-speech') setAiVoiceStatus('error', 'No speech detected — tap mic and speak closer.', false);
+        else if (code !== 'aborted') setAiVoiceStatus('error', 'Speech recognition blocked (' + (code || 'iOS PWA') + ') — use keyboard mic.', false);
+        else setAiVoiceStatus('', '');
+      };
+      rec.onend = () => {
+        clearTimeout(watchdog);
+        if (AI_MIC_REC === rec) { AI_MIC_REC = null; cleanupAiMedia(); }
+      };
+      rec.start();
+      return true;
+    } catch (_) {
+      AI_MIC_REC = null;
+      cleanupAiMedia();
+      return false;
+    }
+  }
+
+  $('aiSpeakToggle').addEventListener('click', () => {
+    AI_SPEAK_ENABLED = !AI_SPEAK_ENABLED;
+    safeSet('fold_ai_tts', AI_SPEAK_ENABLED ? '1' : '0');
+    if (!AI_SPEAK_ENABLED) stopAiSpeech();
+    syncAiSpeakBtn();
+    triggerHaptic(6);
+  });
+  $('aiVoiceCancelBtn').addEventListener('click', () => stopAiRecording(true));
+  $('aiChatClose').addEventListener('click', () => { stopAiRecording(true); stopAiSpeech(); $('aiChatSheet').classList.remove('show'); });
+  $('aiChatSheet').addEventListener('click', e => { if (e.target === $('aiChatSheet')) { stopAiRecording(true); stopAiSpeech(); $('aiChatSheet').classList.remove('show'); } });
   $('aiClearBtn').addEventListener('click', () => {
+    stopAiRecording(true); stopAiSpeech();
     AI_CHAT_HISTORY = [];
+    setAiVoiceStatus('', '');
     $('aiChatLog').innerHTML = '<div class="ai-msg bot">Fresh chat started. Ask anything over your live sheet!</div>';
   });
   $('aiStarterChips').addEventListener('click', e => {
     const b = e.target.closest('[data-ai-q]'); if (b) submitAiQuestion(b.dataset.aiQ);
   });
   $('aiChatForm').addEventListener('submit', e => { e.preventDefault(); submitAiQuestion($('aiChatInput').value); });
-  $('aiMicBtn').addEventListener('click', () => {
-    if (AI_MIC_REC) {
-      try { AI_MIC_REC.stop(); } catch (_) {}
-      AI_MIC_REC = null;
-      $('aiMicBtn').classList.remove('listening');
-      $('aiChatInput').placeholder = 'Ask about spend, cards, cashflow…';
+  $('aiMicBtn').addEventListener('click', async () => {
+    triggerHaptic(8);
+    // Tap again while listening/recording -> stop & send!
+    if (AI_MEDIA_REC || AI_MIC_REC) {
+      stopAiRecording(false);
       return;
     }
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR) {
+    if (!navigator.onLine) {
+      setAiVoiceStatus('error', 'You are offline — voice chat needs internet.', false);
+      return;
+    }
+    // Primary path: native MediaRecorder + Gemini multimodal audio (works inside iOS Safari & standalone PWAs!)
+    if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function' && typeof window.MediaRecorder === 'function') {
       try {
-        const rec = new SR();
-        AI_MIC_REC = rec;
-        rec.lang = 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
-        $('aiMicBtn').classList.add('listening');
-        $('aiChatInput').placeholder = 'Listening… tap mic to stop';
-        rec.onresult = ev => {
-          const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
-          AI_MIC_REC = null;
-          $('aiMicBtn').classList.remove('listening');
-          $('aiChatInput').placeholder = 'Ask about spend, cards, cashflow…';
-          if (transcript) submitAiQuestion(transcript);
+        setAiVoiceStatus('info', 'Opening microphone…', true);
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        AI_MEDIA_STREAM = stream;
+        AI_AUDIO_CHUNKS = [];
+        AI_REC_CANCELLED = false;
+        AI_REC_SEC = 0;
+        const mimeOpts = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
+        let chosenMime = '';
+        if (typeof MediaRecorder.isTypeSupported === 'function') {
+          chosenMime = mimeOpts.find(t => MediaRecorder.isTypeSupported(t)) || '';
+        }
+        const rec = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream);
+        AI_MEDIA_REC = rec;
+        rec.ondataavailable = ev => { if (ev.data && ev.data.size > 0) AI_AUDIO_CHUNKS.push(ev.data); };
+        rec.onerror = () => {
+          cleanupAiMedia();
+          setAiVoiceStatus('error', 'Recording error — try tapping the keyboard mic instead.', false);
         };
-        rec.onerror = ev => {
-          const errCode = ev && ev.error ? String(ev.error) : '';
-          AI_MIC_REC = null;
-          $('aiMicBtn').classList.remove('listening');
-          $('aiChatInput').placeholder = 'Ask about spend, cards, cashflow…';
-          if (errCode === 'aborted' || errCode === 'no-speech') {
-            toast(errCode === 'no-speech' ? 'No speech detected — tap mic or type below' : 'Listening stopped');
-            $('aiChatInput').focus();
+        rec.onstop = () => {
+          const chunks = AI_AUDIO_CHUNKS.slice();
+          const finalMime = (rec.mimeType || chosenMime || 'audio/mp4').split(';')[0];
+          const wasCancelled = AI_REC_CANCELLED;
+          cleanupAiMedia();
+          if (wasCancelled) { setAiVoiceStatus('', ''); return; }
+          const blob = new Blob(chunks, { type: finalMime });
+          if (!blob.size || blob.size < 400) {
+            setAiVoiceStatus('error', 'Recording too short — tap mic, speak your question, then tap again.', false);
             return;
           }
-          toast('Use iPhone keyboard mic 🎙️ inside the input box');
-          $('aiChatInput').focus();
+          submitAiAudioClip(blob, finalMime);
         };
-        rec.onend = () => {
-          AI_MIC_REC = null;
-          $('aiMicBtn').classList.remove('listening');
-          $('aiChatInput').placeholder = 'Ask about spend, cards, cashflow…';
-        };
-        rec.start();
+        rec.start(250);
+        $('aiMicBtn').classList.add('listening');
+        $('aiChatInput').placeholder = 'Tap mic to send…';
+        setAiVoiceStatus('recording', 'Recording 0:00 — tap mic to send', true);
+        AI_REC_TIMER = setInterval(() => {
+          AI_REC_SEC++;
+          const m = Math.floor(AI_REC_SEC / 60), s = String(AI_REC_SEC % 60).padStart(2, '0');
+          setAiVoiceStatus('recording', `Recording ${m}:${s} — tap mic to send`, true);
+          if (AI_REC_SEC >= 45) stopAiRecording(false);
+        }, 1000);
         return;
-      } catch (_) { AI_MIC_REC = null; }
+      } catch (err) {
+        cleanupAiMedia();
+        const errName = (err && err.name) || '';
+        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+          setAiVoiceStatus('error', 'Microphone blocked — allow mic access in iPhone Settings, then try again.', false);
+          return;
+        }
+        // If MediaRecorder failed unexpectedly, fall through to SpeechRecognition watchdog
+      }
     }
-    toast('Tap the keyboard mic 🎙️ on your iPhone to dictate');
-    $('aiChatInput').focus();
+    if (!startLegacySpeechRec()) {
+      setAiVoiceStatus('error', 'Direct mic unavailable here — tap the mic key on your iPhone keyboard.', false);
+      $('aiChatInput').focus();
+    }
   });
 
   // --- TIER 2.5: PWA VOICE DICTATION INSIDE + LOG MODAL ---
