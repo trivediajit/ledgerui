@@ -1988,6 +1988,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
   transform:scaleX(.08) translate3d(-8px,0,0);opacity:0;pointer-events:none;
   transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .18s ease;
 }
+.tx-search-shell.expanded{z-index:46;}
 .tx-search-shell.expanded .search-wrap{
   transform:scaleX(1) translate3d(0,0,0);opacity:1;pointer-events:auto;
 }
@@ -2294,21 +2295,6 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
         </div>
       </div>
 
-      <div class="free-cash-strip" id="freeCashStrip" data-home-widget="freecash">
-        <div style="min-width:0;">
-          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:inline-flex;align-items:center;gap:5px;">30-Day Free Cash <button type="button" class="info-btn" data-metric="cashflow_timeline" aria-label="Explain Cashflow Timeline">i</button></div>
-          <div style="font-size:17px;font-weight:800;margin-top:2px;" class="num secret-num" id="freeCashVal">₹0</div>
-          <div style="font-size:11.5px;color:var(--muted);" class="num secret-num" id="freeCashSub">Liquid cash minus open bills, EMIs & subscriptions</div>
-        </div>
-        <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-          <span class="badge b-blue" id="freeCashBadge">Safe</span>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button type="button" class="link-btn" id="openBalancesBtn" style="font-size:11px;padding:0;">Balances</button>
-            <span style="font-size:11px;font-weight:800;color:var(--accent);">Timeline<svg class="ui-ic ic-end" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6"/></svg></span>
-          </div>
-        </div>
-      </div>
-
       <div class="card" data-home-widget="budgets">
         <div class="sec-head">
           <div class="sec-title-wrap"><h2 class="sec-title">Budgets</h2></div>
@@ -2579,6 +2565,21 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
           <div class="hm-tile" data-metric="unrealized_pl">
             <div class="hm-label">Unrealized P/L <span class="info-btn" aria-hidden="true">i</span></div>
             <div class="hm-val num secret-num" id="heroPL">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="free-cash-strip" id="freeCashStrip">
+        <div style="min-width:0;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:inline-flex;align-items:center;gap:5px;">30-Day Free Cash <button type="button" class="info-btn" data-metric="cashflow_timeline" aria-label="Explain Cashflow Timeline">i</button></div>
+          <div style="font-size:17px;font-weight:800;margin-top:2px;" class="num secret-num" id="freeCashVal">₹0</div>
+          <div style="font-size:11.5px;color:var(--muted);" class="num secret-num" id="freeCashSub">Liquid cash minus open bills, EMIs & subscriptions</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <span class="badge b-blue" id="freeCashBadge">Safe</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="link-btn" id="openBalancesBtn" style="font-size:11px;padding:0;">Balances</button>
+            <span style="font-size:11px;font-weight:800;color:var(--accent);">Timeline<svg class="ui-ic ic-end" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6"/></svg></span>
           </div>
         </div>
       </div>
@@ -3107,7 +3108,8 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
   let SANKEY_PERIOD = 'month';
   let WRAPPED_SCOPE = 'month';
   let WRAPPED_SLIDE = 0;
-  let AI_CHAT_HISTORY = []; AI_LAST_CONTEXT = null;
+  let AI_CHAT_HISTORY = [];
+  let AI_LAST_CONTEXT = null;
   let AI_MIC_REC = null;
   let TREEMAP_MODE = 'pl';
   let DISMISSED_ANOMALIES = new Set();
@@ -4139,11 +4141,11 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
       cat: 'Transactions',
       short: 'Bank-to-card settlements excluded from spend.',
       desc: 'Credit card bill repayments marked as transfers so swipes are never double-counted.',
-      formula: 'SUM(Transactions) WHERE Type = "Transfer"',
+      formula: 'SUM(Transactions) WHERE Type = "Transfer" AND Category = "CreditCardBill"',
       tip: '',
       related: ['personal_net_spend', 'upcoming_bills'],
       live: () => {
-        const trfs = ((STATE && STATE.transactions) || []).filter(t => t.type === 'Transfer');
+        const trfs = ((STATE && STATE.transactions) || []).filter(t => t.type === 'Transfer' && t.category === 'CreditCardBill');
         return `Total CC Bill Transfers logged: <b>${inr(trfs.reduce((a,t)=>a+(t.amount||0),0))}</b> (${trfs.length} payments)`;
       }
     },
@@ -4336,15 +4338,15 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
     },
     free_cash_30d: {
       title: '30-Day Free Cash',
-      cat: 'This Month',
+      cat: 'Wealth',
       short: 'Liquid cash minus next 30-day obligations.',
-      desc: 'Bank cash minus open card statements, upcoming EMIs, and recurring bills over 30 days.',
-      formula: 'Liquid Bank Cash − Open Card Bills − Monthly Loan EMIs − Monthly Subscriptions',
+      desc: 'Bank cash minus open card statements, upcoming EMIs, bank/UPI subscriptions, and fixed bills over 30 days.',
+      formula: 'Liquid Cash − Open Card Bills − Monthly Loan EMIs − Bank/UPI Subs & Fixed Bills',
       tip: '',
       related: ['upcoming_bills', 'liabilities', 'subscriptions'],
       live: () => {
         const s = (STATE && STATE.summary) || {};
-        return `Liquid Cash <b>${inrShort(s.liquidCash || 0)}</b> − Open Bills <b>${inr(s.openBillsTotal || 0)}</b> − EMIs <b>${inr(s.monthlyEmisTotal || 0)}</b> − Subs <b>${inr(s.monthlySubsTotal || 0)}</b> = <b>${inrShort(s.next30dFreeCash || 0)}</b>`;
+        return `Liquid Cash <b>${inrShort(s.liquidCash || 0)}</b> − Open Bills <b>${inr(s.openBillsTotal || 0)}</b> − EMIs <b>${inr(s.monthlyEmisTotal || 0)}</b> − Subs/Fixed <b>${inr((s.monthlySubsTotal || 0) + (s.fixedBillsTotal || 0))}</b> = <b>${inrShort(s.next30dFreeCash || 0)}</b>`;
       }
     },
     card_checkout: {
@@ -4391,7 +4393,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
     },
     cashflow_timeline: {
       title: '30-Day Cash Flow',
-      cat: 'This Month',
+      cat: 'Wealth',
       short: 'Projected daily bank balance and lowest dip.',
       desc: 'Plots scheduled bills, EMIs, fixed costs, and salary inflows across the next 30 days to surface the lowest balance day.',
       formula: 'Daily Balance(d) = Liquid Cash + Inflows(1..d) − Outflows(1..d) | Trough = MIN(Daily Balance)',
@@ -4689,7 +4691,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
         const chatM = (sh.lastOkChatModel || sh.lastOkModel || 'Auto').replace(/^gemini-/, '');
         const batchM = (sh.lastOkModel || 'Auto').replace(/^gemini-/, '');
         return `<div class="ms-box">
-          <div class="ms-box-title">System Health (v${esc(sh.version || '8.6')})</div>
+          <div class="ms-box-title">System Health (App v8.6.4 · Server v${esc(sh.version || '?')})</div>
           <div class="kv-row"><span class="kv-k">AI Models</span><span class="kv-v">${esc(chatM)}${batchM !== chatM ? ' · ' + esc(batchM) : ''}${sh.cooldownCount ? ' (' + sh.cooldownCount + ' cooling)' : ''}</span></div>
           <div class="kv-row"><span class="kv-k">Payload Cache</span><span class="kv-v">${sh.cacheChunks ? sh.cacheChunks + ' chunk' + (sh.cacheChunks === 1 ? '' : 's') + ' (' + sh.cacheKb + ' KB)' : 'Warm on sync'}</span></div>
           <div class="kv-row"><span class="kv-k">Email Quota Left</span><span class="kv-v">${sh.mailQuotaLeft != null ? sh.mailQuotaLeft + ' / day' : '—'}</span></div>
@@ -4734,7 +4736,6 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
         <div class="hw-toggle-grid">
           <label class="ios-switch-row sm"><span>Spend Pace</span><input type="checkbox" switch data-hw-chk="velocity" ${getHomeLayoutPrefs().velocity !== false ? 'checked' : ''}></label>
           <label class="ios-switch-row sm"><span>Month Activity</span><input type="checkbox" switch data-hw-chk="heatmap" ${getHomeLayoutPrefs().heatmap !== false ? 'checked' : ''}></label>
-          <label class="ios-switch-row sm"><span>30d Free Cash</span><input type="checkbox" switch data-hw-chk="freecash" ${getHomeLayoutPrefs().freecash !== false ? 'checked' : ''}></label>
           <label class="ios-switch-row sm"><span>Budgets</span><input type="checkbox" switch data-hw-chk="budgets" ${getHomeLayoutPrefs().budgets !== false ? 'checked' : ''}></label>
           <label class="ios-switch-row sm"><span>Tags & Bills</span><input type="checkbox" switch data-hw-chk="tags_bills" ${getHomeLayoutPrefs().tags_bills !== false ? 'checked' : ''}></label>
           <label class="ios-switch-row sm"><span>Recent Spends</span><input type="checkbox" switch data-hw-chk="recent" ${getHomeLayoutPrefs().recent !== false ? 'checked' : ''}></label>
@@ -5460,6 +5461,10 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
       $('apiSecretInput').value = safeGet('fold_api_secret');
       if ($('apiUrlInput').value) MEM.apiUrl = $('apiUrlInput').value;
       if ($('apiSecretInput').value) MEM.apiSecret = $('apiSecretInput').value;
+      if (!MEM.apiUrl || !MEM.apiSecret) {
+        const cf = $('connFields');
+        if (cf) cf.style.display = 'flex';
+      }
     }
 
     // If hardware Face ID vault is enrolled, stay strictly locked until user triggers Face ID!
@@ -5636,6 +5641,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
     $('customEnd').value = lastDayOfMonthISO(ym);
     $('txSearch').value = '';
     $('txSearchClear').classList.remove('show');
+    collapseTxSearchBarIfEmpty();
     $('txType').value = '';
     $('txAcct').value = '';
     $('txCat').value = cat || '';
@@ -6093,14 +6099,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
       $('claimsBannerTitle').textContent = `${inr(owedAmt)} pending (${openClaims.length} open claim${openClaims.length === 1 ? '' : 's'})`;
     }
 
-    // Next 30-Day Free Cash Strip
     const s = STATE.summary || {};
-    const fc = s.next30dFreeCash != null ? s.next30dFreeCash : (s.liquidCash || 0);
-    $('freeCashVal').textContent = inrShort(fc);
-    $('freeCashVal').className = 'num secret-num ' + (fc >= 0 ? 'pos' : 'neg');
-    $('freeCashSub').textContent = `Cash ${inrShort(s.liquidCash || 0)} − Bills ${inr(s.openBillsTotal || 0)} − EMIs ${inr(s.monthlyEmisTotal || 0)} − Subs/Fixed ${inr((s.monthlySubsTotal || 0) + (s.fixedBillsTotal || 0))}`;
-    $('freeCashBadge').textContent = fc >= 50000 ? 'Healthy' : (fc >= 0 ? 'Tight' : 'Shortfall');
-    $('freeCashBadge').className = 'badge ' + (fc >= 50000 ? 'b-green' : (fc >= 0 ? 'b-amber' : 'b-red'));
 
     // Cumulative Spend Velocity Curve (Copilot / Fold style)
     renderVelocityCurve(m);
@@ -6310,8 +6309,10 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
         $('txModal').classList.remove('show');
         const res = await callServer('saveFoldTxnEdit', [tok, payload], Object.assign({ action: 'update_fold_txn', token: tok }, payload));
         if (res && res.status === 'ok') {
-          toast(res.ruleAdded ? 'Saved and added a merchant rule' : (res.ruleSkipped ? 'Saved (' + res.ruleSkipped + ')' : 'Transaction updated'), undoOpt(res));
-          if (applyServerPatch(res, t)) scheduleReconcile(); else await refreshLiveData(true);
+          const ruleMsg = res.ruleAdded ? (res.retroUpdated ? `Saved + rule added (${res.retroUpdated} past updated)` : 'Saved and added a merchant rule') : (res.ruleSkipped ? 'Saved (' + res.ruleSkipped + ')' : 'Transaction updated');
+          toast(ruleMsg, undoOpt(res));
+          if (res.retroUpdated > 0) await refreshLiveData(true);
+          else if (applyServerPatch(res, t)) scheduleReconcile(); else await refreshLiveData(true);
         } else if (res && res.status === 'unauthorized') {
           upsertLocalTxn(snapshot, t);
           await fullSignOut('Session expired. Please unlock again.');
@@ -6501,7 +6502,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
     $('txTimeline')._filtered = list;
 
     const net = list.filter(t => t.type === 'Expense' || t.type === 'Refund').reduce((a,t) => a + effAmt(t), 0);
-    const trf = list.filter(t => t.type === 'Transfer').reduce((a,t) => a + (t.amount || 0), 0);
+    const trf = list.filter(t => t.type === 'Transfer' && t.category === 'CreditCardBill').reduce((a,t) => a + (t.amount || 0), 0);
     $('txSummaryBar').innerHTML = `
       <div class="kpi"><div class="kpi-label">Matching Txns</div><div class="kpi-val num">${list.length}</div><div class="kpi-sub">${FILTER_TAG ? 'Tag: ' + esc(FILTER_TAG) + ' (<a href="#" id="clearTagLink" style="color:var(--accent)">clear</a>)' : (DATE_RANGE === 'all' ? 'All time' : `${st} → ${en}`)}</div></div>
       <div class="kpi kpi-clickable" data-metric="personal_net_spend"><div class="kpi-head"><div class="kpi-label">Personal Net</div><span class="info-btn" aria-hidden="true">i</span></div><div class="kpi-val num secret-num">${inr(net)}</div><div class="kpi-sub">Net of refunds & recoveries</div></div>
@@ -7099,6 +7100,14 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
     updateAmbientAndSticky();
     $('heroLiab').textContent = inrShort(s.totalLiabilities || 0);
     $('heroPL').textContent = (s.unrealizedPL >= 0 ? '+' : '') + inrShort(s.unrealizedPL || 0);
+
+    // Next 30-Day Free Cash Strip (moved from Home to Wealth in v8.6.4)
+    const fc = s.next30dFreeCash != null ? s.next30dFreeCash : (s.liquidCash || 0);
+    $('freeCashVal').textContent = inrShort(fc);
+    $('freeCashVal').className = 'num secret-num ' + (fc >= 0 ? 'pos' : 'neg');
+    $('freeCashSub').textContent = `Cash ${inrShort(s.liquidCash || 0)} − Bills ${inr(s.openBillsTotal || 0)} − EMIs ${inr(s.monthlyEmisTotal || 0)} − Subs/Fixed ${inr((s.monthlySubsTotal || 0) + (s.fixedBillsTotal || 0))}`;
+    $('freeCashBadge').textContent = fc >= 50000 ? 'Healthy' : (fc >= 0 ? 'Tight' : 'Shortfall');
+    $('freeCashBadge').className = 'badge ' + (fc >= 50000 ? 'b-green' : (fc >= 0 ? 'b-amber' : 'b-red'));
 
     renderRunwayGauge(s);
     renderXirrBenchmark(s);
@@ -8004,9 +8013,13 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
       if (hit) events.push({ off: hit.off, date: hit.iso, label: l.name + ' EMI', amount: -(Number(l.emi) || 0), kind: 'EMI' });
     });
 
-    // 3. Monthly Subscriptions by lastPaid day (skip current month if already billed this month!)
+    // 3. Monthly Bank/UPI Subscriptions by lastPaid day (skip Credit-Card-billed subs since card bills cover them & skip already billed this month!)
+    const ccPmSet = new Set(((STATE && STATE.accounts) || []).filter(a => /credit\s*card/i.test(a.type || '')).map(a => String(a.name || '').toLowerCase()));
+    ((STATE && STATE.cards) || []).forEach(c => { if (c.name) ccPmSet.add(String(c.name).toLowerCase()); if (c.variant) ccPmSet.add(String(c.variant).toLowerCase()); });
     ((STATE && STATE.subscriptions) || []).forEach(sub => {
       if (/cancel|inactive/i.test(sub.status || '') || /annual/i.test(sub.cycle || '') || (Number(sub.amount) || 0) <= 0) return;
+      const subPmLow = String(sub.paymentMethod || '').trim().toLowerCase();
+      if (subPmLow && (ccPmSet.has(subPmLow) || /\b(credit\s*card|diners|amex|bonvoy|octane|pinnacle|swiggy\s*black|mmt|rupay\s*cc)\b/i.test(subPmLow))) return;
       const lp = String(sub.lastPaid || '');
       const lastD = Number(lp.slice(8, 10)) || 15;
       const paidYM = /^\d{4}-\d{2}/.test(lp) ? lp.slice(0, 7) : '';
@@ -8481,7 +8494,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
           await btnRingSuccess(b, 'Paid');
           launchArcDot(b, document.querySelector('#bottomNav [data-tab="txns"]') || document.querySelector('[data-tab="txns"]'));
           $('payBillSheet').classList.remove('show');
-          toast(`✅ ${bill.cardName} marked Paid!`);
+          toast(`✅ ${bill.cardName} marked Paid!`, undoOpt(res));
           if (applyServerPatch(res)) scheduleReconcile(); else await refreshLiveData(true);
         } else if (res && res.status === 'unauthorized') {
           await fullSignOut('Session expired. Please unlock again.');
@@ -9031,7 +9044,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
         $('customRangeBar').classList.add('show');
         $('customStart').value = el.dataset.hmDate;
         $('customEnd').value = el.dataset.hmDate;
-        $('txSearch').value = ''; $('txSearchClear').classList.remove('show');
+        $('txSearch').value = ''; $('txSearchClear').classList.remove('show'); collapseTxSearchBarIfEmpty();
         $('txType').value = ''; $('txCat').value = ''; $('txAcct').value = ''; FILTER_TAG = '';
         setTab('txns');
       });
@@ -10450,8 +10463,6 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
   }
 
   // v8.2: 0 ms deterministic client-side instant answer engine backed directly by in-memory STATE
-  let AI_LAST_CONTEXT = null;
-
   function formatLocalTxnRows_(list, maxRows){
     return list.slice(0, maxRows || 12).map(t => {
       const amt = effAmt(t);
@@ -10788,21 +10799,21 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
       'recent','current','previous','please','can','could','would','should','more','detail','details',
       'breakdown','item','items','budget','left','remaining','burn','pace','food','dining','groceries',
       'shopping','travel','fuel','transport','medical','insurance','rent','utilities','loans','bills',
-      'misc','investment','salary','income','refund','order','orders','payments','payment'
+      'misc','investment','salary','income','refund','order','orders','payments','payment','costs','endured','endure','incurred','incur','did','does','doing','made','done','make','towards','regarding','related','about','much','went','gone','charges','charge','money','rupees','inr','since','during','between','only'
     ]);
     const qCleanForMerch = qlForMonth.replace(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|20\d{2})\b/gi, '');
     const tokens = qCleanForMerch.replace(/[^a-z0-9&'\s-]/g, ' ').split(/\s+/).map(w => w.trim()).filter(w => w.length >= 3 && !stopWords.has(w) && !/^\d+$/.test(w));
     if (tokens.length > 0 && tokens.length <= 4) {
       // Match all tokens first (e.g., "swiggy instamart"), else any strong token >= 4 chars (e.g., "firstcry")
       let mHits = txnsAll.filter(t => {
-        const hay = `${t.merchant || ''} ${t.rawMerchant || ''}`.toLowerCase();
+        const hay = `${t.merchant || ''} ${t.rawMerchant || ''} ${t.eventTag || ''}`.toLowerCase();
         return tokens.every(tk => hay.includes(tk));
       });
       let matchedNeedle = tokens.join(' ');
       if (!mHits.length) {
         const strong = tokens.filter(tk => tk.length >= 4).sort((a, b) => b.length - a.length);
         for (let si = 0; si < strong.length; si++) {
-          const cand = txnsAll.filter(t => `${t.merchant || ''} ${t.rawMerchant || ''}`.toLowerCase().includes(strong[si]));
+          const cand = txnsAll.filter(t => `${t.merchant || ''} ${t.rawMerchant || ''} ${t.eventTag || ''}`.toLowerCase().includes(strong[si]));
           if (cand.length > 0) { mHits = cand; matchedNeedle = strong[si]; break; }
         }
       }
@@ -10934,6 +10945,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
     }
 
     // Layer 2/3: Fast Gemini Chat Lane with AbortController + staged progress indicator
+    AI_LAST_CONTEXT = null;
     const mySeq = ++AI_REQ_SEQ;
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     AI_ABORT_CTRL = ctrl;
