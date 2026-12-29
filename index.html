@@ -3107,7 +3107,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
   let SANKEY_PERIOD = 'month';
   let WRAPPED_SCOPE = 'month';
   let WRAPPED_SLIDE = 0;
-  let AI_CHAT_HISTORY = [];
+  let AI_CHAT_HISTORY = []; AI_LAST_CONTEXT = null;
   let AI_MIC_REC = null;
   let TREEMAP_MODE = 'pl';
   let DISMISSED_ANOMALIES = new Set();
@@ -3974,7 +3974,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
         if (getBioMode() !== 'prf') safeSet('fold_api_secret', secret); // Face ID-sealed vault keeps the key encrypted
         const actionName = String((postPayload && postPayload.action) || '');
         const isSafeRead = actionName === 'fold_data' || actionName === 'fold_auth_status' || actionName === 'auth_status';
-        const timeoutMs = (fetchOpts && Number(fetchOpts.timeoutMs)) || (actionName === 'ask_fold_ledger' || actionName === 'scan_fold_receipt' ? 28000 : 15000);
+        const timeoutMs = (fetchOpts && Number(fetchOpts.timeoutMs)) || (actionName === 'ask_fold_ledger' || actionName === 'scan_fold_receipt' ? 35000 : 15000);
         const extSig = fetchOpts && fetchOpts.signal;
         const bodyStr = JSON.stringify(Object.assign({ secret, deviceLabel: getDeviceLabel() }, postPayload));
 
@@ -4689,7 +4689,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
         const chatM = (sh.lastOkChatModel || sh.lastOkModel || 'Auto').replace(/^gemini-/, '');
         const batchM = (sh.lastOkModel || 'Auto').replace(/^gemini-/, '');
         return `<div class="ms-box">
-          <div class="ms-box-title">System Health (v${esc(sh.version || '8.5.1')})</div>
+          <div class="ms-box-title">System Health (v${esc(sh.version || '8.6')})</div>
           <div class="kv-row"><span class="kv-k">AI Models</span><span class="kv-v">${esc(chatM)}${batchM !== chatM ? ' · ' + esc(batchM) : ''}${sh.cooldownCount ? ' (' + sh.cooldownCount + ' cooling)' : ''}</span></div>
           <div class="kv-row"><span class="kv-k">Payload Cache</span><span class="kv-v">${sh.cacheChunks ? sh.cacheChunks + ' chunk' + (sh.cacheChunks === 1 ? '' : 's') + ' (' + sh.cacheKb + ' KB)' : 'Warm on sync'}</span></div>
           <div class="kv-row"><span class="kv-k">Email Quota Left</span><span class="kv-v">${sh.mailQuotaLeft != null ? sh.mailQuotaLeft + ' / day' : '—'}</span></div>
@@ -4921,7 +4921,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
     if (NW_ATTR_CHART) { NW_ATTR_CHART.destroy(); NW_ATTR_CHART = null; }
     if (CF_CHART) { CF_CHART.destroy(); CF_CHART = null; }
     if (FIRE_CHART) { FIRE_CHART.destroy(); FIRE_CHART = null; }
-    AI_CHAT_HISTORY = [];
+    AI_CHAT_HISTORY = []; AI_LAST_CONTEXT = null;
     if (typeof abortAiRequest === 'function') abortAiRequest(true);
     if (typeof stopAiDictation === 'function') stopAiDictation(true);
     if (typeof stopAiSpeech === 'function') stopAiSpeech();
@@ -10356,6 +10356,24 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
     else if (act === 'open_trends') setTab('trends');
     else if (act === 'open_txns') setTab('txns');
     else if (act === 'open_txns_cat' && payload) jumpToMonthTxns(payload.ym || SELECTED_YM, payload.cat || '', '');
+    else if (act === 'open_txns_tag' && payload) {
+      DATE_RANGE = payload.allTime ? 'all' : 'custom';
+      $('datePills').querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.range === DATE_RANGE));
+      $('customRangeBar').classList.toggle('show', DATE_RANGE === 'custom');
+      if (DATE_RANGE === 'custom' && payload.ym) { $('customStart').value = payload.ym + '-01'; $('customEnd').value = lastDayOfMonthISO(payload.ym); }
+      $('txSearch').value = ''; $('txSearchClear').classList.remove('show');
+      $('txType').value = ''; $('txAcct').value = ''; $('txCat').value = '';
+      FILTER_TAG = payload.tag || ''; TX_LIMIT = 150; setTab('txns');
+    }
+    else if (act === 'open_txns_search' && payload) {
+      DATE_RANGE = 'all';
+      $('datePills').querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.range === 'all'));
+      $('customRangeBar').classList.remove('show');
+      $('txType').value = ''; $('txAcct').value = ''; $('txCat').value = ''; FILTER_TAG = '';
+      $('txSearch').value = payload.q || '';
+      $('txSearchClear').classList.toggle('show', Boolean(payload.q));
+      openTxSearchBar(false); TX_LIMIT = 150; setTab('txns');
+    }
     else if (act === 'open_alerts') openAnomalySheet();
     else if (act === 'open_claims') openClaimsSheet();
     else if (act === 'open_review') openReviewSheet();
@@ -10432,6 +10450,16 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
   }
 
   // v8.2: 0 ms deterministic client-side instant answer engine backed directly by in-memory STATE
+  let AI_LAST_CONTEXT = null;
+
+  function formatLocalTxnRows_(list, maxRows){
+    return list.slice(0, maxRows || 12).map(t => {
+      const amt = effAmt(t);
+      const pm = t.paymentMethod ? ` · ${t.paymentMethod}` : '';
+      return `- **${t.date}** — **${t.merchant || t.category}**: **${inr(amt)}** (${t.category}${pm})`;
+    }).join('\n');
+  }
+
   function tryLocalInstantAnswer(qRaw){
     if (!STATE) return null;
     const q = String(qRaw || '').trim();
@@ -10443,12 +10471,70 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
     if (isAdvisory && !isAlertAsk && !isCardPick) return null;
 
     const latestYM = AVAILABLE_YMS.length ? AVAILABLE_YMS[AVAILABLE_YMS.length - 1] : fmtLocalISO(new Date()).slice(0, 7);
-    const prevYM = AVAILABLE_YMS.length >= 2 ? AVAILABLE_YMS[AVAILABLE_YMS.length - 2] : '';
     const txnsAll = STATE.transactions || [];
     const livingAll = txnsAll.filter(t => (t.type === 'Expense' || t.type === 'Refund') && (!EXCL_LOANS || t.category !== 'Loans'));
+    const isAllTime = /\b(till\s*now|so\s*far|all[\s-]*time|overall|ever|lifetime|in\s+all|all\s+transactions|check\s+in\s+all|entire\s+history|total\s+history)\b/i.test(ql);
 
-    // 0a. Relative day queries: today / yesterday
-    if (/\b(today|yesterday)\b/i.test(ql) && /\b(spend|spent|expense|txns|transactions|how much)\b/i.test(ql)) {
+    // 0. Named month detection (modal "may" guarded)
+    const monthMap = { jan: '01', january: '01', feb: '02', february: '02', mar: '03', march: '03', apr: '04', april: '04', may: '05', jun: '06', june: '06', jul: '07', july: '07', aug: '08', august: '08', sep: '09', sept: '09', september: '09', oct: '10', october: '10', nov: '11', november: '11', dec: '12', december: '12' };
+    const qlForMonth = ql.replace(/\bmay\s+(?:i|be|have|not|need|exceed|cross)\b/gi, '');
+    const mNamed = qlForMonth.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(20\d{2}))?\b/i);
+    let namedYM = '';
+    if (mNamed) {
+      const mm = monthMap[mNamed[1].toLowerCase()];
+      const yy = mNamed[2] || '';
+      const cand = AVAILABLE_YMS.slice().reverse().find(ym => ym.slice(5, 7) === mm && (!yy || ym.startsWith(yy)));
+      if (cand) namedYM = cand;
+    }
+
+    // 0a. Conversational follow-up: "Check in all transactions", "Show all", "List them", "Full breakdown"
+    const isFollowUpAll = /\b(check\s+in\s+all|all\s+transactions|show\s+all|list\s+all|list\s+them|full\s+list|full\s+breakdown|show\s+details|all\s+of\s+them|check\s+all)\b/i.test(ql);
+    if (isFollowUpAll && !isCardPick) {
+      let ctx = AI_LAST_CONTEXT;
+      if (!ctx && AI_CHAT_HISTORY.length > 0) {
+        // Recover entity from last user message if previous turn went to Gemini
+        const lastUser = [...AI_CHAT_HISTORY].reverse().find(h => h.role === 'user' && !/all\s+transactions|show\s+all/i.test(h.text || ''));
+        if (lastUser && lastUser.text) {
+          const prevClean = String(lastUser.text).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 4 && !/^(what|which|where|when|how|much|many|spend|spent|total|till|show|list|check|this|that|month|year|have|been|from|with|into|about|all)$/.test(w));
+          if (prevClean.length) ctx = { kind: 'merchant', value: prevClean[prevClean.length - 1], label: prevClean[prevClean.length - 1] };
+        }
+      }
+      if (ctx) {
+        if (ctx.kind === 'tag') {
+          const hits = livingAll.filter(t => String(t.eventTag || '').toLowerCase() === ctx.value.toLowerCase());
+          if (hits.length) {
+            const tot = hits.reduce((a, t) => a + effAmt(t), 0);
+            return {
+              answer: `**All ${ctx.label} Transactions (${hits.length}) — Total ${inr(tot)}:**\n${formatLocalTxnRows_(hits, 20)}` + (hits.length > 20 ? `\n*…and ${hits.length - 20} more in Ledger*` : ''),
+              links: [{ label: `Filter ${ctx.label}`, act: 'open_txns_tag', payload: { tag: ctx.label, allTime: true } }]
+            };
+          }
+        } else if (ctx.kind === 'merchant') {
+          const needle = ctx.value.toLowerCase();
+          const hits = txnsAll.filter(t => String(t.merchant || '').toLowerCase().includes(needle) || String(t.rawMerchant || '').toLowerCase().includes(needle));
+          if (hits.length) {
+            const tot = hits.reduce((a, t) => a + effAmt(t), 0);
+            const title = hits[0].merchant || ctx.label;
+            return {
+              answer: `**All ${title} Transactions (${hits.length}) — Total ${inr(tot)}:**\n${formatLocalTxnRows_(hits, 25)}` + (hits.length > 25 ? `\n*…and ${hits.length - 25} more in Ledger*` : ''),
+              links: [{ label: `Filter "${title}"`, act: 'open_txns_search', payload: { q: needle } }]
+            };
+          }
+        } else if (ctx.kind === 'category') {
+          const hits = livingAll.filter(t => String(t.category || '').toLowerCase() === ctx.value.toLowerCase());
+          if (hits.length) {
+            const tot = hits.reduce((a, t) => a + effAmt(t), 0);
+            return {
+              answer: `**All ${ctx.label} Transactions (${hits.length}) — Total ${inr(tot)}:**\n${formatLocalTxnRows_(hits, 20)}` + (hits.length > 20 ? `\n*…and ${hits.length - 20} more in Ledger*` : ''),
+              links: [{ label: `Open Ledger`, act: 'open_txns' }]
+            };
+          }
+        }
+      }
+    }
+
+    // 0b. Relative day queries: today / yesterday
+    if (/\b(today|yesterday)\b/i.test(ql) && /\b(spend|spent|expense|txns|transactions|how much|what|show|list)\b/i.test(ql)) {
       const d = new Date();
       if (/\byesterday\b/i.test(ql)) d.setDate(d.getDate() - 1);
       const iso = fmtLocalISO(d);
@@ -10456,11 +10542,11 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
       const sum = dayList.reduce((a, t) => a + effAmt(t), 0);
       const label = /\byesterday\b/i.test(ql) ? 'Yesterday' : 'Today';
       if (!dayList.length) return { answer: `**${label} (${iso}):** **₹0** logged so far.`, links: [{ label: 'Open Ledger', act: 'open_txns' }] };
-      const top = dayList.slice(0, 6).map(t => `- **${t.merchant || t.category}**: **${inr(effAmt(t))}** (${t.category})`).join('\n');
+      const top = dayList.slice(0, 8).map(t => `- **${t.merchant || t.category}**: **${inr(effAmt(t))}** (${t.category})`).join('\n');
       return { answer: `**${label} (${iso}):** **${inr(sum)}** across ${dayList.length} txn${dayList.length > 1 ? 's' : ''}\n${top}`, links: [{ label: 'Open Ledger', act: 'open_txns' }] };
     }
 
-    // 0b. Multi-month / YTD queries: last 3 months, this year, YTD
+    // 0c. Multi-month / YTD queries: last 3 months, this year, YTD
     if (/\b(last\s*3\s*months?|past\s*3\s*months?|3m|this\s*year|ytd)\b/i.test(ql) && /\b(spend|spent|expense|total|average|avg|how much)\b/i.test(ql) && !isCardPick) {
       const isYtd = /\b(this\s*year|ytd)\b/i.test(ql);
       const yms = isYtd ? AVAILABLE_YMS.filter(ym => ym.startsWith(latestYM.slice(0, 4))) : AVAILABLE_YMS.slice(-3);
@@ -10474,38 +10560,6 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
           links: [{ label: 'Open Trends', act: 'open_trends' }]
         };
       }
-    }
-
-    // 0c. Specific merchant lookup: "how much at Swiggy", "last Amazon order", "spent on Uber"
-    const mMerch = ql.match(/(?:spent\s+(?:at|on)|how\s+much\s+(?:at|on)|last|recent|total\s+(?:at|on))\s+([a-z0-9&'. -]{3,28}?)(?:\s+(?:order|txn|transaction|spend|this\s+month|last\s+month|in\s+[a-z]+)\b|\?|$)/i);
-    if (mMerch && !isCardPick) {
-      const needle = mMerch[1].trim().toLowerCase();
-      const skipWords = new Set(['food','dining','groceries','shopping','travel','fuel','transport','medical','rent','utilities','loans','bills','this month','last month','everything','total','overall']);
-      if (needle.length >= 3 && !skipWords.has(needle)) {
-        const hits = livingAll.filter(t => String(t.merchant || '').toLowerCase().includes(needle) || String(t.rawMerchant || '').toLowerCase().includes(needle));
-        if (hits.length > 0) {
-          const mCur = hits.filter(t => t.date && t.date.startsWith(latestYM));
-          const totAll = hits.reduce((a, t) => a + effAmt(t), 0);
-          const totCur = mCur.reduce((a, t) => a + effAmt(t), 0);
-          const recent = hits.slice(0, 4).map(t => `- ${t.date}: **${inr(effAmt(t))}** (${t.paymentMethod || t.category})`).join('\n');
-          return {
-            answer: `**${hits[0].merchant}** — **${inr(totCur)}** in ${fmtMonthPretty(latestYM)} (${mCur.length} txn${mCur.length === 1 ? '' : 's'}), **${inr(totAll)}** total across ${hits.length} loaded txns:\n${recent}`,
-            links: [{ label: 'Open Ledger', act: 'open_txns' }]
-          };
-        }
-      }
-    }
-
-    // 0d. Named month detection (e.g. "October dining", "Nov spend", "Sep 2026 budget")
-    const monthMap = { jan: '01', january: '01', feb: '02', february: '02', mar: '03', march: '03', apr: '04', april: '04', may: '05', jun: '06', june: '06', jul: '07', july: '07', aug: '08', august: '08', sep: '09', sept: '09', september: '09', oct: '10', october: '10', nov: '11', november: '11', dec: '12', december: '12' };
-    const qlForMonth = ql.replace(/\bmay\s+(?:i|be|have|not|need|exceed|cross)\b/gi, '');
-    const mNamed = qlForMonth.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(20\d{2}))?\b/i);
-    let namedYM = '';
-    if (mNamed) {
-      const mm = monthMap[mNamed[1].toLowerCase()];
-      const yy = mNamed[2] || '';
-      const cand = AVAILABLE_YMS.slice().reverse().find(ym => ym.slice(5, 7) === mm && (!yy || ym.startsWith(yy)));
-      if (cand) namedYM = cand;
     }
 
     // 1. Spend alerts / anomalies
@@ -10541,7 +10595,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
         amazon: { re: /amazon/i, capMo: 0, why: '5% Amazon cashback (Prime)' },
         upi: { re: /rupay/i, capMo: 0, why: 'UPI credit-card QR rewards' },
         dining: { re: /diners|swiggy|amex/i, capMo: 0, why: 'Accelerated dining points / Dineout stack' },
-        forex: { re: /makemytrip|mmt|diners|marriott/i, capMo: 0, why: 'Strong intl points / milestone progress' },
+        forex: { re: /makemytrip|mmt|marriott|diners/i, capMo: 0, why: 'Strong intl points / milestone progress' },
         misc: { re: /amex|diners|marriott/i, capMo: 0, why: 'Counts toward high-value milestones' }
       };
       const r = rules[cat] || rules.misc;
@@ -10671,18 +10725,108 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
 
     // 10. Top merchants
     if (/\b(top merchant|biggest merchant|most spent at|where did i spend)\b/i.test(ql)) {
-      const m = getMonthStats(latestYM);
+      const scope = isAllTime ? livingAll : getMonthStats(namedYM || latestYM).living;
       const byM = Object.create(null);
-      m.living.forEach(t => { const k = (t.merchant || 'Unknown').trim(); byM[k] = (byM[k] || 0) + effAmt(t); });
-      const top = Object.entries(byM).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      scope.forEach(t => { const k = (t.merchant || 'Unknown').trim(); byM[k] = (byM[k] || 0) + effAmt(t); });
+      const top = Object.entries(byM).sort((a, b) => b[1] - a[1]).slice(0, 6);
       if (!top.length) return null;
       return {
-        answer: `**Top merchants in ${fmtMonthPretty(latestYM)}:**\n` + top.map((x, i) => `${i + 1}. **${x[0]}** — **${inr(x[1])}**`).join('\n'),
+        answer: `**Top merchants (${isAllTime ? 'All Loaded History' : fmtMonthPretty(namedYM || latestYM)}):**\n` + top.map((x, i) => `${i + 1}. **${x[0]}** — **${inr(x[1])}**`).join('\n'),
         links: [{ label: 'Open Ledger', act: 'open_txns' }]
       };
     }
 
-    // 11. Category or overall month vs last month / budget
+    // 10B. v8.6 EventTag Lookup (Maternity/Baby, Home Setup, Car/Fuel, Work/Reimbursable, etc.) — supports "till now" & named months!
+    const allTags = [...new Set(((STATE.meta && STATE.meta.eventTags) || []).concat(txnsAll.map(t => t.eventTag).filter(Boolean)))].filter(tg => tg && tg !== 'Baseline');
+    const tagAliases = {
+      maternity: 'Maternity/Baby', baby: 'Maternity/Baby', delivery: 'Maternity/Baby', hospital: 'Maternity/Baby',
+      'home setup': 'Home Setup', furniture: 'Home Setup',
+      'car/fuel': 'Car/Fuel', 'car fuel': 'Car/Fuel',
+      reimbursable: 'Work/Reimbursable', 'work/reimbursable': 'Work/Reimbursable'
+    };
+    let matchedTag = allTags.find(tg => {
+      const tl = tg.toLowerCase();
+      if (ql.includes(tl)) return true;
+      return tl.split('/').some(part => part.length >= 4 && new RegExp('\\b' + part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(ql));
+    });
+    if (!matchedTag) {
+      for (const [kw, tgName] of Object.entries(tagAliases)) {
+        if (new RegExp('\\b' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(ql)) {
+          const exists = allTags.find(t => t.toLowerCase() === tgName.toLowerCase());
+          if (exists) { matchedTag = exists; break; }
+        }
+      }
+    }
+    if (matchedTag && !/\btravel\b/i.test(matchedTag)) { // let Travel go to Category unless explicitly tagged
+      const tagHitsAll = livingAll.filter(t => String(t.eventTag || '').toLowerCase() === matchedTag.toLowerCase());
+      const scoped = namedYM ? tagHitsAll.filter(t => t.date && t.date.startsWith(namedYM)) : tagHitsAll;
+      if (scoped.length > 0) {
+        AI_LAST_CONTEXT = { kind: 'tag', value: matchedTag, label: matchedTag };
+        const tot = scoped.reduce((a, t) => a + effAmt(t), 0);
+        const curMoSum = tagHitsAll.filter(t => t.date && t.date.startsWith(latestYM)).reduce((a, t) => a + effAmt(t), 0);
+        const byM = Object.create(null);
+        scoped.forEach(t => { const k = t.merchant || t.category || 'Other'; byM[k] = (byM[k] || 0) + effAmt(t); });
+        const topM = Object.entries(byM).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([m, v]) => `- **${m}**: **${inr(v)}**`).join('\n');
+        const span = `${scoped[scoped.length - 1].date} → ${scoped[0].date}`;
+        const scopeLbl = namedYM ? fmtMonthPretty(namedYM) : `All Loaded History (${span})`;
+        return {
+          answer: `**${matchedTag} Spend (${scopeLbl}): ${inr(tot)}** across **${scoped.length} txn${scoped.length > 1 ? 's' : ''}**` +
+            (!namedYM && curMoSum > 0 ? ` (${fmtMonthPretty(latestYM)}: **${inr(curMoSum)}**)` : '') +
+            `\n${topM}`,
+          links: [{ label: `View ${matchedTag}`, act: 'open_txns_tag', payload: { tag: matchedTag, allTime: !namedYM, ym: namedYM } }]
+        };
+      }
+    }
+
+    // 10C. v8.6 Natural-Language On-Device Merchant Search across ALL loaded transactions ("What all in firstcry?", "Saraogi", "Cordlife", "How much on Swiggy till now?")
+    const stopWords = new Set([
+      'what','which','where','when','who','how','much','many','all','the','this','that','these','those',
+      'check','show','list','give','tell','find','search','look','into','from','with','have','has','had',
+      'was','were','are','been','for','and','but','not','you','your','my','our','about','till','now','far',
+      'ever','total','spend','spent','spending','expense','expenses','cost','paid','pay','transaction',
+      'transactions','txn','txns','ledger','history','overall','month','months','year','years','last',
+      'recent','current','previous','please','can','could','would','should','more','detail','details',
+      'breakdown','item','items','budget','left','remaining','burn','pace','food','dining','groceries',
+      'shopping','travel','fuel','transport','medical','insurance','rent','utilities','loans','bills',
+      'misc','investment','salary','income','refund','order','orders','payments','payment'
+    ]);
+    const qCleanForMerch = qlForMonth.replace(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|20\d{2})\b/gi, '');
+    const tokens = qCleanForMerch.replace(/[^a-z0-9&'\s-]/g, ' ').split(/\s+/).map(w => w.trim()).filter(w => w.length >= 3 && !stopWords.has(w) && !/^\d+$/.test(w));
+    if (tokens.length > 0 && tokens.length <= 4) {
+      // Match all tokens first (e.g., "swiggy instamart"), else any strong token >= 4 chars (e.g., "firstcry")
+      let mHits = txnsAll.filter(t => {
+        const hay = `${t.merchant || ''} ${t.rawMerchant || ''}`.toLowerCase();
+        return tokens.every(tk => hay.includes(tk));
+      });
+      let matchedNeedle = tokens.join(' ');
+      if (!mHits.length) {
+        const strong = tokens.filter(tk => tk.length >= 4).sort((a, b) => b.length - a.length);
+        for (let si = 0; si < strong.length; si++) {
+          const cand = txnsAll.filter(t => `${t.merchant || ''} ${t.rawMerchant || ''}`.toLowerCase().includes(strong[si]));
+          if (cand.length > 0) { mHits = cand; matchedNeedle = strong[si]; break; }
+        }
+      }
+      if (mHits.length > 0) {
+        const scopedHits = namedYM ? mHits.filter(t => t.date && t.date.startsWith(namedYM)) : mHits;
+        const showHits = scopedHits.length ? scopedHits : mHits;
+        const canonName = showHits[0].merchant || matchedNeedle;
+        AI_LAST_CONTEXT = { kind: 'merchant', value: matchedNeedle, label: canonName };
+        const totScoped = showHits.reduce((a, t) => a + effAmt(t), 0);
+        const curMoHits = mHits.filter(t => t.date && t.date.startsWith(latestYM));
+        const totCurMo = curMoHits.reduce((a, t) => a + effAmt(t), 0);
+        const span = `${showHits[showHits.length - 1].date} → ${showHits[0].date}`;
+        const scopeNote = namedYM ? fmtMonthPretty(namedYM) : `${showHits.length} txn${showHits.length > 1 ? 's' : ''} (${span})`;
+        return {
+          answer: `**${canonName} — ${inr(totScoped)}** across ${scopeNote}` +
+            (!namedYM && curMoHits.length > 0 && curMoHits.length < showHits.length ? ` (${fmtMonthPretty(latestYM)}: **${inr(totCurMo)}**)` : '') +
+            `\n${formatLocalTxnRows_(showHits, 12)}` +
+            (showHits.length > 12 ? `\n*…and ${showHits.length - 12} more — tap below to view all*` : ''),
+          links: [{ label: `Filter "${canonName}"`, act: 'open_txns_search', payload: { q: matchedNeedle } }]
+        };
+      }
+    }
+
+    // 11. Category or overall month vs last month / budget (with All-Time support & NO-HIJACK guard!)
     if (namedYM || /\b(spend|spent|budget|left|remaining|burn|pace|expense)\b/i.test(ql)) {
       const tgtYM = namedYM || latestYM;
       const cur = getMonthStats(tgtYM);
@@ -10712,6 +10856,15 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
         }
       }
       if (matchedCat) {
+        AI_LAST_CONTEXT = { kind: 'category', value: matchedCat, label: matchedCat };
+        if (isAllTime && !namedYM) {
+          const allHits = livingAll.filter(t => t.category === matchedCat);
+          const totAll = allHits.reduce((a, t) => a + effAmt(t), 0);
+          return {
+            answer: `**${matchedCat} (All Loaded History): ${inr(totAll)}** across ${allHits.length} txns (${fmtMonthPretty(latestYM)}: **${inr(cur.byCat[matchedCat] || 0)}**)\n${formatLocalTxnRows_(allHits, 8)}`,
+            links: [{ label: `View ${matchedCat}`, act: 'open_txns_cat', payload: { ym: latestYM, cat: matchedCat } }]
+          };
+        }
         const cv = Math.round(cur.byCat[matchedCat] || 0);
         const pv = prev ? Math.round(prev.byCat[matchedCat] || 0) : 0;
         const cap = Number((STATE.budgets || {})[matchedCat]) || 0;
@@ -10723,6 +10876,9 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
           links: [{ label: `View ${matchedCat}`, act: 'open_txns_cat', payload: { ym: tgtYM, cat: matchedCat } }]
         };
       }
+      // v8.6 NO-HIJACK GUARD: If user asked about a specific unknown topic/entity (unmatched tokens left), let Gemini answer instead of returning generic Month Net Spend!
+      if (tokens.length > 0 && !namedYM) return null;
+
       const pct = cur.totalBudget > 0 ? Math.round((cur.netLiving / cur.totalBudget) * 100) : 0;
       const pvTot = prev ? Math.round(prev.netLiving) : 0;
       const dTot = prev && pvTot > 0 ? Math.round(((cur.netLiving - pvTot) / pvTot) * 100) : null;
@@ -10865,7 +11021,7 @@ html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
   });
   $('aiClearBtn').addEventListener('click', () => {
     stopAiDictation(true); abortAiRequest(true); stopAiSpeech();
-    AI_CHAT_HISTORY = [];
+    AI_CHAT_HISTORY = []; AI_LAST_CONTEXT = null;
     resetAiChatDom();
   });
   $('aiChatLog').addEventListener('click', e => {
