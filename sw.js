@@ -1,8 +1,8 @@
-// Auto Wealth OS v8.6.4 — offline app shell.
+// Auto Wealth OS v8.8 — offline app shell.
 // Caches ONLY this app's own static files. Apps Script / Google responses are cross-origin and are never
 // cached here (your financial data stays in the encrypted IndexedDB cache, not in the service-worker cache).
-const CACHE = 'wealthos-shell-v8.6.4';
-const SHELL = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
+const CACHE = 'wealthos-shell-v8.8.1';
+const SHELL = ['./', './index.html', './app.js?v=8.8.1', './manifest.json', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
