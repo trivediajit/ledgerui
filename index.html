@@ -1653,37 +1653,379 @@ body.sheet-open #appShell > .topbar{
   background:var(--accent) !important;
   border:none !important;
 }
-/* Voice chat controls in Ask sheet */
-.ai-mic-btn{
-  color:var(--text) !important;
-  position:relative;flex-shrink:0;
+/* ==================== v8.2 ASK FLEX-SHEET, INSTANT ENGINE & DICTATION UI ==================== */
+#aiChatSheet{align-items:flex-end !important;padding:0 !important;}
+#aiChatSheet .modal-sheet.ai-sheet{
+  display:flex !important;
+  flex-direction:column !important;
+  overflow:hidden !important;
+  width:100% !important;
+  max-width:560px !important;
+  height:min(88dvh, calc(100dvh - var(--kb-inset, 0px) - max(10px, env(safe-area-inset-top)))) !important;
+  max-height:min(88dvh, calc(100dvh - var(--kb-inset, 0px) - max(10px, env(safe-area-inset-top)))) !important;
+  margin-bottom:var(--kb-inset, 0px) !important;
+  padding:8px 14px calc(10px + env(safe-area-inset-bottom)) !important;
+  background:var(--card) !important;
+  border-radius:30px 30px 0 0 !important;
+  border:.5px solid var(--border) !important;
+  border-bottom:none !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  box-shadow:0 -12px 44px rgba(0,0,0,.28) !important;
+  position:relative;
 }
-.ai-mic-btn.listening{
-  background:rgba(239,68,68,.16) !important;
-  border-color:rgba(239,68,68,.55) !important;
-  color:#EF4444 !important;
-  animation:avPulse 1.15s ease-in-out infinite;
+html.kb-open #aiChatSheet .modal-sheet.ai-sheet{
+  padding-bottom:10px !important;
 }
-.ai-mic-btn.processing{opacity:.6;pointer-events:none;}
-@keyframes avPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.38);}50%{box-shadow:0 0 0 6px rgba(239,68,68,0);}}
+@media(min-width:900px){
+  #aiChatSheet{align-items:center !important;padding:18px !important;}
+  #aiChatSheet .modal-sheet.ai-sheet{
+    height:min(700px, 84vh) !important;
+    max-height:84vh !important;
+    margin-bottom:0 !important;
+    border-radius:26px !important;
+    border-bottom:.5px solid var(--border) !important;
+    padding:12px 18px 14px !important;
+  }
+}
+#aiChatSheet .sheet-handle{flex-shrink:0;margin:0 auto 8px;}
+.ai-head{flex-shrink:0;margin:0 0 8px !important;padding-bottom:8px;border-bottom:.5px solid var(--border);align-items:center;}
+.ai-head-left{display:flex;align-items:center;gap:8px;min-width:0;}
+.ai-head-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.ai-orb-mini{
+  width:26px;height:26px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;
+  background:linear-gradient(135deg,#2563EB 0%,#7C3AED 100%);
+}
+.ai-mode-badge{font-size:10.5px !important;padding:3px 8px !important;max-width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ai-clear-btn{width:auto !important;padding:0 10px !important;font-size:11.5px !important;font-weight:700 !important;}
+
+/* Single dedicated scroll region */
+#aiChatSheet .ai-chat-log{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  overscroll-behavior:contain !important;
+  -webkit-overflow-scrolling:touch !important;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:8px 2px 14px !important;
+  scroll-behavior:auto;
+}
+
+/* Personalized starter canvas */
+.ai-welcome{display:flex;flex-direction:column;gap:8px;padding:12px 2px 4px;}
+.ai-welcome-title{font-size:21px;font-weight:800;letter-spacing:-.025em;color:var(--text);}
+.ai-welcome-sub{font-size:13px;line-height:1.42;color:var(--muted);max-width:42ch;margin-bottom:4px;}
+.ai-starter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+@media(max-width:340px){.ai-starter-grid{grid-template-columns:1fr;}}
+.ai-starter-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;
+  padding:12px 12px;border-radius:16px;border:.5px solid var(--border);
+  background:var(--card-2);color:var(--text);cursor:pointer;
+  transition:transform .14s var(--spring),border-color .15s ease,background .15s ease;
+}
+.ai-starter-card:active{transform:scale(.97);}
+.ai-starter-card.attn{border-color:rgba(239,68,68,.38);background:rgba(239,68,68,.08);}
+.ai-starter-card .sc-lbl{font-size:12.5px;font-weight:750;line-height:1.25;color:var(--text);}
+.ai-starter-card .sc-sub{font-size:11px;color:var(--muted);line-height:1.25;}
+
+/* Messages & arrival motion */
+@keyframes aiMsgIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+#aiChatSheet .ai-msg{
+  animation:aiMsgIn .2s ease-out;
+  max-width:92%;
+  padding:11px 13px;
+  border-radius:18px;
+  font-size:14px;
+  line-height:1.48;
+  word-break:break-word;
+}
+#aiChatSheet .ai-msg.user{
+  align-self:flex-end;
+  background:var(--accent);
+  color:#fff;
+  border-bottom-right-radius:6px;
+  font-weight:600;
+}
+#aiChatSheet .ai-msg.bot{
+  align-self:flex-start;
+  background:var(--card-2);
+  border:.5px solid var(--border);
+  color:var(--text);
+  border-bottom-left-radius:6px;
+}
+#aiChatSheet .ai-msg.bot .ai-num{font-variant-numeric:tabular-nums;font-weight:750;}
+#aiChatSheet .ai-msg.bot h4{margin:8px 0 3px;font-size:13px;font-weight:800;letter-spacing:-.01em;}
+#aiChatSheet .ai-msg.bot h4:first-child{margin-top:0;}
+#aiChatSheet .ai-msg.bot ul,#aiChatSheet .ai-msg.bot ol{margin:5px 0 2px;padding-left:18px;}
+#aiChatSheet .ai-msg.bot li{margin-bottom:3px;}
+#aiChatSheet .ai-msg.bot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;padding:1px 5px;border-radius:6px;background:rgba(128,128,128,.16);}
+.ai-tbl-wrap{overflow-x:auto;margin:6px 0;-webkit-overflow-scrolling:touch;}
+.ai-tbl{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;}
+.ai-tbl th,.ai-tbl td{padding:5px 8px;border-bottom:.5px solid var(--border);text-align:left;white-space:nowrap;}
+.ai-tbl th{font-weight:750;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.03em;}
+.ai-tbl tr:last-child td{border-bottom:none;}
+
+.ai-msg-meta{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  margin-top:7px;font-size:11px;font-weight:700;color:var(--muted);
+}
+.ai-msg-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px;}
+.ai-act-btn{
+  display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;
+  border:.5px solid var(--border);background:var(--card);color:var(--text);
+  font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.1;
+}
+.ai-act-btn:active{transform:scale(.95);}
+.ai-act-btn.primary{background:var(--accent);color:#fff;border-color:transparent;}
+.ai-act-btn.deep{border-color:rgba(124,58,237,.35);color:var(--purple);background:var(--purple-soft);}
+.ai-act-btn.speaking{border-color:rgba(16,185,129,.45);color:#10B981;}
+
+/* Animated waiting dots */
+.ai-typing{display:flex;align-items:center;gap:8px;}
+.ai-dots{display:inline-flex;gap:4px;}
+.ai-dots i{width:6px;height:6px;border-radius:50%;background:var(--purple);opacity:.35;animation:aiDot 1.1s infinite ease-in-out;}
+.ai-dots i:nth-child(2){animation-delay:.18s;}
+.ai-dots i:nth-child(3){animation-delay:.36s;}
+@keyframes aiDot{0%,80%,100%{transform:scale(.75);opacity:.3;}40%{transform:scale(1.1);opacity:1;}}
+
+/* Floating jump-to-latest pill */
+.ai-jump-btn{
+  display:none;align-items:center;gap:4px;position:absolute;left:50%;transform:translateX(-50%);bottom:118px;z-index:5;
+  padding:6px 12px;border-radius:999px;border:.5px solid var(--border);
+  background:var(--card-2);color:var(--text);font-size:11.5px;font-weight:750;
+  box-shadow:0 6px 20px rgba(0,0,0,.22);cursor:pointer;
+}
+.ai-jump-btn.show{display:inline-flex;}
+
+/* Pinned footer: chip rail + status + unified pill composer */
+.ai-footer{flex-shrink:0;padding-top:6px;display:flex;flex-direction:column;gap:7px;}
+.ai-chip-rail{
+  display:none;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:1px 0 3px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.ai-chip-rail::-webkit-scrollbar{display:none;}
+.ai-chip-rail.show{display:flex;}
+.ai-chip-rail .preset-chip{flex:0 0 auto;white-space:nowrap;font-size:12px;padding:6px 11px;border-radius:999px;}
+
 .ai-voice-status{
-  display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 12px;
-  border-radius:12px;background:var(--card-2);border:1px solid var(--border);
-  font-size:12px;font-weight:700;color:var(--text);
+  display:flex;align-items:center;gap:8px;padding:7px 11px;
+  border-radius:12px;background:var(--card-2);border:.5px solid var(--border);
+  font-size:12px;font-weight:650;color:var(--text);
 }
-.ai-voice-status.recording{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#FCA5A5;}
-[data-theme="light"] .ai-voice-status.recording{color:#B91C1C;}
-.ai-voice-status.error{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:var(--amber);}
+.ai-voice-status.listening{background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.35);color:var(--purple);}
+.ai-voice-status.info{color:var(--muted);}
 .ai-voice-status .av-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0;}
-.ai-voice-status.recording .av-dot{background:#EF4444;}
+.ai-voice-status.listening .av-dot{animation:aiDot 1.1s infinite ease-in-out;}
 .ai-voice-status #aiVoiceStatusTxt{flex:1;min-width:0;}
 .ai-voice-status .av-cancel{
-  border:none;background:rgba(128,128,128,.18);color:var(--text);
-  font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer;flex-shrink:0;
+  border:none;background:rgba(128,128,128,.2);color:var(--text);
+  font-size:11px;font-weight:750;padding:4px 9px;border-radius:999px;cursor:pointer;flex-shrink:0;
 }
-#aiSpeakToggle[aria-pressed="true"]{color:var(--purple) !important;border-color:rgba(124,58,237,.45) !important;background:var(--purple-soft) !important;}
-#aiSpeakToggle[aria-pressed="false"]{opacity:.68;}
 
+.ai-composer{
+  display:flex;align-items:flex-end;gap:6px;
+  padding:6px 6px 6px 6px;
+  border-radius:26px;
+  background:var(--card-2);
+  border:1px solid var(--border);
+  transition:border-color .16s ease,box-shadow .16s ease;
+}
+.ai-composer:focus-within{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(10,132,255,.16);
+}
+.ai-composer textarea{
+  flex:1;min-width:0;max-height:108px;
+  border:none !important;background:transparent !important;outline:none !important;
+  resize:none;padding:9px 4px;margin:0;
+  font-family:inherit;font-size:16px !important;line-height:1.35;color:var(--text);
+  overflow-y:auto;
+}
+.ai-composer .ai-mic-btn{
+  width:38px;min-width:38px;height:38px;border-radius:999px;
+  border:none !important;background:transparent;color:var(--muted) !important;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+  transition:background .15s ease,color .15s ease,transform .12s ease;
+}
+.ai-composer .ai-mic-btn:active{transform:scale(.92);}
+.ai-composer .ai-mic-btn.listening{
+  background:rgba(124,58,237,.18) !important;
+  color:var(--purple) !important;
+  animation:aiMicRing 1.2s ease-in-out infinite;
+}
+@keyframes aiMicRing{0%,100%{box-shadow:0 0 0 0 rgba(124,58,237,.35);}50%{box-shadow:0 0 0 6px rgba(124,58,237,0);}}
+.ai-send-btn{
+  width:38px;min-width:38px;height:38px;border-radius:999px;border:none;
+  background:var(--accent);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+  transition:transform .14s var(--spring),background .16s ease,opacity .15s ease;
+}
+.ai-send-btn:active{transform:scale(.92);}
+.ai-send-btn .ai-ic-stop{display:none;}
+.ai-send-btn[data-mode="stop"]{background:#EF4444;}
+.ai-send-btn[data-mode="stop"] .ai-ic-send{display:none;}
+.ai-send-btn[data-mode="stop"] .ai-ic-stop{display:block;}
+
+/* ==================== v8.5 HIGH-CRAFT MOTION SYSTEM (ALL 10 TRANSITIONS) ==================== */
+/* 1. Edge Glow (Ask thinking composer + #1 Best Card winner) */
+.ai-composer{position:relative;}
+.ai-composer.is-thinking{
+  border-color:transparent !important;
+  box-shadow:0 0 0 1px rgba(124,58,237,.35),0 0 18px rgba(37,99,235,.22) !important;
+}
+.ai-composer.is-thinking::before{
+  content:'';position:absolute;inset:-2px;border-radius:28px;padding:2px;pointer-events:none;
+  background:linear-gradient(120deg,#2563EB,#7C3AED,#06B6D4,#2563EB,#7C3AED);
+  background-size:260% 260%;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  animation:edgeGlowFlow 2.1s linear infinite;
+}
+.rec-hero.edge-glow-card{position:relative;overflow:hidden;}
+.rec-hero.edge-glow-card::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,255,255,.05) 0%,rgba(96,165,250,.65) 45%,rgba(167,139,250,.7) 55%,rgba(255,255,255,.05) 100%);
+  background-size:220% 220%;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  animation:edgeSheen 1.8s ease-out 1;
+}
+@keyframes edgeGlowFlow{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+@keyframes edgeSheen{0%{background-position:100% 0%;opacity:0;}25%{opacity:1;}100%{background-position:0% 100%;opacity:.45;}}
+
+/* 2. Arc Paths (GPU dual-axis parabolic flight dot) */
+.arc-dot-x{
+  position:fixed;left:0;top:0;z-index:9999;pointer-events:none;
+  transition:transform .46s linear;will-change:transform;
+}
+.arc-dot-y{
+  width:11px;height:11px;border-radius:999px;
+  background:linear-gradient(135deg,#34D399,#2563EB);
+  box-shadow:0 0 10px rgba(52,211,153,.7);
+  transition:transform .46s cubic-bezier(.22,-.65,.58,1.08),opacity .46s ease-out;
+  will-change:transform,opacity;
+}
+.nav-tab-pulse{animation:navTabPop .34s cubic-bezier(.22,1,.36,1);}
+@keyframes navTabPop{0%{transform:scale(1);}45%{transform:scale(1.18,0.92);}75%{transform:scale(.96,1.06);}100%{transform:scale(1);}}
+
+/* 3. Squash & Stretch (subtle 4-6% spring physics on press/tap) */
+.sq-bounce{animation:mSquash .32s cubic-bezier(.22,1,.36,1);}
+@keyframes mSquash{
+  0%{transform:scale(1,1);}
+  30%{transform:scale(1.06,0.94);}
+  65%{transform:scale(0.97,1.04);}
+  100%{transform:scale(1,1);}
+}
+
+/* 4. Text Morph (cross-slide + micro opacity morph) */
+.tm-enter-next{animation:tmNext .22s cubic-bezier(.22,1,.36,1);}
+.tm-enter-prev{animation:tmPrev .22s cubic-bezier(.22,1,.36,1);}
+.tm-enter-fade{animation:tmFade .2s ease-out;}
+@keyframes tmNext{from{opacity:0;transform:translateX(10px) scale(.97);}to{opacity:1;transform:translateX(0) scale(1);}}
+@keyframes tmPrev{from{opacity:0;transform:translateX(-10px) scale(.97);}to{opacity:1;transform:translateX(0) scale(1);}}
+@keyframes tmFade{from{opacity:0;transform:translateY(4px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+
+/* 5. Stagger (capped cascading entrance) */
+.stagger-item{
+  opacity:0;transform:translateY(8px);
+  animation:staggerIn .26s cubic-bezier(.22,1,.36,1) forwards;
+  animation-delay:calc(var(--st-i, 0) * 28ms);
+}
+@keyframes staggerIn{to{opacity:1;transform:translateY(0);}}
+
+/* 6. Genie Effect (GPU polygon funnel pinch toward badge/close target) */
+.genie-out{
+  pointer-events:none !important;
+  animation:geniePinch .25s cubic-bezier(.4,0,.2,1) forwards !important;
+  transform-origin:88% 0%;
+  will-change:transform,clip-path,opacity;
+}
+@keyframes geniePinch{
+  0%{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%);transform:translate3d(0,0,0) scale(1);opacity:1;}
+  55%{clip-path:polygon(18% 0%,100% 0%,86% 100%,46% 100%);transform:translate3d(18px,-12px,0) scale(.62,.72);opacity:.75;}
+  100%{clip-path:polygon(72% 0%,100% 0%,92% 18%,78% 18%);transform:translate3d(52px,-38px,0) scale(.14,.12);opacity:0;}
+}
+
+/* 7. Icon Swap (scale + rotate crossfade) */
+.ai-send-btn svg{transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .18s ease;}
+.ai-send-btn .ai-ic-send{display:block;transform:scale(1) rotate(0deg);opacity:1;}
+.ai-send-btn .ai-ic-stop{display:block;position:absolute;transform:scale(.4) rotate(-90deg);opacity:0;pointer-events:none;}
+.ai-send-btn{position:relative;}
+.ai-send-btn[data-mode="stop"] .ai-ic-send{transform:scale(.4) rotate(90deg);opacity:0;pointer-events:none;}
+.ai-send-btn[data-mode="stop"] .ai-ic-stop{transform:scale(1) rotate(0deg);opacity:1;pointer-events:auto;}
+.ic-swap-pop{animation:icSwapPop .24s cubic-bezier(.22,1,.36,1);}
+@keyframes icSwapPop{0%{transform:scale(.55) rotate(-28deg);opacity:.3;}100%{transform:scale(1) rotate(0deg);opacity:1;}}
+
+/* 8. Odometer (vertical rolling digit strips, tabular-nums) */
+.odo-wrap{display:inline-flex;align-items:baseline;font-variant-numeric:tabular-nums;line-height:1.15;}
+.odo-col{
+  display:inline-block;height:1.15em;overflow:hidden;vertical-align:bottom;
+  position:relative;width:.62em;text-align:center;
+}
+.odo-strip{
+  display:flex;flex-direction:column;align-items:center;
+  transition:transform .34s cubic-bezier(.22,1,.36,1);
+  will-change:transform;
+}
+.odo-strip span{display:block;height:1.15em;line-height:1.15em;}
+.odo-static{display:inline-block;line-height:1.15em;}
+
+/* 9. Icon to Search Bar (v8.5.1: 100% GPU-composited transform + opacity, zero layout reflow) */
+.tx-search-shell{
+  position:relative;display:flex;align-items:center;gap:6px;width:100%;
+}
+.tx-search-toggle{
+  width:40px;min-width:40px;height:40px;border-radius:12px;border:1px solid var(--border);
+  background:var(--card);color:var(--text);display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:background .18s ease,border-color .18s ease,transform .16s ease;
+}
+.tx-search-toggle:active{transform:scale(.92);}
+.tx-search-shell .search-wrap{
+  flex:1 1 auto;min-width:0;transform-origin:left center;
+  transform:scaleX(.08) translate3d(-8px,0,0);opacity:0;pointer-events:none;
+  transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .18s ease;
+}
+.tx-search-shell.expanded .search-wrap{
+  transform:scaleX(1) translate3d(0,0,0);opacity:1;pointer-events:auto;
+}
+.tx-search-shell.expanded .tx-search-toggle{
+  background:var(--accent-soft,rgba(10,132,255,.12));border-color:var(--accent);color:var(--accent);
+}
+.tx-search-hint{
+  position:absolute;left:48px;right:8px;top:50%;transform:translate3d(0,-50%,0);
+  font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  cursor:pointer;opacity:1;transition:transform .2s cubic-bezier(.22,1,.36,1),opacity .16s ease;
+}
+.tx-search-shell.expanded .tx-search-hint{opacity:0;transform:translate3d(10px,-50%,0);pointer-events:none;}
+
+/* 10. Ring to Checkbox (pure SVG spinner -> green circle + drawn checkmark) */
+.rtc-svg{width:16px;height:16px;vertical-align:middle;margin-right:6px;flex-shrink:0;display:inline-block;}
+.rtc-track{fill:none;stroke:currentColor;stroke-opacity:.22;stroke-width:2.2;}
+.rtc-arc{
+  fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;
+  stroke-dasharray:34 50;transform-origin:12px 12px;
+  animation:rtcSpin .75s linear infinite;
+}
+.rtc-fill{fill:#10B981;transform-origin:12px 12px;transform:scale(0);transition:transform .22s cubic-bezier(.22,1,.36,1);}
+.rtc-tick{
+  fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:20;stroke-dashoffset:20;
+  transition:stroke-dashoffset .22s ease-out .1s;
+}
+.rtc-svg.done .rtc-arc{animation:none;opacity:0;}
+.rtc-svg.done .rtc-track{opacity:0;}
+.rtc-svg.done .rtc-fill{transform:scale(1);}
+.rtc-svg.done .rtc-tick{stroke-dashoffset:0;}
+@keyframes rtcSpin{to{transform:rotate(360deg);}}
+
+@media (prefers-reduced-motion: reduce){
+  .ai-composer.is-thinking::before,.rec-hero.edge-glow-card::after,.sq-bounce,.tm-enter-next,.tm-enter-prev,.tm-enter-fade,.stagger-item,.genie-out,.ic-swap-pop,.nav-tab-pulse,.rtc-arc{animation:none !important;}
+  .stagger-item{opacity:1 !important;transform:none !important;}
+  .odo-strip,.tx-search-shell .search-wrap,.ai-send-btn svg,.rtc-fill,.rtc-tick{transition:none !important;}
+}
 </style>
 </head>
 <body>
@@ -2042,10 +2384,14 @@ body.sheet-open #appShell > .topbar{
       </div>
 
       <div class="filter-grid">
-        <div class="search-wrap span-2">
-          <input id="txSearch" placeholder="Search" autocomplete="off">
-          <button type="button" class="search-clear" id="txSearchClear" aria-label="Clear search"><svg class="ui-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
-          <div class="ac-menu" id="txSuggestMenu"></div>
+        <div class="tx-search-shell span-2" id="txSearchShell">
+          <button type="button" class="tx-search-toggle" id="txSearchToggleBtn" aria-label="Search transactions" aria-expanded="false" title="Search transactions"><svg class="ui-ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
+          <span class="tx-search-hint" id="txSearchHint">Tap to search (swiggy &gt;500 -loans)</span>
+          <div class="search-wrap">
+            <input id="txSearch" placeholder="Search (e.g. swiggy >500 -loans)" autocomplete="off">
+            <button type="button" class="search-clear" id="txSearchClear" aria-label="Clear search"><svg class="ui-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+            <div class="ac-menu" id="txSuggestMenu"></div>
+          </div>
         </div>
         <select id="txType"><option value="">All Types</option></select>
         <select id="txCat"><option value="">All Categories</option></select>
@@ -2412,7 +2758,7 @@ body.sheet-open #appShell > .topbar{
           </div>
         </details>
       </div>
-      <button type="submit" class="btn-primary" id="qlSubmitBtn" style="margin-top:14px;"><svg class="ui-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v10M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Log to Google Sheet</button>
+      <div style="display:flex;gap:8px;margin-top:14px;"><button type="submit" class="btn-primary" id="qlSubmitBtn" style="flex:1;margin:0;"><svg class="ui-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v10M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Log to Google Sheet</button><button type="button" class="btn-outline" id="qlSaveAddBtn" style="width:auto;margin:0;padding:0 14px;white-space:nowrap;" title="Log and keep open for next item">Save &amp; +1</button></div>
     </form>
   </div>
 </div>
@@ -2610,36 +2956,52 @@ body.sheet-open #appShell > .topbar{
 
 
 <!-- ASK YOUR LEDGER (EMBEDDED GEMINI MONEY ASSISTANT) -->
-<div id="aiChatSheet" class="modal-backdrop">
-  <div class="modal-sheet">
+<div id="aiChatSheet" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aiSheetTitle">
+  <div class="modal-sheet ai-sheet">
     <div class="sheet-handle"></div>
-    <div class="sec-head" style="margin-bottom:8px;">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <h2 class="sec-title" style="font-size:16px;">Ask</h2>
-        <span class="badge b-purple" id="aiModelBadge">Live</span>
+    <div class="ai-head sec-head">
+      <div class="ai-head-left">
+        <span class="ai-orb-mini" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="currentColor" fill-opacity=".22"/></svg></span>
+        <h2 class="sec-title" id="aiSheetTitle">Ask</h2>
+        <span class="badge b-purple ai-mode-badge" id="aiModelBadge">Live</span>
       </div>
-      <div style="display:flex;gap:6px;">
-        <button type="button" class="icon-btn" id="aiSpeakToggle" title="Toggle spoken replies" aria-label="Toggle spoken replies" aria-pressed="true" style="width:auto;padding:0 9px;font-size:11px;gap:4px;"><svg class="ui-ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="aiSpeakLbl">Voice On</span></button>
-        <button type="button" class="icon-btn" id="aiClearBtn" title="New conversation" style="width:auto;padding:0 9px;font-size:11px;">Clear</button>
-        <button type="button" class="icon-btn" id="aiChatClose"><svg class="ui-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+      <div class="ai-head-right">
+        <button type="button" class="icon-btn ai-clear-btn" id="aiClearBtn" title="New conversation">Clear</button>
+        <button type="button" class="icon-btn" id="aiChatClose" aria-label="Close Ask"><svg class="ui-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
       </div>
     </div>
-    <div class="preset-strip" id="aiStarterChips">
-      <button type="button" class="preset-chip" data-ai-q="How much did I spend on Food & Dining this month vs last month?">Dining vs last month</button>
-      <button type="button" class="preset-chip" data-ai-q="Which subscriptions or recurring bills crept up recently?">Bill hikes?</button>
-      <button type="button" class="preset-chip" data-ai-q="Can I safely spend ₹1.5L next month without hurting my 30-day cash trough?">Can I spend ₹1.5L?</button>
-      <button type="button" class="preset-chip" data-ai-q="Which card should I swipe for a ₹25,000 Marriott hotel stay right now?">Best card for ₹25k hotel</button>
-      <button type="button" class="preset-chip" data-ai-q="Where are the top 3 realistic places I can trim ₹15,000/month?">Where to cut ₹15k?</button>
+
+    <div class="ai-chat-log" id="aiChatLog" role="log" aria-live="polite">
+      <div class="ai-welcome" id="aiWelcome">
+        <div class="ai-welcome-title">Ask your live ledger</div>
+        <div class="ai-welcome-sub">Ask about spending, cards, bills, or net worth.</div>
+        <div class="ai-starter-grid" id="aiStarterCards"></div>
+      </div>
     </div>
-    <div class="ai-chat-log" id="aiChatLog">
-      <div class="ai-msg bot">Ask about spend, cards, bills, or net worth.</div>
+
+    <button type="button" class="ai-jump-btn" id="aiJumpBottomBtn" aria-label="Jump to latest reply">
+      <svg class="ui-ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6.5 13.5L12 19l5.5-5.5"/></svg>
+      <span>Latest reply</span>
+    </button>
+
+    <div class="ai-footer">
+      <div class="ai-chip-rail" id="aiStarterChips" aria-label="Quick prompts"></div>
+      <div id="aiVoiceStatus" class="ai-voice-status" role="status" aria-live="polite" style="display:none;">
+        <span class="av-dot"></span>
+        <span id="aiVoiceStatusTxt">Listening…</span>
+        <button type="button" id="aiVoiceCancelBtn" class="av-cancel">Stop</button>
+      </div>
+      <form class="ai-composer" id="aiChatForm">
+        <button type="button" class="ai-mic-btn" id="aiMicBtn" title="Live dictation (or use iPhone keyboard mic)" aria-label="Dictate question">
+          <svg class="ui-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" fill-opacity=".18"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+        </button>
+        <textarea id="aiChatInput" rows="1" placeholder="Ask or dictate…" autocomplete="off" enterkeyhint="send" aria-label="Question"></textarea>
+        <button type="submit" class="ai-send-btn" id="aiChatSendBtn" data-mode="send" aria-label="Send question">
+          <svg class="ai-ic-send" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6.5 10.5L12 5l5.5 5.5"/></svg>
+          <svg class="ai-ic-stop" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>
+        </button>
+      </form>
     </div>
-    <div id="aiVoiceStatus" class="ai-voice-status" role="status" aria-live="polite" style="display:none;"><span class="av-dot"></span><span id="aiVoiceStatusTxt">Listening…</span><button type="button" id="aiVoiceCancelBtn" class="av-cancel">Cancel</button></div>
-    <form class="ai-input-row" id="aiChatForm">
-      <button type="button" class="ai-mic-btn" id="aiMicBtn" title="Dictate question" aria-label="Dictate question"><svg class="ui-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" fill-opacity=".18"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
-      <input id="aiChatInput" placeholder="Ask anything…" autocomplete="off" required>
-      <button type="submit" class="btn-sm" id="aiChatSendBtn" style="padding:0 14px;border-radius:14px;font-size:13px;">Ask<svg class="ui-ic ic-end" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6"/></svg></button>
-    </form>
   </div>
 </div>
 
@@ -2953,9 +3315,11 @@ body.sheet-open #appShell > .topbar{
     Home: ['homeLoan', 'ib-indigo'],
     Utilities: ['utilities', 'ib-amber'],
     Medical: ['medical', 'ib-rose'],
+    Insurance: ['insurance', 'ib-teal'],
     UPI: ['upi', 'ib-cyan'],
     Loans: ['loan', 'ib-indigo'],
     CreditCardBill: ['card', 'ib-blue'],
+    SelfTransfer: ['bank', 'ib-slate'],
     Investment: ['invest', 'ib-emerald'],
     Tax: ['tax', 'ib-slate'],
     Salary: ['income', 'ib-emerald'],
@@ -3586,13 +3950,13 @@ body.sheet-open #appShell > .topbar{
       if (mins === 0 || (mins > 0 && awayMs >= mins * 60 * 1000)) {
         softLockVault('Vault auto-locked while in background.');
       } else if (getActiveToken()) {
-        flushOfflineOutbox(true).then(() => refreshLiveData(true));
+        flushOfflineOutbox(true).then(() => { if (awayMs >= 2 * 60 * 1000) refreshLiveData(true); });
       }
     }
   });
 
   // ==================== SERVER BRIDGE ====================
-  function callServer(fnName, args, postPayload){
+  function callServer(fnName, args, postPayload, fetchOpts){
     return new Promise((resolve, reject) => {
       if (IS_GAS) {
         const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
@@ -3608,21 +3972,56 @@ body.sheet-open #appShell > .topbar{
         MEM.apiUrl = url; MEM.apiSecret = secret;
         safeSet('fold_api_url', url);
         if (getBioMode() !== 'prf') safeSet('fold_api_secret', secret); // Face ID-sealed vault keeps the key encrypted
-        fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(Object.assign({ secret, deviceLabel: getDeviceLabel() }, postPayload))
-        }).then(async r => {
-          const text = await r.text();
-          if (!r.ok) throw new Error(`Server HTTP ${r.status}`);
-          let data;
-          try { data = JSON.parse(text); }
-          catch (_) { throw new Error('Unexpected non-JSON response from Apps Script. Check your /exec URL.'); }
-          if (data && (data.code === 'webhook_secret_rejected' || data.code === 'app_key_required' || data.code === 'bad_app_key')) {
-            const cf = $('connFields'); if (cf && $('lockScreen').style.display !== 'none') cf.style.display = 'flex';
+        const actionName = String((postPayload && postPayload.action) || '');
+        const isSafeRead = actionName === 'fold_data' || actionName === 'fold_auth_status' || actionName === 'auth_status';
+        const timeoutMs = (fetchOpts && Number(fetchOpts.timeoutMs)) || (actionName === 'ask_fold_ledger' || actionName === 'scan_fold_receipt' ? 28000 : 15000);
+        const extSig = fetchOpts && fetchOpts.signal;
+        const bodyStr = JSON.stringify(Object.assign({ secret, deviceLabel: getDeviceLabel() }, postPayload));
+
+        const attemptFetch = (attempt) => {
+          const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+          let timedOut = false;
+          let onExtAbort = null;
+          if (ctrl && extSig) {
+            if (extSig.aborted) { ctrl.abort(); }
+            else {
+              onExtAbort = () => ctrl.abort();
+              extSig.addEventListener('abort', onExtAbort, { once: true });
+            }
           }
-          return data;
-        }).then(resolve).catch(reject);
+          const tId = ctrl ? setTimeout(() => { timedOut = true; ctrl.abort(); }, timeoutMs) : null;
+          const init = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: bodyStr };
+          if (ctrl) init.signal = ctrl.signal;
+          return fetch(url, init).then(async r => {
+            if (tId) clearTimeout(tId);
+            if (onExtAbort && extSig) extSig.removeEventListener('abort', onExtAbort);
+            const text = await r.text();
+            if (!r.ok) {
+              if (isSafeRead && attempt === 0 && (r.status === 502 || r.status === 503 || r.status === 504)) {
+                await new Promise(ok => setTimeout(ok, 900));
+                return attemptFetch(1);
+              }
+              throw new Error(`Server HTTP ${r.status}`);
+            }
+            let data;
+            try { data = JSON.parse(text); }
+            catch (_) { throw new Error('Unexpected non-JSON response from Apps Script. Check your /exec URL.'); }
+            if (data && (data.code === 'webhook_secret_rejected' || data.code === 'app_key_required' || data.code === 'bad_app_key')) {
+              const cf = $('connFields'); if (cf && $('lockScreen').style.display !== 'none') cf.style.display = 'flex';
+            }
+            return data;
+          }).catch(async err => {
+            if (tId) clearTimeout(tId);
+            if (onExtAbort && extSig) extSig.removeEventListener('abort', onExtAbort);
+            if (timedOut) err = new Error('Server timed out — tap Refresh to retry');
+            if (isSafeRead && attempt === 0 && (!extSig || !extSig.aborted) && navigator.onLine) {
+              await new Promise(ok => setTimeout(ok, 900));
+              return attemptFetch(1);
+            }
+            throw err;
+          });
+        };
+        attemptFetch(0).then(resolve).catch(reject);
       }
     });
   }
@@ -4284,6 +4683,20 @@ body.sheet-open #appShell > .topbar{
         <div class="kv-row"><span class="kv-k">Offline Outbox</span><span class="kv-v">${Number($('outboxCount').textContent || 0)} queued</span></div>
       </div>
 
+      ${(() => {
+        const sh = (STATE && STATE.systemHealth) || {};
+        const pingStr = sh.lastPingAt ? new Date(sh.lastPingAt).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '—';
+        const chatM = (sh.lastOkChatModel || sh.lastOkModel || 'Auto').replace(/^gemini-/, '');
+        const batchM = (sh.lastOkModel || 'Auto').replace(/^gemini-/, '');
+        return `<div class="ms-box">
+          <div class="ms-box-title">System Health (v${esc(sh.version || '8.5.1')})</div>
+          <div class="kv-row"><span class="kv-k">AI Models</span><span class="kv-v">${esc(chatM)}${batchM !== chatM ? ' · ' + esc(batchM) : ''}${sh.cooldownCount ? ' (' + sh.cooldownCount + ' cooling)' : ''}</span></div>
+          <div class="kv-row"><span class="kv-k">Payload Cache</span><span class="kv-v">${sh.cacheChunks ? sh.cacheChunks + ' chunk' + (sh.cacheChunks === 1 ? '' : 's') + ' (' + sh.cacheKb + ' KB)' : 'Warm on sync'}</span></div>
+          <div class="kv-row"><span class="kv-k">Email Quota Left</span><span class="kv-v">${sh.mailQuotaLeft != null ? sh.mailQuotaLeft + ' / day' : '—'}</span></div>
+          <div class="kv-row"><span class="kv-k">Last SMS Heartbeat</span><span class="kv-v">${esc(pingStr)}</span></div>
+        </div>`;
+      })()}
+
       <div class="ms-box">
         <div class="ms-box-title">Appearance & Liquid Glass</div>
         <div class="lg-seg" id="secGlassSeg" role="radiogroup" aria-label="Liquid Glass Intensity">
@@ -4509,8 +4922,10 @@ body.sheet-open #appShell > .topbar{
     if (CF_CHART) { CF_CHART.destroy(); CF_CHART = null; }
     if (FIRE_CHART) { FIRE_CHART.destroy(); FIRE_CHART = null; }
     AI_CHAT_HISTORY = [];
-    if (AI_MIC_REC) { try { AI_MIC_REC.abort(); } catch (_) {} AI_MIC_REC = null; }
-    if ($('aiChatLog')) $('aiChatLog').innerHTML = '<div class="ai-msg bot">Ask about spend, cards, bills, or net worth.</div>';
+    if (typeof abortAiRequest === 'function') abortAiRequest(true);
+    if (typeof stopAiDictation === 'function') stopAiDictation(true);
+    if (typeof stopAiSpeech === 'function') stopAiSpeech();
+    if (typeof resetAiChatDom === 'function') resetAiChatDom();
     if ($('fireSipRange')) $('fireSipRange')._seeded = false;
     if ($('cardSwipeMerch')) $('cardSwipeMerch').value = '';
     if ($('cardSwipeAmt')) $('cardSwipeAmt').value = '5000';
@@ -4607,8 +5022,20 @@ body.sheet-open #appShell > .topbar{
     if (!isCached && navigator.onLine) flushOfflineOutbox(true);
     resetIdleTimer();
     clearInterval(POLL_TIMER);
-    POLL_TIMER = setInterval(() => refreshLiveData(true), 5 * 60 * 1000);
+    POLL_TIMER = setInterval(() => { if (!document.hidden && navigator.onLine) refreshLiveData(true); }, 5 * 60 * 1000);
+    handleDeepLinkHash();
   }
+
+  function handleDeepLinkHash(){
+    if (!STATE) return;
+    const h = String(window.location.hash || '').replace(/^#/, '').toLowerCase();
+    if (!h) return;
+    if (h === 'log') { openQuickLogSheet(); }
+    else if (h === 'ask') { openAskSheet(); }
+    else if (['month','txns','trends','cards','wealth'].includes(h)) { setTab(h); }
+    try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+  }
+  window.addEventListener('hashchange', handleDeepLinkHash);
 
   async function refreshLiveData(silent){
     if (IS_SYNCING) return;
@@ -4952,12 +5379,36 @@ body.sheet-open #appShell > .topbar{
   function applyServerPatch(res, ref){
     const patch = res && res.patch;
     if (!patch || !STATE) return false;
-    if (patch.txn) { upsertLocalTxn(patch.txn, ref || patch.txn); return true; }
+    let applied = false;
+    if (Array.isArray(patch.txns) && patch.txns.length) {
+      const list = STATE.transactions || (STATE.transactions = []);
+      patch.txns.forEach(obj => {
+        if (!obj) return;
+        const idx = list.findIndex(x => sameTxn(x, obj));
+        if (idx >= 0) list[idx] = Object.assign({}, list[idx], obj);
+        else list.unshift(obj);
+      });
+      list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      applied = true;
+    }
+    if (patch.txn) {
+      const list = STATE.transactions || (STATE.transactions = []);
+      const idx = list.findIndex(x => sameTxn(x, ref || patch.txn));
+      if (idx >= 0) list[idx] = Object.assign({}, list[idx], patch.txn);
+      else list.unshift(patch.txn);
+      list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      applied = true;
+    }
+    if (patch.bill && Array.isArray(STATE.bills)) {
+      const bHit = STATE.bills.find(b => Number(b.rowNum) === Number(patch.bill.rowNum));
+      if (bHit) { bHit.status = patch.bill.status || 'Paid'; bHit.paidSoFar = patch.bill.paidSoFar; applied = true; }
+    }
     if (patch.deletedTxnId || patch.deletedRow) {
       removeLocalTxn({ txnId: patch.deletedTxnId, rowNum: patch.deletedRow });
       return true;
     }
-    return false;
+    if (applied) afterLocalStateChange();
+    return applied;
   }
   // Derived server metrics (cards, net worth, budgets) catch up quietly in the background, coalescing rapid edits
   function scheduleReconcile(ms){
@@ -4973,6 +5424,9 @@ body.sheet-open #appShell > .topbar{
     const dark = pref === 'dark' || (pref === 'auto' && DARK_MQ && DARK_MQ.matches);
     if (dark) document.documentElement.setAttribute('data-theme', 'dark');
     else document.documentElement.removeAttribute('data-theme');
+    if ($('themeBtn') && typeof swapIconSvg === 'function') {
+      swapIconSvg($('themeBtn'), dark ? SUN_SVG : MOON_SVG);
+    }
     try {
       const bg = dark ? '#000000' : '#F2F2F7';
       document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
@@ -4992,7 +5446,7 @@ body.sheet-open #appShell > .topbar{
   // Initial Boot
   async function boot(){
     applyThemePref();
-    if (safeGet('fold_blur') === '1') document.body.classList.add('blur-mode');
+    if (safeGet('fold_blur') === '1') { document.body.classList.add('blur-mode'); if ($('blurBtn')) $('blurBtn').innerHTML = EYE_OFF_SVG; }
     if (safeGet('fold_compact') === '1') document.body.classList.add('compact-mode');
     loadLocalDismissedAnomalies();
     applyHomeLayoutPrefs();
@@ -5130,9 +5584,15 @@ body.sheet-open #appShell > .topbar{
 
   $('refreshBtn').addEventListener('click', () => refreshLiveData(false));
   if ($('syncPill')) $('syncPill').addEventListener('click', () => { triggerHaptic(8); refreshLiveData(false); });
+  const EYE_ON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+  const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.6a2.8 2.8 0 0 0 3.8 3.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5.5c6.2 0 10 6.5 10 6.5a17 17 0 0 1-3.3 4.2"/><path d="M6.6 6.6A17 17 0 0 0 2 12s3.8 6.5 10 6.5c1.5 0 2.8-.3 4-.8"/></svg>';
+  const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
+  const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
   $('blurBtn').addEventListener('click', () => {
-    document.body.classList.toggle('blur-mode');
-    safeSet('fold_blur', document.body.classList.contains('blur-mode') ? '1' : '0');
+    const isBlur = document.body.classList.toggle('blur-mode');
+    safeSet('fold_blur', isBlur ? '1' : '0');
+    swapIconSvg($('blurBtn'), isBlur ? EYE_OFF_SVG : EYE_ON_SVG);
+    if ($('mHeroSpend')) pulseFade($('mHeroSpend'));
   });
   $('themeBtn').addEventListener('click', () => {
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -5150,14 +5610,17 @@ body.sheet-open #appShell > .topbar{
     jumpToMonthTxns(SELECTED_YM, '', '');
   });
 
-  // Month Stepper
+  let MONTH_STEP_DIR = 0;
+  // Month Stepper (Squash & Stretch + directional Text Morph)
   $('prevMonthBtn').addEventListener('click', () => {
+    triggerSquash($('prevMonthBtn'));
     const idx = AVAILABLE_YMS.indexOf(SELECTED_YM);
-    if (idx > 0) { SELECTED_YM = AVAILABLE_YMS[idx - 1]; renderThisMonth(); }
+    if (idx > 0) { MONTH_STEP_DIR = -1; SELECTED_YM = AVAILABLE_YMS[idx - 1]; renderThisMonth(); renderAiStarters(); }
   });
   $('nextMonthBtn').addEventListener('click', () => {
+    triggerSquash($('nextMonthBtn'));
     const idx = AVAILABLE_YMS.indexOf(SELECTED_YM);
-    if (idx >= 0 && idx < AVAILABLE_YMS.length - 1) { SELECTED_YM = AVAILABLE_YMS[idx + 1]; renderThisMonth(); }
+    if (idx >= 0 && idx < AVAILABLE_YMS.length - 1) { MONTH_STEP_DIR = 1; SELECTED_YM = AVAILABLE_YMS[idx + 1]; renderThisMonth(); renderAiStarters(); }
   });
   $('toggleAllBudgetsBtn').addEventListener('click', () => {
     SHOW_ALL_BUDGETS = !SHOW_ALL_BUDGETS;
@@ -5461,7 +5924,7 @@ body.sheet-open #appShell > .topbar{
     const idx = AVAILABLE_YMS.indexOf(SELECTED_YM);
     $('prevMonthBtn').disabled = idx <= 0;
     $('nextMonthBtn').disabled = idx < 0 || idx >= AVAILABLE_YMS.length - 1;
-    $('activeMonthTitle').textContent = fmtMonthPretty(SELECTED_YM);
+    morphText($('activeMonthTitle'), fmtMonthPretty(SELECTED_YM), MONTH_STEP_DIR || 0); MONTH_STEP_DIR = 0;
     $('activeMonthSub').textContent = m.isCurrentMonth ? `${m.livingCount} spends • ${m.daysLeft}d left in month` : `${m.livingCount} spends • Closed month`;
 
     animateMetricValue($('mHeroSpend'), m.netLiving, inr);
@@ -5469,7 +5932,7 @@ body.sheet-open #appShell > .topbar{
     $('mHeroBudgetBadge').textContent = m.totalBudget > 0 ? `${budPct}% of ${inrShort(m.totalBudget)} budget` : `${m.livingCount} txns`;
     animateMetricValue($('mHeroBase'), m.baseline, inr);
     updateAmbientAndSticky();
-    $('mHeroPace').textContent = m.isCurrentMonth ? inr(m.safeDailyPace) + '/d' : 'Closed';
+    if (m.isCurrentMonth) animateMetricValue($('mHeroPace'), m.safeDailyPace, inr, '/d'); else $('mHeroPace').textContent = 'Closed';
     const sr = m.income > 0 ? ` (${Math.round(((m.income - m.netLiving)/m.income)*100)}%)` : '';
     $('mHeroIncome').textContent = inrShort(m.income) + sr;
     if ($('exclLoansToggleBtn')) {
@@ -5516,6 +5979,7 @@ body.sheet-open #appShell > .topbar{
     const sparkSeriesMap = build6MoCatSparklines();
     $('mBudgetGrid').innerHTML = visibleBuds.map(b => {
       const col = b.pct > 100 ? 'var(--red)' : b.pct > 80 ? 'var(--amber)' : 'var(--green)';
+    applyStagger($('mBudgetGrid'), '.bud-card, .card', 8);
       const badgeCls = b.pct > 100 ? 'b-red' : b.pct > 80 ? 'b-amber' : 'b-green';
       const sparkSvg = renderMiniSparklineSvg(sparkSeriesMap[b.cat] || [], col);
       return `<div class="kpi kpi-clickable" data-jump-cat="${esc(b.cat)}">
@@ -5646,7 +6110,7 @@ body.sheet-open #appShell > .topbar{
     renderAnomalyBanner();
 
     // Quiet Net Worth Glance Bar
-    $('nwGlanceVal').textContent = inrShort(s.netWorth || 0);
+    animateMetricValue($('nwGlanceVal'), s.netWorth || 0, inrShort);
     $('nwGlanceSub').textContent = `Assets ${inrShort(s.grossAssets || 0)} • Liabilities ${inrShort(s.totalLiabilities || 0)}`;
   }
 
@@ -5753,12 +6217,26 @@ body.sheet-open #appShell > .topbar{
         return `<div class="kv-row"><span class="kv-k">Receipt Photo</span><span class="kv-v"><a href="${safeHref}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;">${ic('clip')}Open Receipt in Drive${ic('arrowUpRight', 'ic-end')}</a></span></div>`;
       }
       return `<div class="kv-row"><span class="kv-k">${esc(k)}</span><span class="kv-v${isSecret ? ' num secret-num' : ''}">${esc(v)}</span></div>`;
-    }).join('');
+    }).join('') + `<div style="display:flex;gap:8px;margin-top:14px;"><button type="button" class="btn-outline" id="txLogAgainBtn" style="margin:0;flex:1;">Log Again (Today)</button></div>`;
+    if ($('txLogAgainBtn')) {
+      $('txLogAgainBtn').addEventListener('click', () => {
+        $('txModal').classList.remove('show');
+        openQuickLogSheet();
+        $('qlAmt').value = Math.abs(Number(t.amount) || 0) || '';
+        $('qlMerch').value = t.merchant || '';
+        if ([...$('qlType').options].some(o => o.value === t.type)) $('qlType').value = t.type;
+        if ([...$('qlCat').options].some(o => o.value === t.category)) $('qlCat').value = t.category;
+        if ([...$('qlTag').options].some(o => o.value === t.eventTag)) $('qlTag').value = t.eventTag;
+        if ([...$('qlAcct').options].some(o => o.value === t.paymentMethod)) $('qlAcct').value = t.paymentMethod;
+        QL_MANUAL_CAT = true; QL_MANUAL_ACCT = true; QL_MANUAL_TAG = true;
+        $('qlAmt').dispatchEvent(new Event('input'));
+      });
+    }
   }
 
   function renderTxModalEdit(t){
     const meta = (STATE && STATE.meta) || {};
-    const cats = meta.categories || ['Food','Groceries','Shopping','Transport','Fuel','Travel','Entertainment','Home','Utilities','Medical','UPI','CreditCardBill','Investment','Tax','Salary','Dividend','Interest','Bonus','OtherIncome','Misc'];
+    const cats = meta.categories || ['Food','Groceries','Shopping','Transport','Fuel','Travel','Entertainment','Home','Utilities','Medical','Insurance','UPI','Loans','CreditCardBill','SelfTransfer','Investment','Tax','Salary','Dividend','Interest','Bonus','OtherIncome','Misc'];
     const tags = meta.eventTags || ['Baseline','Maternity/Baby','Travel','Car/Fuel','Home Setup','Recurring','Work/Reimbursable'];
     const types = meta.types || ['Expense','Refund','Income','Transfer','Investment','Tax'];
     const opts = (arr, cur) => arr.map(v => `<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`).join('');
@@ -5959,8 +6437,8 @@ body.sheet-open #appShell > .topbar{
           const res = await callServer('splitFoldTxn', [tok, payload], Object.assign({ action: 'split_fold_txn', token: tok }, payload));
           if (res && res.status === 'ok') {
             $('txModal').classList.remove('show');
-            toast(`✂️ Split into ${res.parts} rows (1-Tap Undo available)!`);
-            await refreshLiveData(true);
+            toast(`Split into ${res.parts} rows`, undoOpt(res));
+            if (applyServerPatch(res)) scheduleReconcile(); else await refreshLiveData(true);
           } else if (res && res.status === 'unauthorized') {
             await fullSignOut('Session expired. Please unlock again.');
           } else { toast((res && res.message) || 'Split failed'); b.disabled = false; b.textContent = `Save ${parts.length} Split Rows`; }
@@ -5985,6 +6463,7 @@ body.sheet-open #appShell > .topbar{
     renderTxQuickCatChips();
     const [st, en] = getDateWindow();
     const q = $('txSearch').value.trim().toLowerCase();
+    if (q) openTxSearchBar(false);
     const ty = $('txType').value, cat = $('txCat').value, acct = $('txAcct').value;
     const list = (STATE.transactions || []).filter(t => {
       if (t.date < st || t.date > en) return false;
@@ -5993,7 +6472,30 @@ body.sheet-open #appShell > .topbar{
       if (acct && t.paymentMethod !== acct) return false;
       if (FILTER_TAG && t.eventTag !== FILTER_TAG) return false;
       if (UNREC_ONLY && t.reconciled) return false;
-      if (q && !(`${t.merchant} ${t.rawMerchant} ${t.category} ${t.paymentMethod} ${t.eventTag} ${t.refId}`).toLowerCase().includes(q)) return false;
+      if (q) {
+        const hay = (`${t.merchant} ${t.rawMerchant} ${t.category} ${t.paymentMethod} ${t.eventTag} ${t.refId}`).toLowerCase();
+        const absA = Math.abs(Number(t.amount) || 0);
+        const tokens = q.split(/\s+/).filter(Boolean);
+        for (let ti = 0; ti < tokens.length; ti++) {
+          const tk = tokens[ti];
+          const cmp = tk.match(/^(>=|<=|>|<)₹?(\d+(?:\.\d+)?)(k|l)?$/i);
+          if (cmp) {
+            let lim = Number(cmp[2]) || 0;
+            if (cmp[3] && cmp[3].toLowerCase() === 'k') lim *= 1000;
+            else if (cmp[3] && cmp[3].toLowerCase() === 'l') lim *= 100000;
+            if (cmp[1] === '>' && !(absA > lim)) return false;
+            if (cmp[1] === '>=' && !(absA >= lim)) return false;
+            if (cmp[1] === '<' && !(absA < lim)) return false;
+            if (cmp[1] === '<=' && !(absA <= lim)) return false;
+            continue;
+          }
+          if (tk.startsWith('-') && tk.length > 1) {
+            if (hay.includes(tk.slice(1))) return false;
+            continue;
+          }
+          if (!hay.includes(tk)) return false;
+        }
+      }
       return true;
     });
     $('txTimeline')._filtered = list;
@@ -6365,7 +6867,7 @@ body.sheet-open #appShell > .topbar{
       const c = winner.card;
       const isCapNear = winner.effCap > 0 && (winner.capPct >= 85 || winner.capOverflow);
       const metalCls = getCardMetalClass(c);
-      out += `<div class="rec-hero ${metalCls}">
+      out += `<div class="rec-hero edge-glow-card ${metalCls}">
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="badge">${winner.capOverflow ? '' + ic('alert') + 'Cap Overflow — Split Suggested' : (isCapNear ? '' + ic('alert') + 'Cap ' + winner.capPct + '% Full' : '' + ic('trophy') + '#1 Best Card for ' + inr(evalAmt))}</span>
           <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">${metaPillsHtml(winner)}<span class="sec-sub num">${esc(c.last4 ? '•••• ' + c.last4 : '')}</span></div>
@@ -6454,6 +6956,7 @@ body.sheet-open #appShell > .topbar{
     }
 
     $('cardPickerResult').innerHTML = out || emptyState('info', "Add cards in Card_Rewards_Fees to enable Card Intelligence recommendations.", "");
+    applyStagger($('cardPickerResult'), '.rec-hero, .rec-box', 6);
     if ($('askGeminiCardBtn')) {
       $('askGeminiCardBtn').addEventListener('click', () => {
         const q = $('askGeminiCardBtn').dataset.cardAiQ;
@@ -6839,6 +7342,7 @@ body.sheet-open #appShell > .topbar{
         <div style="display:flex;gap:5px;margin-top:10px;flex-wrap:wrap;">
           ${matched ? `<button type="button" class="btn-sm" style="background:var(--accent);" data-rev-edit-idx="${idx}">Edit</button>
           <button type="button" class="btn-sm" style="background:var(--red);" data-rev-del-idx="${idx}" data-rev-row="${r.rowNum}" data-rev-ts="${esc(r.timestamp)}">${ic('trash')}Del + Dismiss</button>` : (jumpMerch ? `<button type="button" class="btn-sm" style="background:var(--accent);" data-rev-jump="${esc(jumpMerch)}">${ic('search')}Inspect</button>` : '')}
+          ${matched ? `<button type="button" class="btn-sm" style="background:var(--purple);" data-rev-act="Resolved" data-rev-rule="1" data-rev-kw="${esc(matched.rawMerchant || matched.merchant || '')}" data-rev-merch="${esc(matched.merchant || '')}" data-rev-cat="${esc(matched.category || 'Misc')}" data-rev-tag="${esc(matched.eventTag || 'Baseline')}" data-rev-type="${esc(matched.type || 'Expense')}" data-rev-row="${r.rowNum}" data-rev-ts="${esc(r.timestamp)}">Resolve + Rule</button>` : ''}
           <button type="button" class="btn-sm" style="flex:1;background:var(--green);" data-rev-act="Resolved" data-rev-row="${r.rowNum}" data-rev-ts="${esc(r.timestamp)}">${ic('check')}Resolved</button>
           <button type="button" class="btn-sm" style="flex:1;background:var(--muted);" data-rev-act="Dismissed" data-rev-row="${r.rowNum}" data-rev-ts="${esc(r.timestamp)}">${ic('x')}Dismiss</button>
         </div>
@@ -6903,20 +7407,35 @@ body.sheet-open #appShell > .topbar{
         $('reviewSheet').classList.remove('show');
         $('txSearch').value = btn.dataset.revJump;
         $('txSearchClear').classList.add('show');
+        openTxSearchBar(false);
         setTab('txns');
       });
     });
     $('reviewSheetBody').querySelectorAll('[data-rev-act]').forEach(btn => {
       btn.addEventListener('click', async () => {
-        btn.disabled = true; btn.textContent = 'Updating…';
+        const origRevBtnHtml = btn.innerHTML;
+        btnRingStart(btn, 'Updating…');
         try {
           const tok = getActiveToken();
           const rowNum = Number(btn.dataset.revRow);
           const origTimestamp = btn.dataset.revTs || '';
           const resolution = btn.dataset.revAct;
-          const res = await callServer('resolveFoldReviewItem', [tok, { rowNum, origTimestamp, resolution, deviceLabel: getDeviceLabel() }], { action: 'resolve_fold_review', token: tok, rowNum, origTimestamp, resolution });
+          const revPayload = {
+            rowNum, origTimestamp, resolution, deviceLabel: getDeviceLabel(),
+            ...(btn.dataset.revRule === '1' ? {
+              saveAsRule: true,
+              ruleKeyword: btn.dataset.revKw || '',
+              ruleMerchant: btn.dataset.revMerch || '',
+              ruleCategory: btn.dataset.revCat || 'Misc',
+              ruleTag: btn.dataset.revTag || 'Baseline',
+              ruleType: btn.dataset.revType || 'Expense'
+            } : {})
+          };
+          const res = await callServer('resolveFoldReviewItem', [tok, revPayload], Object.assign({ action: 'resolve_fold_review', token: tok }, revPayload));
           if (res && res.status === 'ok') {
-            toast(`Marked ${resolution.toLowerCase()}`, undoOpt(res));
+            await btnRingSuccess(btn, resolution === 'Dismissed' ? 'Dismissed' : 'Resolved');
+            if (resolution === 'Resolved') launchArcDot(btn, document.querySelector('#bottomNav [data-tab="txns"]') || document.querySelector('[data-tab="txns"]'));
+            toast(res.ruleAdded ? 'Resolved + Rule saved' : `Marked ${resolution.toLowerCase()}`, undoOpt(res));
             if (STATE && Array.isArray(STATE.reviewQueue)) {
               STATE.reviewQueue = STATE.reviewQueue.filter(r => !(Number(r.rowNum) === rowNum && String(r.timestamp) === origTimestamp));
               if (STATE.summary) STATE.summary.pendingReviewCount = STATE.reviewQueue.length;
@@ -6926,9 +7445,16 @@ body.sheet-open #appShell > .topbar{
             if (ACTIVE_TAB === 'month') renderThisMonth();
             scheduleReconcile();
           } else if (res && res.status === 'unauthorized') {
+            btn.disabled = false; btn.innerHTML = origRevBtnHtml;
             await fullSignOut('Session expired. Please unlock again.');
-          } else toast((res && res.message) || 'Update failed');
-        } catch (err) { toast('Error: ' + err.message); }
+          } else {
+            btn.disabled = false; btn.innerHTML = origRevBtnHtml;
+            toast((res && res.message) || 'Update failed');
+          }
+        } catch (err) {
+          btn.disabled = false; btn.innerHTML = origRevBtnHtml;
+          toast('Error: ' + err.message);
+        }
       });
     });
     $('reviewSheet').classList.add('show');
@@ -6939,7 +7465,7 @@ body.sheet-open #appShell > .topbar{
 
   function openQuickLogSheet(){
     const meta = (STATE && STATE.meta) || {};
-    const cats = meta.categories || ['Food','Groceries','Shopping','Transport','Fuel','Travel','Entertainment','Home','Utilities','Medical','UPI','CreditCardBill','Investment','Tax','Salary','Dividend','Interest','Bonus','OtherIncome','Misc'];
+    const cats = meta.categories || ['Food','Groceries','Shopping','Transport','Fuel','Travel','Entertainment','Home','Utilities','Medical','Insurance','UPI','Loans','CreditCardBill','SelfTransfer','Investment','Tax','Salary','Dividend','Interest','Bonus','OtherIncome','Misc'];
     const tags = meta.eventTags || ['Baseline','Maternity/Baby','Travel','Car/Fuel','Home Setup','Recurring','Work/Reimbursable'];
     const types = meta.types || ['Expense','Refund','Income','Transfer','Investment','Tax'];
     const accts = ['Cash', ...new Set(((STATE && STATE.accounts) || []).filter(a => !a.archived).map(a => a.name).filter(Boolean))];
@@ -6949,6 +7475,7 @@ body.sheet-open #appShell > .topbar{
     $('qlAmt').value = '';
     $('qlMerch').value = '';
     $('qlRec').value = '0';
+    QL_MANUAL_CAT = false; QL_MANUAL_ACCT = false; QL_MANUAL_TAG = false;
     fillSel('qlType', types, 'Expense');
     fillSel('qlCat', cats, 'Food');
     fillSel('qlTag', tags, 'Baseline');
@@ -7062,7 +7589,7 @@ body.sheet-open #appShell > .topbar{
   });
 
   $('quickLogBtn').addEventListener('click', openQuickLogSheet);
-  $('fabQuickLog').addEventListener('click', openQuickLogSheet);
+  $('fabQuickLog').addEventListener('click', () => { triggerSquash($('fabQuickLog')); openQuickLogSheet(); });
   $('qlClose').addEventListener('click', () => $('quickLogSheet').classList.remove('show'));
   $('quickLogSheet').addEventListener('click', e => { if (e.target === $('quickLogSheet')) $('quickLogSheet').classList.remove('show'); });
   $('qlType').addEventListener('change', () => {
@@ -7073,10 +7600,46 @@ body.sheet-open #appShell > .topbar{
     const defCat = { Income: 'Salary', Transfer: 'CreditCardBill', Investment: 'Investment', Tax: 'Tax', Expense: 'Food' }[ty];
     if (defCat && [...$('qlCat').options].some(o => o.value === defCat)) $('qlCat').value = defCat;
   });
+  let QL_KEEP_OPEN = false;
+  if ($('qlSaveAddBtn')) {
+    $('qlSaveAddBtn').addEventListener('click', () => {
+      QL_KEEP_OPEN = true;
+      if ($('quickLogForm').requestSubmit) $('quickLogForm').requestSubmit();
+      else $('qlSubmitBtn').click();
+    });
+  }
+  let QL_MANUAL_CAT = false, QL_MANUAL_ACCT = false, QL_MANUAL_TAG = false, QL_AUTOFILL_TMR = null;
+  ['qlCat','qlAcct','qlTag'].forEach(id => {
+    if ($(id)) $(id).addEventListener('change', () => {
+      if (id === 'qlCat') QL_MANUAL_CAT = true;
+      if (id === 'qlAcct') QL_MANUAL_ACCT = true;
+      if (id === 'qlTag') QL_MANUAL_TAG = true;
+    });
+  });
+  if ($('qlMerch')) {
+    $('qlMerch').addEventListener('input', () => {
+      clearTimeout(QL_AUTOFILL_TMR);
+      QL_AUTOFILL_TMR = setTimeout(() => {
+        const val = $('qlMerch').value.trim().toLowerCase();
+        if (val.length < 3 || !STATE) return;
+        const txns = STATE.transactions || [];
+        const hit = txns.find(t => t.merchant && t.merchant.trim().toLowerCase() === val)
+          || txns.find(t => t.merchant && t.merchant.trim().toLowerCase().startsWith(val));
+        if (!hit) return;
+        if (!QL_MANUAL_CAT && [...$('qlCat').options].some(o => o.value === hit.category)) $('qlCat').value = hit.category;
+        if (!QL_MANUAL_TAG && [...$('qlTag').options].some(o => o.value === hit.eventTag)) $('qlTag').value = hit.eventTag;
+        if (!QL_MANUAL_ACCT && [...$('qlAcct').options].some(o => o.value === hit.paymentMethod)) $('qlAcct').value = hit.paymentMethod;
+      }, 180);
+    });
+  }
   $('quickLogForm').addEventListener('submit', async e => {
     e.preventDefault();
+    const keepOpen = QL_KEEP_OPEN;
+    QL_KEEP_OPEN = false;
     const btn = $('qlSubmitBtn');
-    btn.disabled = true; btn.textContent = 'Logging…';
+    const addBtn = $('qlSaveAddBtn');
+    btnRingStart(btn, 'Logging…');
+    if (addBtn) addBtn.disabled = true;
     const tok = getActiveToken();
     const attachReceipt = PENDING_RECEIPT && $('receiptSaveDriveChk').checked;
     const payload = {
@@ -7095,9 +7658,19 @@ body.sheet-open #appShell > .topbar{
       if (!navigator.onLine) throw new Error('NetworkError: offline');
       const res = await callServer('logFoldQuickTxn', [tok, payload], Object.assign({ action: 'log_fold_txn', token: tok }, payload));
       if (res && res.status === 'ok') {
+        await btnRingSuccess(btn, 'Logged');
+        launchArcDot(btn, document.querySelector('#bottomNav [data-tab="txns"]') || document.querySelector('[data-tab="txns"]'));
         clearPendingReceipt();
-        $('quickLogSheet').classList.remove('show');
-        toast(res.receiptUrl ? 'Logged — receipt saved to Drive' : 'Logged to Google Sheet', undoOpt(res));
+        if (keepOpen) {
+          $('qlAmt').value = '';
+          $('qlMerch').value = '';
+          $('qlRec').value = '0';
+          QL_MANUAL_CAT = false; QL_MANUAL_ACCT = false; QL_MANUAL_TAG = false;
+          setTimeout(() => { if ($('qlAmt')) $('qlAmt').focus(); }, 60);
+        } else {
+          $('quickLogSheet').classList.remove('show');
+        }
+        toast(res.receiptUrl ? 'Logged — receipt saved to Drive' : (keepOpen ? 'Logged — ready for next item' : 'Logged to Google Sheet'), undoOpt(res));
         if (applyServerPatch(res)) scheduleReconcile(); else await refreshLiveData(true);
       } else if (res && res.status === 'unauthorized') {
         await fullSignOut('Session expired. Please unlock again.');
@@ -7112,7 +7685,7 @@ body.sheet-open #appShell > .topbar{
         toast('Error: ' + err.message);
       }
     }
-    finally { btn.disabled = false; btn.innerHTML = ic('save') + 'Log to Google Sheet'; }
+    finally { btn.disabled = false; if (addBtn) addBtn.disabled = false; btn.innerHTML = ic('save') + 'Log to Google Sheet'; }
   });
 
   function openAuditSheet(){
@@ -7235,7 +7808,8 @@ body.sheet-open #appShell > .topbar{
       const runBatch = async (targetStatus, markFullRecovered, btnEl) => {
         const sel = getSelected().filter(isWorkRow);
         if (!sel.length) return toast('Tick at least one work claim first');
-        btnEl.disabled = true;
+        const origClaimHtml = btnEl.innerHTML;
+        btnRingStart(btnEl, 'Updating…');
         try {
           const tok = getActiveToken();
           const payload = {
@@ -7244,14 +7818,15 @@ body.sheet-open #appShell > .topbar{
           };
           const res = await callServer('batchUpdateFoldClaims', [tok, payload], Object.assign({ action: 'batch_update_claims', token: tok }, payload));
           if (res && res.status === 'ok') {
-            toast(`Updated ${res.updated} claim(s) -> ${targetStatus}`);
-            await refreshLiveData(true);
+            await btnRingSuccess(btnEl, targetStatus);
+            toast(`Updated ${res.updated} claim(s) -> ${targetStatus}`, undoOpt(res));
+            if (applyServerPatch(res)) scheduleReconcile(); else await refreshLiveData(true);
             openClaimsSheet(filterMode);
           } else if (res && res.status === 'unauthorized') {
             await fullSignOut('Session expired. Please unlock again.');
           } else toast((res && res.message) || 'Batch update failed');
         } catch (err) { toast('Error: ' + err.message); }
-        finally { btnEl.disabled = false; }
+        finally { btnEl.disabled = false; btnEl.innerHTML = origClaimHtml; }
       };
       if ($('claimsMarkSubBtn')) $('claimsMarkSubBtn').addEventListener('click', () => runBatch('Submitted', false, $('claimsMarkSubBtn')));
       if ($('claimsMarkReimbBtn')) $('claimsMarkReimbBtn').addEventListener('click', () => runBatch('Reimbursed', true, $('claimsMarkReimbBtn')));
@@ -7730,6 +8305,7 @@ body.sheet-open #appShell > .topbar{
       el.addEventListener('click', () => {
         $('txSearch').value = el.dataset.topMerch;
         $('txSearchClear').classList.add('show');
+        openTxSearchBar(false);
         setTab('txns');
       });
     });
@@ -7846,7 +8422,7 @@ body.sheet-open #appShell > .topbar{
           $('bulkSelectTogglePill').classList.remove('active');
           $('bulkEditSheet').classList.remove('show');
           toast(`✅ Updated ${res.updated} transaction(s)!`);
-          await refreshLiveData(true);
+          if (applyServerPatch(res)) scheduleReconcile(); else await refreshLiveData(true);
         } else if (res && res.status === 'unauthorized') {
           await fullSignOut('Session expired. Please unlock again.');
         } else { toast((res && res.message) || 'Bulk edit failed'); b.disabled = false; b.textContent = `Apply to ${BULK_SELECTED.size} Transaction(s)`; }
@@ -7892,7 +8468,7 @@ body.sheet-open #appShell > .topbar{
       <label class="chk-line"><input type="checkbox" id="pbLogTrfChk" checked> Also log CreditCardBill Transfer in Transactions</label>
       <button type="button" class="btn-primary" id="pbConfirmBtn" style="margin-top:14px;background:var(--green);">${ic('checkCircle')}Confirm Paid (${inr(rem)})</button>`;
     $('pbConfirmBtn').addEventListener('click', async () => {
-      const b = $('pbConfirmBtn'); b.disabled = true; b.textContent = 'Recording…';
+      const b = $('pbConfirmBtn'); btnRingStart(b, 'Recording…');
       try {
         const tok = getActiveToken();
         const payload = {
@@ -7902,9 +8478,11 @@ body.sheet-open #appShell > .topbar{
         };
         const res = await callServer('markFoldBillPaid', [tok, payload], Object.assign({ action: 'mark_bill_paid', token: tok }, payload));
         if (res && res.status === 'ok') {
+          await btnRingSuccess(b, 'Paid');
+          launchArcDot(b, document.querySelector('#bottomNav [data-tab="txns"]') || document.querySelector('[data-tab="txns"]'));
           $('payBillSheet').classList.remove('show');
           toast(`✅ ${bill.cardName} marked Paid!`);
-          await refreshLiveData(true);
+          if (applyServerPatch(res)) scheduleReconcile(); else await refreshLiveData(true);
         } else if (res && res.status === 'unauthorized') {
           await fullSignOut('Session expired. Please unlock again.');
         } else { toast((res && res.message) || 'Could not mark paid'); b.disabled = false; b.textContent = `Confirm Paid (${inr(rem)})`; }
@@ -8062,29 +8640,204 @@ body.sheet-open #appShell > .topbar{
   const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LAST_NUM_MAP = new WeakMap();
 
+  // ==================== v8.5 HIGH-CRAFT MOTION PRIMITIVES ====================
+  const ODO_TEXT_MAP = new WeakMap();
+  const ODO_DIGITS_HTML = '<span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>';
+
+  function renderOdometer(el, nextText){
+    if (!el) return;
+    const str = String(nextText || '');
+    const prevStr = ODO_TEXT_MAP.get(el) || '';
+    ODO_TEXT_MAP.set(el, str);
+    el.dataset.odoVal = str;
+    if (REDUCED_MOTION || !prevStr || prevStr === str || document.body.classList.contains('blur-mode')) {
+      el.textContent = str;
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    const wrap = document.createElement('span');
+    wrap.className = 'odo-wrap';
+    wrap.setAttribute('aria-label', str);
+    const prevDigits = prevStr.replace(/[^0-9]/g, '');
+    const nextDigits = str.replace(/[^0-9]/g, '');
+    const padOffset = nextDigits.length - prevDigits.length;
+    let dIdx = 0;
+    const targets = [];
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch >= '0' && ch <= '9') {
+        const nextD = Number(ch);
+        const pPos = dIdx - padOffset;
+        const startD = (pPos >= 0 && pPos < prevDigits.length) ? Number(prevDigits[pPos]) : 0;
+        dIdx++;
+        const col = document.createElement('span');
+        col.className = 'odo-col';
+        col.setAttribute('aria-hidden', 'true');
+        const strip = document.createElement('span');
+        strip.className = 'odo-strip';
+        strip.innerHTML = ODO_DIGITS_HTML;
+        strip.style.transform = `translate3d(0,${-startD * 1.15}em,0)`;
+        col.appendChild(strip);
+        wrap.appendChild(col);
+        targets.push({ strip, nextD });
+      } else {
+        const st = document.createElement('span');
+        st.className = 'odo-static';
+        st.setAttribute('aria-hidden', 'true');
+        st.textContent = ch;
+        wrap.appendChild(st);
+      }
+    }
+    frag.appendChild(wrap);
+    el.textContent = '';
+    el.appendChild(frag);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        targets.forEach(t => { t.strip.style.transform = `translate3d(0,${-t.nextD * 1.15}em,0)`; });
+      });
+    });
+  }
+
   function animateMetricValue(el, targetNum, formatter, suffix){
     if (!el) return;
     const end = Number(targetNum) || 0;
     const sfx = suffix || '';
-    const prev = LAST_NUM_MAP.has(el) ? LAST_NUM_MAP.get(el) : null;
+    const formatted = formatter(end) + sfx;
     LAST_NUM_MAP.set(el, end);
-    if (REDUCED_MOTION || prev === end || document.body.classList.contains('blur-mode')) {
-      el.textContent = formatter(end) + sfx;
-      return;
+    renderOdometer(el, formatted);
+  }
+
+  function triggerSquash(el){
+    if (!el || REDUCED_MOTION) return;
+    el.classList.remove('sq-bounce');
+    void el.offsetWidth;
+    el.classList.add('sq-bounce');
+  }
+
+  function pulseFade(el){
+    if (!el || REDUCED_MOTION) return;
+    el.classList.remove('tm-enter-next', 'tm-enter-prev', 'tm-enter-fade');
+    void el.offsetWidth;
+    el.classList.add('tm-enter-fade');
+  }
+
+  function morphText(el, nextText, dir){
+    if (!el) return;
+    if (el.querySelector && el.querySelector('.odo-wrap')) { pulseFade(el); return; }
+    const str = String(nextText == null ? '' : nextText);
+    const prev = el.textContent;
+    if (prev === str) return;
+    el.textContent = str;
+    if (REDUCED_MOTION) return;
+    const cls = dir > 0 ? 'tm-enter-next' : (dir < 0 ? 'tm-enter-prev' : 'tm-enter-fade');
+    el.classList.remove('tm-enter-next', 'tm-enter-prev', 'tm-enter-fade');
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  function applyStagger(rootEl, selector, maxItems){
+    if (!rootEl || REDUCED_MOTION) return;
+    const nodes = rootEl.querySelectorAll(selector);
+    const cap = Math.min(nodes.length, maxItems || 8);
+    for (let i = 0; i < cap; i++) {
+      nodes[i].style.setProperty('--st-i', String(i));
+      nodes[i].classList.remove('stagger-item');
+      void nodes[i].offsetWidth;
+      nodes[i].classList.add('stagger-item');
     }
-    const start = prev === null ? Math.round(end * 0.72) : prev;
-    const dur = 320;
-    const t0 = performance.now();
-    if (el._raf) cancelAnimationFrame(el._raf);
-    const step = now => {
-      const p = Math.min(1, (now - t0) / dur);
-      const eased = 1 - Math.pow(1 - p, 3);
-      const cur = start + (end - start) * eased;
-      el.textContent = formatter(cur) + sfx;
-      if (p < 1) el._raf = requestAnimationFrame(step);
-      else { el.textContent = formatter(end) + sfx; el._raf = 0; }
-    };
-    el._raf = requestAnimationFrame(step);
+  }
+
+  function swapIconSvg(btn, svgMarkup){
+    if (!btn) return;
+    btn.innerHTML = svgMarkup;
+    if (REDUCED_MOTION) return;
+    const svg = btn.querySelector('svg');
+    if (svg) {
+      svg.classList.remove('ic-swap-pop');
+      void svg.offsetWidth;
+      svg.classList.add('ic-swap-pop');
+    }
+  }
+
+  function launchArcDot(fromEl, toEl){
+    if (REDUCED_MOTION || !fromEl || !toEl) return;
+    try {
+      const fr = fromEl.getBoundingClientRect();
+      const tr = toEl.getBoundingClientRect();
+      if (!fr.width || !tr.width) return;
+      const sx = fr.left + fr.width / 2, sy = fr.top + fr.height / 2;
+      const ex = tr.left + tr.width / 2, ey = tr.top + tr.height / 2;
+      const dx = ex - sx, dy = ey - sy;
+      const ox = document.createElement('div');
+      ox.className = 'arc-dot-x';
+      ox.style.transform = `translate3d(${sx}px,${sy}px,0)`;
+      const oy = document.createElement('div');
+      oy.className = 'arc-dot-y';
+      oy.style.transform = 'translate3d(-50%,-50%,0) scale(1)';
+      ox.appendChild(oy);
+      document.body.appendChild(ox);
+      requestAnimationFrame(() => {
+        ox.style.transform = `translate3d(${sx + dx}px,${sy}px,0)`;
+        oy.style.transform = `translate3d(-50%,calc(-50% + ${dy}px),0) scale(.55)`;
+        oy.style.opacity = '0.25';
+      });
+      setTimeout(() => {
+        ox.remove();
+        toEl.classList.remove('nav-tab-pulse');
+        void toEl.offsetWidth;
+        toEl.classList.add('nav-tab-pulse');
+      }, 470);
+    } catch (_) {}
+  }
+
+  function genieDismiss(cardEl, onDone){
+    if (!cardEl || REDUCED_MOTION) { if (onDone) onDone(); return; }
+    cardEl.classList.add('genie-out');
+    setTimeout(() => { if (onDone) onDone(); }, 240);
+  }
+
+  const RTC_SVG_HTML = '<svg class="rtc-svg" viewBox="0 0 24 24" aria-hidden="true"><circle class="rtc-track" cx="12" cy="12" r="9"/><circle class="rtc-arc" cx="12" cy="12" r="9"/><circle class="rtc-fill" cx="12" cy="12" r="10"/><path class="rtc-tick" d="M7.5 12.5l3 3 6-6.5"/></svg>';
+  function btnRingStart(btn, label){
+    if (!btn) return;
+    btn.disabled = true;
+    btn.innerHTML = RTC_SVG_HTML + `<span>${esc(label || 'Saving…')}</span>`;
+  }
+  function btnRingSuccess(btn, label){
+    if (!btn) return Promise.resolve();
+    const svg = btn.querySelector('.rtc-svg');
+    if (svg) svg.classList.add('done');
+    const sp = btn.querySelector('span');
+    if (sp && label) sp.textContent = label;
+    return new Promise(ok => setTimeout(ok, REDUCED_MOTION ? 40 : 380));
+  }
+
+  function openTxSearchBar(focusIt){
+    const sh = $('txSearchShell');
+    if (!sh) return;
+    sh.classList.add('expanded');
+    if ($('txSearchToggleBtn')) $('txSearchToggleBtn').setAttribute('aria-expanded', 'true');
+    if (focusIt && $('txSearch')) setTimeout(() => $('txSearch').focus(), 60);
+  }
+  function collapseTxSearchBarIfEmpty(){
+    const sh = $('txSearchShell');
+    if (!sh || ($('txSearch') && $('txSearch').value.trim())) return;
+    sh.classList.remove('expanded');
+    if ($('txSearchToggleBtn')) $('txSearchToggleBtn').setAttribute('aria-expanded', 'false');
+  }
+  if ($('txSearchToggleBtn')) {
+    $('txSearchToggleBtn').addEventListener('click', () => {
+      const sh = $('txSearchShell');
+      if (sh && sh.classList.contains('expanded') && !($('txSearch') && $('txSearch').value.trim())) collapseTxSearchBarIfEmpty();
+      else openTxSearchBar(true);
+    });
+  }
+  if ($('txSearchHint')) $('txSearchHint').addEventListener('click', () => openTxSearchBar(true));
+  if ($('txSearch')) {
+    $('txSearch').addEventListener('focus', () => openTxSearchBar(false));
+    $('txSearch').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('txSearch')) collapseTxSearchBarIfEmpty(); }, 180));
+  }
+  if ($('txSearchClear')) {
+    $('txSearchClear').addEventListener('click', () => setTimeout(collapseTxSearchBarIfEmpty, 40));
   }
 
   function makeAreaGradient(canvasEl, rgbaTop, rgbaBot){
@@ -8177,6 +8930,7 @@ body.sheet-open #appShell > .topbar{
         if (!e.touches || e.touches.length !== 1) return;
         if (e.target.closest('.swipe-wrap')) return;
         const onHandle = Boolean(e.target.closest('.sheet-handle, .sec-head'));
+        if (!onHandle && e.target.closest('.ai-chat-log, .ai-chip-rail, .ai-starter-grid, .ai-composer, textarea, input')) return;
         if (!onHandle && sheet.scrollTop > 2) return;
         startX = e.touches[0].clientX; startY = e.touches[0].clientY; dy = 0; active = true;
         sheet.classList.add('dragging');
@@ -8828,7 +9582,11 @@ body.sheet-open #appShell > .topbar{
     $('anomalySheetBody').innerHTML = out;
     bindSwipeToClear($('anomalySheetBody'), id => { dismissAnomalyById(id, false); openAnomalySheet(); });
     $('anomalySheetBody').querySelectorAll('[data-anom-dismiss]').forEach(btn => {
-      btn.addEventListener('click', e => { e.stopPropagation(); dismissAnomalyById(btn.dataset.anomDismiss, false); openAnomalySheet(); });
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const card = btn.closest('.swipe-wrap') || btn.closest('.rec-box') || btn.parentElement;
+        genieDismiss(card, () => { dismissAnomalyById(btn.dataset.anomDismiss, false); openAnomalySheet(); });
+      });
     });
     $('anomalySheetBody').querySelectorAll('[data-anom-restore]').forEach(btn => {
       btn.addEventListener('click', () => { restoreAnomalyById(btn.dataset.anomRestore); openAnomalySheet(); });
@@ -8842,7 +9600,7 @@ body.sheet-open #appShell > .topbar{
         if (!a) return;
         $('anomalySheet').classList.remove('show');
         if (a.kind === 'velocity_spike') jumpToMonthTxns(SELECTED_YM, a.category, '');
-        else { $('txSearch').value = a.entity || ''; $('txSearchClear').classList.add('show'); setTab('txns'); }
+        else { $('txSearch').value = a.entity || ''; $('txSearchClear').classList.add('show'); openTxSearchBar(false); setTab('txns'); }
       });
     });
     $('anomalySheet').classList.add('show');
@@ -8899,7 +9657,7 @@ body.sheet-open #appShell > .topbar{
         if (!a) return;
         $('notifSheet').classList.remove('show');
         if (a.kind === 'velocity_spike') jumpToMonthTxns(SELECTED_YM, a.category, '');
-        else { $('txSearch').value = a.entity || ''; $('txSearchClear').classList.add('show'); setTab('txns'); }
+        else { $('txSearch').value = a.entity || ''; $('txSearchClear').classList.add('show'); openTxSearchBar(false); setTab('txns'); }
       });
     });
     if ($('notifOpenRadarLink')) $('notifOpenRadarLink').addEventListener('click', () => { $('notifSheet').classList.remove('show'); openAnomalySheet(); });
@@ -9286,110 +10044,117 @@ body.sheet-open #appShell > .topbar{
   })();
 
   // --- TIER 2.3: ASK YOUR LEDGER (EMBEDDED GEMINI AI ASSISTANT) ---
-  function formatAiMarkdown(raw){
-    const safe = esc(raw || '');
-    const withBold = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    const lines = withBold.split(/\r?\n/);
-    let htmlOut = '', inList = false;
-    lines.forEach(ln => {
-      const m = ln.match(/^\s*[-*•]\s+(.*)$/);
-      if (m) {
-        if (!inList) { htmlOut += '<ul>'; inList = true; }
-        htmlOut += `<li>${m[1]}</li>`;
-      } else {
-        if (inList) { htmlOut += '</ul>'; inList = false; }
-        if (ln.trim()) htmlOut += `<div style="margin-top:4px;">${ln}</div>`;
-      }
+  let AI_ABORT_CTRL = null;
+  let AI_REQ_SEQ = 0;
+  let AI_SPEAKING_BTN = null;
+  let AI_LAST_PROMPT = '';
+  let AI_STAGES_TIMER = [];
+  let AI_DICT_ACTIVE = false;
+  let AI_DICT_WATCHDOG = null;
+
+  const AI_PLAY_HTML = '<svg class="ui-ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span>Play</span>';
+
+  function formatAiInline_(safeStr){
+    let s = String(safeStr || '');
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, (_, inner) => {
+      const cls = /₹/.test(inner) ? ' class="ai-num"' : '';
+      return `<strong${cls}>${inner}</strong>`;
     });
-    if (inList) htmlOut += '</ul>';
-    return htmlOut || safe;
-  }
-  async function submitAiQuestion(qText){
-    const q = String(qText || '').trim();
-    if (!q) return;
-    const log = $('aiChatLog');
-    const userDiv = document.createElement('div');
-    userDiv.className = 'ai-msg user';
-    userDiv.textContent = q;
-    log.appendChild(userDiv);
-
-    const thinkDiv = document.createElement('div');
-    thinkDiv.className = 'ai-msg bot';
-    thinkDiv.textContent = 'Analyzing your live ledger…';
-    log.appendChild(thinkDiv);
-    log.scrollTop = log.scrollHeight;
-
-    $('aiChatInput').value = '';
-    $('aiChatSendBtn').disabled = true;
-    try {
-      const tok = getActiveToken();
-      const payload = { question: q, history: AI_CHAT_HISTORY.slice(-4), deviceLabel: getDeviceLabel() };
-      const res = await callServer('askFoldLedger', [tok, payload], Object.assign({ action: 'ask_fold_ledger', token: tok }, payload));
-      if (res && res.status === 'ok') {
-        thinkDiv.innerHTML = formatAiMarkdown(res.answer) + `<div class="ai-msg-meta">Answered via ${esc(res.model || 'Gemini')}</div>`;
-        if ($('aiModelBadge') && res.model) $('aiModelBadge').textContent = res.model;
-        AI_CHAT_HISTORY.push({ role: 'user', text: q }, { role: 'assistant', text: res.answer });
-      } else if (res && res.status === 'unauthorized') {
-        $('aiChatSheet').classList.remove('show');
-        await fullSignOut('Session expired. Please unlock again.');
-      } else {
-        thinkDiv.textContent = (res && res.message) || 'Could not reach Gemini right now.';
+    s = s.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>');
+    // Tag-safe rupee tabular-nums wrapping (zero regex lookbehind for full iOS WebKit compatibility)
+    let inCode = false, inStrong = false;
+    return s.split(/(<[^>]+>)/g).map(part => {
+      if (!part) return '';
+      if (part.charAt(0) === '<') {
+        if (/^<code\b/i.test(part)) inCode = true;
+        else if (/^<\/code>/i.test(part)) inCode = false;
+        else if (/^<strong\b/i.test(part)) inStrong = true;
+        else if (/^<\/strong>/i.test(part)) inStrong = false;
+        return part;
       }
-    } catch (err) {
-      thinkDiv.textContent = 'Offline or connection error: ' + err.message;
-    } finally {
-      $('aiChatSendBtn').disabled = false;
-      log.scrollTop = log.scrollHeight;
-    }
+      if (inCode || inStrong) return part;
+      return part.replace(/(₹[\d,]+(?:\.\d+)?(?:\s*(?:Cr|L|k|\/(?:d|mo)))?)/g, '<span class="ai-num">$1</span>');
+    }).join('');
   }
-  $('askAiBtn').addEventListener('click', () => { $('aiChatSheet').classList.add('show'); setTimeout(() => $('aiChatInput').focus(), 160); });
-  let AI_MEDIA_REC = null;
-  let AI_MEDIA_STREAM = null;
-  let AI_AUDIO_CHUNKS = [];
-  let AI_AUDIO_CTX = null;
-  let AI_AUDIO_SRC = null;
-  let AI_AUDIO_PROC = null;
-  let AI_AUDIO_GAIN = null;
-  let AI_PCM_CHUNKS = [];
-  let AI_PCM_RATE = 48000;
-  let AI_WAV_MODE = false;
-  let AI_REC_TIMER = null;
-  let AI_REC_SEC = 0;
-  let AI_REC_CANCELLED = false;
-  let AI_REC_STARTING = false;
-  let AI_SPEAK_ENABLED = safeGet('fold_ai_tts') !== '0';
 
-  function syncAiSpeakBtn(){
-    const btn = $('aiSpeakToggle'), lbl = $('aiSpeakLbl');
-    if (!btn || !lbl) return;
-    btn.setAttribute('aria-pressed', AI_SPEAK_ENABLED ? 'true' : 'false');
-    lbl.textContent = AI_SPEAK_ENABLED ? 'Voice On' : 'Muted';
+  function formatAiMarkdown(raw){
+    const lines = esc(raw || '').split(/\r?\n/);
+    let out = '', inUl = false, inOl = false, i = 0;
+    const closeLists = () => {
+      if (inUl) { out += '</ul>'; inUl = false; }
+      if (inOl) { out += '</ol>'; inOl = false; }
+    };
+    while (i < lines.length) {
+      const ln = lines[i];
+      const tr = ln.trim();
+      // Compact Markdown Table
+      if (tr.startsWith('|') && tr.endsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
+        closeLists();
+        const splitRow = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => formatAiInline_(c.trim()));
+        const headers = splitRow(tr);
+        i += 2;
+        let bodyRows = '';
+        while (i < lines.length && lines[i].trim().startsWith('|') && lines[i].trim().endsWith('|')) {
+          bodyRows += '<tr>' + splitRow(lines[i]).map(c => `<td>${c}</td>`).join('') + '</tr>';
+          i++;
+        }
+        out += `<div class="ai-tbl-wrap"><table class="ai-tbl"><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${bodyRows}</tbody></table></div>`;
+        continue;
+      }
+      const hm = tr.match(/^#{1,4}\s+(.*)$/);
+      if (hm) { closeLists(); out += `<h4>${formatAiInline_(hm[1])}</h4>`; i++; continue; }
+      const bm = ln.match(/^\s*[-*•]\s+(.*)$/);
+      if (bm) {
+        if (inOl) { out += '</ol>'; inOl = false; }
+        if (!inUl) { out += '<ul>'; inUl = true; }
+        out += `<li>${formatAiInline_(bm[1])}</li>`; i++; continue;
+      }
+      const om = ln.match(/^\s*\d+\.\s+(.*)$/);
+      if (om) {
+        if (inUl) { out += '</ul>'; inUl = false; }
+        if (!inOl) { out += '<ol>'; inOl = true; }
+        out += `<li>${formatAiInline_(om[1])}</li>`; i++; continue;
+      }
+      closeLists();
+      if (tr) out += `<div style="margin-top:4px;">${formatAiInline_(tr)}</div>`;
+      i++;
+    }
+    closeLists();
+    return out || formatAiInline_(esc(raw || ''));
   }
-  syncAiSpeakBtn();
 
   function stopAiSpeech(){
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+    if (AI_SPEAKING_BTN) {
+      AI_SPEAKING_BTN.classList.remove('speaking');
+      AI_SPEAKING_BTN.innerHTML = AI_PLAY_HTML;
+      AI_SPEAKING_BTN = null;
+    }
   }
 
-  function speakAiAnswer(mdText){
-    if (!AI_SPEAK_ENABLED || !('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') return;
+  function toggleSpeakMsg(mdText, btn){
+    if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+      return toast('Read aloud unavailable on this browser', { kind: 'info' });
+    }
+    if (AI_SPEAKING_BTN === btn) { stopAiSpeech(); return; }
+    stopAiSpeech();
+    const plain = String(mdText || '').replace(/[*_`#>|]+/g, ' ').replace(/₹\s*/g, 'rupees ').replace(/\s+/g, ' ').trim().slice(0, 750);
+    if (!plain) return;
     try {
-      stopAiSpeech();
-      const plain = String(mdText || '')
-        .replace(/[*_`#>]+/g, ' ')
-        .replace(/₹\s*/g, 'rupees ')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .slice(0, 700);
-      if (!plain) return;
       const utt = new SpeechSynthesisUtterance(plain);
       utt.lang = 'en-IN';
-      utt.rate = 1.02;
+      utt.rate = 1.03;
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
       const pick = voices.find(v => /en[-_]IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
       if (pick) utt.voice = pick;
+      utt.onend = () => { if (AI_SPEAKING_BTN === btn) stopAiSpeech(); };
+      utt.onerror = () => { if (AI_SPEAKING_BTN === btn) stopAiSpeech(); };
+      AI_SPEAKING_BTN = btn;
+      btn.classList.add('speaking');
+      btn.innerHTML = '<svg class="ui-ic" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg><span>Stop</span>';
       window.speechSynthesis.speak(utt);
-    } catch (_) {}
+    } catch (_) { stopAiSpeech(); }
   }
 
   function setAiVoiceStatus(mode, msg, showCancel){
@@ -9402,443 +10167,739 @@ body.sheet-open #appShell > .topbar{
     if (can) can.style.display = showCancel ? 'inline-flex' : 'none';
   }
 
-  function downsamplePcmTo16k(chunks, inRate, outRate){
-    let total = 0;
-    for (let i = 0; i < chunks.length; i++) total += chunks[i].length;
-    const merged = new Float32Array(total);
-    let off = 0;
-    for (let i = 0; i < chunks.length; i++) { merged.set(chunks[i], off); off += chunks[i].length; }
-    if (!inRate || inRate <= outRate) return { pcm: merged, sampleRate: inRate || outRate };
-    const ratio = inRate / outRate;
-    const newLen = Math.floor(total / ratio);
-    const out = new Float32Array(newLen);
-    for (let i = 0; i < newLen; i++) {
-      const start = Math.floor(i * ratio);
-      const end = Math.min(total, Math.floor((i + 1) * ratio));
-      if (end <= start) { out[i] = merged[start] || 0; continue; }
-      let sum = 0;
-      for (let j = start; j < end; j++) sum += merged[j];
-      out[i] = sum / (end - start);
-    }
-    return { pcm: out, sampleRate: outRate };
+  function autoResizeAiInput(){
+    const inp = $('aiChatInput');
+    if (!inp) return;
+    inp.style.height = 'auto';
+    inp.style.height = Math.min(108, Math.max(38, inp.scrollHeight)) + 'px';
   }
 
-  function computePcmRms(samples){
-    if (!samples || !samples.length) return 0;
-    let sumSq = 0;
-    for (let i = 0; i < samples.length; i++) sumSq += samples[i] * samples[i];
-    return Math.sqrt(sumSq / samples.length);
-  }
-
-  function encodePcmWav(samples, sampleRate){
-    const buf = new ArrayBuffer(44 + samples.length * 2);
-    const view = new DataView(buf);
-    const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
-    writeStr(0, 'RIFF');
-    view.setUint32(4, 36 + samples.length * 2, true);
-    writeStr(8, 'WAVE');
-    writeStr(12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeStr(36, 'data');
-    view.setUint32(40, samples.length * 2, true);
-    let p = 44;
-    for (let i = 0; i < samples.length; i++, p += 2) {
-      const s = Math.max(-1, Math.min(1, samples[i]));
-      view.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-    }
-    return new Blob([buf], { type: 'audio/wav' });
-  }
-
-  function cleanupAiMedia(){
-    clearInterval(AI_REC_TIMER); AI_REC_TIMER = null;
-    AI_REC_STARTING = false;
-    AI_WAV_MODE = false;
-    if (AI_AUDIO_PROC) {
-      try { AI_AUDIO_PROC.onaudioprocess = null; AI_AUDIO_PROC.disconnect(); } catch (_) {}
-      AI_AUDIO_PROC = null;
-    }
-    if (AI_AUDIO_SRC) { try { AI_AUDIO_SRC.disconnect(); } catch (_) {} AI_AUDIO_SRC = null; }
-    if (AI_AUDIO_GAIN) { try { AI_AUDIO_GAIN.disconnect(); } catch (_) {} AI_AUDIO_GAIN = null; }
-    if (AI_AUDIO_CTX) {
-      const ctx = AI_AUDIO_CTX;
-      AI_AUDIO_CTX = null;
-      try { if (ctx.state !== 'closed') ctx.close().catch(() => {}); } catch (_) {}
-    }
-    if (AI_MEDIA_STREAM) {
-      try { AI_MEDIA_STREAM.getTracks().forEach(t => t.stop()); } catch (_) {}
-      AI_MEDIA_STREAM = null;
-    }
-    AI_MEDIA_REC = null;
-    if ($('aiMicBtn')) $('aiMicBtn').classList.remove('listening', 'processing');
-    if ($('aiChatInput')) $('aiChatInput').placeholder = 'Ask anything…';
-  }
-
-  function stopAiRecording(cancel){
-    AI_REC_CANCELLED = Boolean(cancel);
+  function stopAiDictation(silent){
+    clearTimeout(AI_DICT_WATCHDOG); AI_DICT_WATCHDOG = null;
+    AI_DICT_ACTIVE = false;
     if (AI_MIC_REC) {
-      try { AI_MIC_REC.stop(); } catch (_) {}
-      AI_MIC_REC = null;
-      cleanupAiMedia();
-      setAiVoiceStatus('', '');
-      return;
+      const r = AI_MIC_REC; AI_MIC_REC = null;
+      try { r.stop(); } catch (_) {}
     }
-    if (AI_WAV_MODE) {
-      const chunks = AI_PCM_CHUNKS.slice();
-      const inRate = AI_PCM_RATE || 48000;
-      const wasCancelled = AI_REC_CANCELLED;
-      AI_PCM_CHUNKS = [];
-      cleanupAiMedia();
-      if (wasCancelled) { setAiVoiceStatus('', ''); return; }
-      let rawCount = 0;
-      for (let i = 0; i < chunks.length; i++) rawCount += chunks[i].length;
-      if (!rawCount) {
-        setAiVoiceStatus('error', 'No audio samples captured (mic inactive or suspended by iOS). Tap again or use the iPhone keyboard mic.', false);
-        return;
-      }
-      const { pcm, sampleRate } = downsamplePcmTo16k(chunks, inRate, 16000);
-      const durSec = pcm.length / sampleRate;
-      if (durSec < 0.35) {
-        setAiVoiceStatus('error', 'Recording too short (' + durSec.toFixed(1) + 's) — tap mic, speak your question, then tap again.', false);
-        return;
-      }
-      const rms = computePcmRms(pcm);
-      if (rms < 0.0005) {
-        setAiVoiceStatus('error', 'Audio was completely silent — check mic access / mute switch, or use the iPhone keyboard mic.', false);
-        return;
-      }
-      const wavBlob = encodePcmWav(pcm, sampleRate);
-      submitAiAudioClip(wavBlob, 'audio/wav');
-      return;
-    }
-    if (AI_MEDIA_REC && AI_MEDIA_REC.state !== 'inactive') {
-      try { AI_MEDIA_REC.stop(); } catch (_) { cleanupAiMedia(); setAiVoiceStatus('', ''); }
-      return;
-    }
-    cleanupAiMedia();
-    setAiVoiceStatus('', '');
+    if ($('aiMicBtn')) $('aiMicBtn').classList.remove('listening');
+    if (silent) setAiVoiceStatus('', '');
   }
 
-  function blobToBase64NoPrefix(blob){
-    return new Promise((resolve, reject) => {
-      const fr = new FileReader();
-      fr.onload = () => {
-        const res = String(fr.result || '');
-        const idx = res.indexOf(',');
-        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+  function startAiDictation(){
+    if (AI_DICT_ACTIVE || AI_MIC_REC) {
+      stopAiDictation(true);
+      return;
+    }
+    const inp = $('aiChatInput');
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      if (inp) inp.focus();
+      setAiVoiceStatus('info', 'Tap the mic key on your iPhone keyboard for instant dictation.', false);
+      return;
+    }
+    try {
+      const baseText = inp ? inp.value.trim() : '';
+      const rec = new SR();
+      let gotAnyEvent = false;
+      AI_MIC_REC = rec;
+      AI_DICT_ACTIVE = true;
+      rec.lang = 'en-IN';
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+      if ($('aiMicBtn')) $('aiMicBtn').classList.add('listening');
+      setAiVoiceStatus('listening', 'Dictating… speak now (tap mic to stop)', true);
+      AI_DICT_WATCHDOG = setTimeout(() => {
+        if (!gotAnyEvent && AI_MIC_REC === rec) {
+          stopAiDictation(false);
+          if (inp) inp.focus();
+          setAiVoiceStatus('info', 'Use the mic key on your iPhone keyboard for instant dictation.', false);
+        }
+      }, 2200);
+      rec.onstart = () => { gotAnyEvent = true; clearTimeout(AI_DICT_WATCHDOG); };
+      rec.onaudiostart = () => { gotAnyEvent = true; clearTimeout(AI_DICT_WATCHDOG); };
+      rec.onresult = ev => {
+        gotAnyEvent = true; clearTimeout(AI_DICT_WATCHDOG);
+        let interim = '', finalTxt = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const piece = ev.results[i][0] ? ev.results[i][0].transcript : '';
+          if (ev.results[i].isFinal) finalTxt += piece;
+          else interim += piece;
+        }
+        if (inp) {
+          const combined = [baseText, (finalTxt || interim).trim()].filter(Boolean).join(' ');
+          inp.value = combined;
+          autoResizeAiInput();
+        }
       };
-      fr.onerror = () => reject(new Error('Could not read audio clip.'));
-      fr.readAsDataURL(blob);
-    });
+      rec.onerror = ev => {
+        gotAnyEvent = true; clearTimeout(AI_DICT_WATCHDOG);
+        const code = ev && ev.error ? String(ev.error) : '';
+        stopAiDictation(true);
+        if (code === 'no-speech') {
+          setAiVoiceStatus('info', 'No speech detected — try again or tap the keyboard mic.', false);
+        } else if (code !== 'aborted') {
+          if (inp) inp.focus();
+          setAiVoiceStatus('info', 'Tap the mic key on your iPhone keyboard for instant dictation.', false);
+        }
+      };
+      rec.onend = () => {
+        clearTimeout(AI_DICT_WATCHDOG);
+        const hadText = inp && inp.value.trim().length > 0;
+        if (AI_MIC_REC === rec) stopAiDictation(true);
+        if (hadText && inp) {
+          setAiVoiceStatus('info', 'Dictation ready — edit if needed, then tap Send.', false);
+          setTimeout(() => { if (!AI_DICT_ACTIVE) setAiVoiceStatus('', ''); }, 2800);
+        }
+      };
+      rec.start();
+    } catch (_) {
+      stopAiDictation(true);
+      if (inp) inp.focus();
+      setAiVoiceStatus('info', 'Tap the mic key on your iPhone keyboard for instant dictation.', false);
+    }
   }
 
-  async function submitAiAudioClip(blob, mimeType){
+  function clearAiStageTimers(){
+    AI_STAGES_TIMER.forEach(t => clearTimeout(t));
+    AI_STAGES_TIMER = [];
+  }
+
+  function setAiSendMode(mode){
+    const btn = $('aiChatSendBtn');
+    if (!btn) return;
+    const isStop = mode === 'stop';
+    btn.setAttribute('data-mode', isStop ? 'stop' : 'send');
+    btn.setAttribute('aria-label', isStop ? 'Stop request' : 'Send question');
+    btn.setAttribute('type', isStop ? 'button' : 'submit');
+    if ($('aiChatForm')) $('aiChatForm').classList.toggle('is-thinking', isStop);
+  }
+
+  function abortAiRequest(silent){
+    clearAiStageTimers();
+    if (AI_ABORT_CTRL) {
+      const c = AI_ABORT_CTRL; AI_ABORT_CTRL = null;
+      try { c.abort(); } catch (_) {}
+    }
+    if (silent) AI_REQ_SEQ++;
+    setAiSendMode('send');
+  }
+
+  function isAiNearBottom(){
     const log = $('aiChatLog');
+    if (!log) return true;
+    return (log.scrollHeight - log.scrollTop - log.clientHeight) < 92;
+  }
+
+  function scrollAiBottom(force){
+    const log = $('aiChatLog');
+    const jump = $('aiJumpBottomBtn');
+    if (!log) return;
+    if (force || isAiNearBottom()) {
+      log.scrollTop = log.scrollHeight;
+      if (jump) jump.classList.remove('show');
+    } else if (jump) {
+      jump.classList.add('show');
+    }
+  }
+
+  function buildPersonalizedAiStarters(){
+    const starters = [];
+    const alerts = STATE ? getActiveAnomalies() : [];
+    const openBills = STATE ? ((STATE.bills || []).filter(b => !/^paid$/i.test(b.status || ''))) : [];
+    if (alerts.length > 0) {
+      starters.push({ label: `Explain ${alerts.length} spend alert${alerts.length > 1 ? 's' : ''}`, sub: 'Top anomaly & action', q: 'Explain my active spend alerts', attn: true });
+    }
+    if (openBills.length > 0) {
+      const dueSum = openBills.reduce((a, b) => a + Math.max(0, (Number(b.totalDue) || 0) - (Number(b.paidSoFar) || 0)), 0);
+      starters.push({ label: `${openBills.length} open bill${openBills.length > 1 ? 's' : ''}`, sub: `${inrShort(dueSum)} due`, q: 'What bills are due soon?' });
+    }
+    starters.push({ label: 'Dining vs last month', sub: 'Category pace check', q: 'How much did I spend on Food & Dining this month vs last month?' });
+    starters.push({ label: 'Best card ₹25k hotel', sub: 'Float, cap & waiver', q: 'Which card should I swipe for a ₹25,000 Marriott hotel stay right now?' });
+    starters.push({ label: '30-day cash trough', sub: 'Safe spend buffer', q: 'What is my 30-day free cash and trough?' });
+    starters.push({ label: 'Net worth & mix', sub: 'Assets vs debt', q: 'Summarize my net worth and asset allocation' });
+    starters.push({ label: 'Where to trim ₹15k?', sub: 'Savings ideas', q: 'Where are the top 3 realistic places I can trim ₹15,000/month?' });
+    return starters.slice(0, 6);
+  }
+
+  function renderAiStarters(){
+    const grid = $('aiStarterCards');
+    const rail = $('aiStarterChips');
+    const list = buildPersonalizedAiStarters();
+    if (grid) {
+      grid.innerHTML = list.map(s => `<button type="button" class="ai-starter-card${s.attn ? ' attn' : ''}" data-ai-q="${esc(s.q)}"><span class="sc-lbl">${esc(s.label)}</span><span class="sc-sub">${esc(s.sub)}</span></button>`).join('');
+      applyStagger(grid, '.ai-starter-card', 6);
+    }
+    if (rail) {
+      rail.innerHTML = list.map(s => `<button type="button" class="preset-chip" data-ai-q="${esc(s.q)}">${esc(s.label)}</button>`).join('');
+    }
+  }
+
+  function resetAiChatDom(){
+    const log = $('aiChatLog');
+    if (log) {
+      log.innerHTML = `<div class="ai-welcome" id="aiWelcome"><div class="ai-welcome-title">Ask your live ledger</div><div class="ai-welcome-sub">Ask about spending, cards, bills, or net worth.</div><div class="ai-starter-grid" id="aiStarterCards"></div></div>`;
+    }
+    if ($('aiStarterChips')) $('aiStarterChips').classList.remove('show');
+    if ($('aiJumpBottomBtn')) $('aiJumpBottomBtn').classList.remove('show');
+    if ($('aiModelBadge')) $('aiModelBadge').textContent = 'Live';
+    setAiVoiceStatus('', '');
+    renderAiStarters();
+  }
+
+  function runAiAction(act, payload){
+    if (act === 'deep_ai' && payload && payload.q) { submitAiQuestion(payload.q, { forceAi: true }); return; }
+    if (act === 'retry' && payload && payload.q) { submitAiQuestion(payload.q, { forceAi: Boolean(payload.forceAi) }); return; }
+    $('aiChatSheet').classList.remove('show');
+    if (act === 'open_cards') setTab('cards');
+    else if (act === 'open_wealth') setTab('wealth');
+    else if (act === 'open_trends') setTab('trends');
+    else if (act === 'open_txns') setTab('txns');
+    else if (act === 'open_txns_cat' && payload) jumpToMonthTxns(payload.ym || SELECTED_YM, payload.cat || '', '');
+    else if (act === 'open_alerts') openAnomalySheet();
+    else if (act === 'open_claims') openClaimsSheet();
+    else if (act === 'open_review') openReviewSheet();
+    else if (act === 'open_cashflow') openCashflowSheet();
+    else if (act === 'open_bills') { setTab('month'); setTimeout(() => { const el = $('mBillsList'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 140); }
+  }
+
+  function appendAiActions(container, rawAnswer, opts){
+    const o = opts || {};
+    const bar = document.createElement('div');
+    bar.className = 'ai-msg-actions';
+
+    if (Array.isArray(o.links)) {
+      o.links.forEach(lk => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ai-act-btn'; b.textContent = lk.label;
+        b.addEventListener('click', () => runAiAction(lk.act, lk.payload));
+        bar.appendChild(b);
+      });
+    }
+    if (o.retryQuestion) {
+      const rb = document.createElement('button');
+      rb.type = 'button'; rb.className = 'ai-act-btn primary'; rb.textContent = 'Retry';
+      rb.addEventListener('click', () => runAiAction('retry', { q: o.retryQuestion, forceAi: o.retryForceAi }));
+      bar.appendChild(rb);
+    }
+    if (rawAnswer) {
+      const cp = document.createElement('button');
+      cp.type = 'button'; cp.className = 'ai-act-btn';
+      const COPY_IC_HTML = '<svg class="ui-ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span>';
+      const COPIED_IC_HTML = '<svg class="ui-ic ic-swap-pop" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg><span style="color:#10B981;">Copied</span>';
+      cp.innerHTML = COPY_IC_HTML;
+      cp.addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(rawAnswer).then(() => {
+            cp.innerHTML = COPIED_IC_HTML;
+            setTimeout(() => { cp.innerHTML = COPY_IC_HTML; }, 1400);
+          }).catch(() => toast('Copy failed', { kind: 'err' }));
+        } else { toast('Clipboard unavailable', { kind: 'info' }); }
+      });
+      bar.appendChild(cp);
+
+      const sp = document.createElement('button');
+      sp.type = 'button'; sp.className = 'ai-act-btn';
+      sp.innerHTML = AI_PLAY_HTML;
+      sp.addEventListener('click', () => toggleSpeakMsg(rawAnswer, sp));
+      bar.appendChild(sp);
+    }
+    if (bar.children.length > 0) container.appendChild(bar);
+  }
+
+  function extractAmountFromAiQuery_(q){
+    const s = String(q || '').replace(/,/g, '');
+    let m = s.match(/(\d+(?:\.\d+)?)\s*(?:cr|crore)/i);
+    if (m) return Math.round(Number(m[1]) * 1e7);
+    m = s.match(/(\d+(?:\.\d+)?)\s*(?:l|lac|lakh|lakhs)\b/i);
+    if (m) return Math.round(Number(m[1]) * 1e5);
+    m = s.match(/(\d+(?:\.\d+)?)\s*k\b/i);
+    if (m) return Math.round(Number(m[1]) * 1e3);
+    m = s.match(/(?:₹|rs\.?|inr)\s*(\d+(?:\.\d+)?)/i);
+    if (m) return Math.round(Number(m[1]));
+    const bareRe = /\b(\d{3,8}(?:\.\d+)?)\b/g;
+    let bm;
+    while ((bm = bareRe.exec(s)) !== null) {
+      const val = Math.round(Number(bm[1]) || 0);
+      const before = s.slice(Math.max(0, bm.index - 20), bm.index).toLowerCase();
+      const after = s.slice(bm.index + bm[1].length, bm.index + bm[1].length + 14).toLowerCase();
+      if (val >= 2020 && val <= 2035) continue;
+      if (/(?:ending|last\s*4|card|xx|\*{2,})\s*$/i.test(before)) continue;
+      if (/^\s*(?:d\b|days?\b|mo\b|months?\b|yrs?\b|years?\b|%|pts?\b|points?\b)/i.test(after)) continue;
+      return val;
+    }
+    return 5000;
+  }
+
+  // v8.2: 0 ms deterministic client-side instant answer engine backed directly by in-memory STATE
+  function tryLocalInstantAnswer(qRaw){
+    if (!STATE) return null;
+    const q = String(qRaw || '').trim();
+    const ql = q.toLowerCase();
+    // Hand nuanced / strategic / open-ended questions directly to Gemini
+    const isAdvisory = /\b(why|should i|trim|cut|optimi[sz]e|forecast|predict|strategy|what if|advise|advice|plan|tax|itr|gst|save more|where can i|explain why|how can i|analyze)\b/i.test(ql);
+    const isAlertAsk = /\b(alert|anomal|radar|spike|creep)\b/i.test(ql);
+    const isCardPick = /\b(best card|which card|what card|card should|card for|swipe)\b/i.test(ql);
+    if (isAdvisory && !isAlertAsk && !isCardPick) return null;
+
+    const latestYM = AVAILABLE_YMS.length ? AVAILABLE_YMS[AVAILABLE_YMS.length - 1] : fmtLocalISO(new Date()).slice(0, 7);
+    const prevYM = AVAILABLE_YMS.length >= 2 ? AVAILABLE_YMS[AVAILABLE_YMS.length - 2] : '';
+    const txnsAll = STATE.transactions || [];
+    const livingAll = txnsAll.filter(t => (t.type === 'Expense' || t.type === 'Refund') && (!EXCL_LOANS || t.category !== 'Loans'));
+
+    // 0a. Relative day queries: today / yesterday
+    if (/\b(today|yesterday)\b/i.test(ql) && /\b(spend|spent|expense|txns|transactions|how much)\b/i.test(ql)) {
+      const d = new Date();
+      if (/\byesterday\b/i.test(ql)) d.setDate(d.getDate() - 1);
+      const iso = fmtLocalISO(d);
+      const dayList = livingAll.filter(t => t.date === iso);
+      const sum = dayList.reduce((a, t) => a + effAmt(t), 0);
+      const label = /\byesterday\b/i.test(ql) ? 'Yesterday' : 'Today';
+      if (!dayList.length) return { answer: `**${label} (${iso}):** **₹0** logged so far.`, links: [{ label: 'Open Ledger', act: 'open_txns' }] };
+      const top = dayList.slice(0, 6).map(t => `- **${t.merchant || t.category}**: **${inr(effAmt(t))}** (${t.category})`).join('\n');
+      return { answer: `**${label} (${iso}):** **${inr(sum)}** across ${dayList.length} txn${dayList.length > 1 ? 's' : ''}\n${top}`, links: [{ label: 'Open Ledger', act: 'open_txns' }] };
+    }
+
+    // 0b. Multi-month / YTD queries: last 3 months, this year, YTD
+    if (/\b(last\s*3\s*months?|past\s*3\s*months?|3m|this\s*year|ytd)\b/i.test(ql) && /\b(spend|spent|expense|total|average|avg|how much)\b/i.test(ql) && !isCardPick) {
+      const isYtd = /\b(this\s*year|ytd)\b/i.test(ql);
+      const yms = isYtd ? AVAILABLE_YMS.filter(ym => ym.startsWith(latestYM.slice(0, 4))) : AVAILABLE_YMS.slice(-3);
+      if (yms.length) {
+        const stats = yms.map(ym => ({ ym, st: getMonthStats(ym) }));
+        const tot = stats.reduce((a, x) => a + x.st.netLiving, 0);
+        const avg = Math.round(tot / stats.length);
+        const rows = stats.slice(-6).map(x => `| ${fmtMonthPretty(x.ym)} | **${inr(x.st.netLiving)}** | ${inr(x.st.baseline)} |`).join('\n');
+        return {
+          answer: `**${isYtd ? latestYM.slice(0, 4) + ' YTD' : 'Last ' + stats.length + ' Months'} Spend: ${inr(tot)}** (avg **${inr(avg)}/mo**)\n| Month | Net Spend | Baseline |\n|---|---|---|\n${rows}`,
+          links: [{ label: 'Open Trends', act: 'open_trends' }]
+        };
+      }
+    }
+
+    // 0c. Specific merchant lookup: "how much at Swiggy", "last Amazon order", "spent on Uber"
+    const mMerch = ql.match(/(?:spent\s+(?:at|on)|how\s+much\s+(?:at|on)|last|recent|total\s+(?:at|on))\s+([a-z0-9&'. -]{3,28}?)(?:\s+(?:order|txn|transaction|spend|this\s+month|last\s+month|in\s+[a-z]+)\b|\?|$)/i);
+    if (mMerch && !isCardPick) {
+      const needle = mMerch[1].trim().toLowerCase();
+      const skipWords = new Set(['food','dining','groceries','shopping','travel','fuel','transport','medical','rent','utilities','loans','bills','this month','last month','everything','total','overall']);
+      if (needle.length >= 3 && !skipWords.has(needle)) {
+        const hits = livingAll.filter(t => String(t.merchant || '').toLowerCase().includes(needle) || String(t.rawMerchant || '').toLowerCase().includes(needle));
+        if (hits.length > 0) {
+          const mCur = hits.filter(t => t.date && t.date.startsWith(latestYM));
+          const totAll = hits.reduce((a, t) => a + effAmt(t), 0);
+          const totCur = mCur.reduce((a, t) => a + effAmt(t), 0);
+          const recent = hits.slice(0, 4).map(t => `- ${t.date}: **${inr(effAmt(t))}** (${t.paymentMethod || t.category})`).join('\n');
+          return {
+            answer: `**${hits[0].merchant}** — **${inr(totCur)}** in ${fmtMonthPretty(latestYM)} (${mCur.length} txn${mCur.length === 1 ? '' : 's'}), **${inr(totAll)}** total across ${hits.length} loaded txns:\n${recent}`,
+            links: [{ label: 'Open Ledger', act: 'open_txns' }]
+          };
+        }
+      }
+    }
+
+    // 0d. Named month detection (e.g. "October dining", "Nov spend", "Sep 2026 budget")
+    const monthMap = { jan: '01', january: '01', feb: '02', february: '02', mar: '03', march: '03', apr: '04', april: '04', may: '05', jun: '06', june: '06', jul: '07', july: '07', aug: '08', august: '08', sep: '09', sept: '09', september: '09', oct: '10', october: '10', nov: '11', november: '11', dec: '12', december: '12' };
+    const qlForMonth = ql.replace(/\bmay\s+(?:i|be|have|not|need|exceed|cross)\b/gi, '');
+    const mNamed = qlForMonth.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(20\d{2}))?\b/i);
+    let namedYM = '';
+    if (mNamed) {
+      const mm = monthMap[mNamed[1].toLowerCase()];
+      const yy = mNamed[2] || '';
+      const cand = AVAILABLE_YMS.slice().reverse().find(ym => ym.slice(5, 7) === mm && (!yy || ym.startsWith(yy)));
+      if (cand) namedYM = cand;
+    }
+
+    // 1. Spend alerts / anomalies
+    if (isAlertAsk) {
+      const alerts = getActiveAnomalies();
+      if (!alerts.length) return { answer: 'No active spend alerts right now — everything looks calm.', links: [{ label: 'Open Alerts', act: 'open_alerts' }] };
+      const lines = alerts.slice(0, 6).map(a => `- **${a.title}** — ${a.detail || 'Review recommended'}`);
+      return {
+        answer: `You have **${alerts.length} active spend alert${alerts.length > 1 ? 's' : ''}**:\n${lines.join('\n')}`,
+        links: [{ label: 'Open Alerts', act: 'open_alerts' }]
+      };
+    }
+
+    // 2. Best card / swipe recommendation (local 5-factor check matching Cards tab)
+    if (isCardPick) {
+      const cards = (STATE.cards || []).filter(c => !c.archived);
+      if (!cards.length) return null;
+      const cat = inferLocalSpendCategory(ql) || 'misc';
+      const amt = extractAmountFromAiQuery_(q);
+      const todayD = new Date(); todayD.setHours(12, 0, 0, 0);
+      const curYM = fmtLocalISO(todayD).slice(0, 7);
+      const mtdBy = Object.create(null);
+      (STATE.transactions || []).forEach(t => {
+        if ((t.type === 'Expense' || t.type === 'Refund') && t.date && t.date.startsWith(curYM)) {
+          const k = String(t.paymentMethod || '').toLowerCase();
+          mtdBy[k] = (mtdBy[k] || 0) + effAmt(t);
+        }
+      });
+      const rules = {
+        swiggy: { re: /swiggy/i, capMo: 15000, why: '10% Swiggy cashback / Instamart & Dineout' },
+        fuel: { re: /bpcl|octane/i, capMo: 10000, why: 'Accelerated BPCL valueback + surcharge waiver' },
+        travel: { re: /makemytrip|mmt|marriott|diners|amex/i, capMo: 0, why: 'Accelerated hotel/flight miles & milestones' },
+        amazon: { re: /amazon/i, capMo: 0, why: '5% Amazon cashback (Prime)' },
+        upi: { re: /rupay/i, capMo: 0, why: 'UPI credit-card QR rewards' },
+        dining: { re: /diners|swiggy|amex/i, capMo: 0, why: 'Accelerated dining points / Dineout stack' },
+        forex: { re: /makemytrip|mmt|diners|marriott/i, capMo: 0, why: 'Strong intl points / milestone progress' },
+        misc: { re: /amex|diners|marriott/i, capMo: 0, why: 'Counts toward high-value milestones' }
+      };
+      const r = rules[cat] || rules.misc;
+      const calcFloat = bd => {
+        const day = Number(bd); if (!day || day < 1 || day > 31) return 0;
+        const dim = new Date(todayD.getFullYear(), todayD.getMonth() + 1, 0).getDate();
+        let dt = new Date(todayD.getFullYear(), todayD.getMonth(), Math.min(day, dim), 12, 0, 0);
+        if (dt <= todayD) {
+          const ndim = new Date(todayD.getFullYear(), todayD.getMonth() + 2, 0).getDate();
+          dt = new Date(todayD.getFullYear(), todayD.getMonth() + 1, Math.min(day, ndim), 12, 0, 0);
+        }
+        return Math.round((dt.getTime() - todayD.getTime()) / 86400000) + 20;
+      };
+      const ranked = cards.map(c => {
+        const label = `${c.variant || ''} ${c.name || ''}`;
+        const sheetCats = Array.isArray(c.bestCategories) ? c.bestCategories.map(x => String(x).toLowerCase()) : [];
+        let score = 40;
+        if (sheetCats.includes(cat)) score += 35;
+        if (r.re.test(label)) score += 28;
+        const floatD = calcFloat(c.billingDay);
+        score += Math.min(12, Math.round(floatD / 4));
+        const rem = Number(c.remainingSpend) || 0;
+        if (rem > 0 && Number(c.feeInclGst) > 0) score += 8;
+        const cap = Number(c.monthlyCap) || r.capMo || 0;
+        const mtd = Math.max(0, mtdBy[String(c.name || '').toLowerCase()] || 0);
+        const capLeft = (cap > 0 && r.re.test(label)) ? Math.max(0, cap - mtd) : null;
+        if (capLeft !== null && amt > capLeft) score -= 18;
+        return { name: c.variant || c.name, score, floatD, rem, capLeft };
+      }).sort((a, b) => b.score - a.score);
+      const top = ranked[0], run = ranked[1];
+      const bits = [`Top pick for **${inr(amt)}** (${cat}): **${top.name}**`];
+      const table = [`| Card | Float | Cap Left | Waiver Left |`, `|---|---|---|---|`];
+      ranked.slice(0, 3).forEach(x => table.push(`| **${x.name}** | ${x.floatD}d | ${x.capLeft === null ? '—' : inrShort(x.capLeft)} | ${x.rem > 0 ? inrShort(x.rem) : 'Met'} |`));
+      bits.push(table.join('\n'));
+      bits.push(`*${r.why}*${run && top.capLeft !== null && amt > top.capLeft ? ` — consider splitting overflow onto **${run.name}**.` : '.'}`);
+      return { answer: bits.join('\n\n'), links: [{ label: 'Open Cards', act: 'open_cards' }] };
+    }
+
+    // 3. Open / upcoming card bills
+    if (/\b(bill|bills|due|unpaid|card\s*due)\b/i.test(ql) && !/\bhike|creep|subscri/i.test(ql)) {
+      const open = (STATE.bills || []).filter(b => !/^paid$/i.test(b.status || '')).sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+      if (!open.length) return { answer: 'No open credit card bills right now.', links: [{ label: 'Upcoming Bills', act: 'open_bills' }] };
+      const tot = open.reduce((a, b) => a + Math.max(0, (Number(b.totalDue) || 0) - (Number(b.paidSoFar) || 0)), 0);
+      const lines = open.slice(0, 6).map(b => {
+        const rem = Math.max(0, (Number(b.totalDue) || 0) - (Number(b.paidSoFar) || 0));
+        return `| **${b.cardName}** | ${inr(rem)} | ${b.dueDate || 'TBD'} |`;
+      });
+      return {
+        answer: `**${open.length} open bill${open.length > 1 ? 's' : ''}** totaling **${inr(tot)}**:\n| Card | Due | Date |\n|---|---|---|\n${lines.join('\n')}`,
+        links: [{ label: 'View Bills', act: 'open_bills' }, { label: 'Cash Timeline', act: 'open_cashflow' }]
+      };
+    }
+
+    // 4. Claims / reimbursements
+    if (/\b(claim|reimburs|work expense|owed)\b/i.test(ql)) {
+      const claims = getClaimTransactions().filter(t => t.claimStatus !== 'Reimbursed');
+      if (!claims.length) return { answer: 'All work claims appear settled — **₹0** pending.', links: [{ label: 'Claims Hub', act: 'open_claims' }] };
+      const pending = claims.reduce((a, t) => a + Math.max(0, Math.abs(t.amount || 0) - (Number(t.recovered) || 0)), 0);
+      return {
+        answer: `**${claims.length} open claim${claims.length > 1 ? 's' : ''}** with **${inr(pending)}** pending recovery.`,
+        links: [{ label: 'Open Claims', act: 'open_claims' }]
+      };
+    }
+
+    // 5. Review queue
+    if (/\b(review queue|needs review|pending review)\b/i.test(ql)) {
+      const rq = STATE.reviewQueue || [];
+      return {
+        answer: rq.length ? `**${rq.length} item${rq.length > 1 ? 's' : ''}** waiting in Review Queue.` : 'Review Queue is clear (**0** pending).',
+        links: [{ label: 'Open Review', act: 'open_review' }]
+      };
+    }
+
+    // 6. Subscriptions
+    if (/\b(subscri|recurring)\b/i.test(ql) && !/\bhike|creep|went up|increas/i.test(ql)) {
+      const subs = STATE.subscriptions || [];
+      if (!subs.length) return { answer: 'No active subscriptions detected.', links: [{ label: 'Open Trends', act: 'open_trends' }] };
+      const mo = subs.reduce((a, s) => a + (/year|annual/i.test(s.cycle || '') ? (Number(s.amount) || 0) / 12 : (Number(s.amount) || 0)), 0);
+      const top = subs.slice().sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 6).map(s => `- **${s.merchant}**: **${inr(s.amount)}** / ${s.cycle || 'mo'}`);
+      return {
+        answer: `**${subs.length} subscriptions** (~**${inr(mo)}/mo** est.):\n${top.join('\n')}`,
+        links: [{ label: 'Open Trends', act: 'open_trends' }]
+      };
+    }
+
+    // 7. 30-day free cash / cash trough
+    if (/\b(free cash|trough|cash\s*flow|cash buffer|safely spend|can i spend)\b/i.test(ql)) {
+      const cf = build30DayCashflowProjection();
+      const askAmt = /\b(can i spend|safely spend)\b/i.test(ql) ? extractAmountFromAiQuery_(q) : 0;
+      let extra = '';
+      if (askAmt > 0 && /\b(can i spend|safely spend)\b/i.test(ql)) {
+        const after = cf.minBal - askAmt;
+        extra = after >= 0
+          ? `\n\nSpending **${inrShort(askAmt)}** leaves a projected trough of **${inrShort(after)}** (covered).`
+          : `\n\nSpending **${inrShort(askAmt)}** would push your 30-day trough to **${inrShort(after)}** (shortfall).`;
+      }
+      return {
+        answer: `- Starting liquid cash: **${inrShort(cf.startCash)}**\n- 30-day lowest trough: **${inrShort(cf.minBal)}** on ${cf.minDate}\n- Projected Day-30 cash: **${inrShort(cf.endCash)}**${extra}`,
+        links: [{ label: 'Cash Timeline', act: 'open_cashflow' }]
+      };
+    }
+
+    // 8. Net worth / assets / liabilities / allocation
+    if (/\b(net\s*worth|gross asset|asset allocation|portfolio summary|liabilit|unrealized|how much do i have)\b/i.test(ql)) {
+      const s = STATE.summary || {};
+      const nw = (s.grossAssets || 0) - (s.totalLiabilities || 0);
+      const alloc = (STATE.allocation || []).slice(0, 6).map(a => `| ${a.assetClass} | ${a.currentPct}% | ${a.targetPct}% | ${inrShort(a.currentValue)} |`).join('\n');
+      return {
+        answer: `**Liquid & Invested Net Worth: ${inrShort(nw)}**\n- Gross Assets: **${inrShort(s.grossAssets || 0)}** (Cash ${inrShort(s.liquidCash || 0)})\n- Liabilities: **${inrShort(s.totalLiabilities || 0)}**\n- Unrealized P/L: **${inrShort(s.unrealizedPL || 0)}**` +
+          (alloc ? `\n\n| Asset Class | Actual | Target | Value |\n|---|---|---|---|\n${alloc}` : ''),
+        links: [{ label: 'Open Wealth', act: 'open_wealth' }]
+      };
+    }
+
+    // 9. Loans & EMIs
+    if (/\b(loan|emi|mortgage|debt)\b/i.test(ql)) {
+      const liabs = (STATE.liabilities || []).filter(l => !/revolving/i.test(l.type || ''));
+      if (!liabs.length) return { answer: 'No active installment loans found.', links: [{ label: 'Open Wealth', act: 'open_wealth' }] };
+      const totEmi = liabs.reduce((a, l) => a + (Number(l.emi) || 0), 0);
+      const totOut = liabs.reduce((a, l) => a + (Number(l.outstanding) || 0), 0);
+      const rows = liabs.slice(0, 6).map(l => `| **${l.name}** | ${inrShort(l.outstanding)} | ${inr(l.emi)} |`).join('\n');
+      return {
+        answer: `**${liabs.length} active loan${liabs.length > 1 ? 's' : ''}** — Total outstanding **${inrShort(totOut)}**, EMIs **${inr(totEmi)}/mo**:\n| Loan | Outstanding | EMI |\n|---|---|---|\n${rows}`,
+        links: [{ label: 'Open Wealth', act: 'open_wealth' }]
+      };
+    }
+
+    // 10. Top merchants
+    if (/\b(top merchant|biggest merchant|most spent at|where did i spend)\b/i.test(ql)) {
+      const m = getMonthStats(latestYM);
+      const byM = Object.create(null);
+      m.living.forEach(t => { const k = (t.merchant || 'Unknown').trim(); byM[k] = (byM[k] || 0) + effAmt(t); });
+      const top = Object.entries(byM).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      if (!top.length) return null;
+      return {
+        answer: `**Top merchants in ${fmtMonthPretty(latestYM)}:**\n` + top.map((x, i) => `${i + 1}. **${x[0]}** — **${inr(x[1])}**`).join('\n'),
+        links: [{ label: 'Open Ledger', act: 'open_txns' }]
+      };
+    }
+
+    // 11. Category or overall month vs last month / budget
+    if (namedYM || /\b(spend|spent|budget|left|remaining|burn|pace|expense)\b/i.test(ql)) {
+      const tgtYM = namedYM || latestYM;
+      const cur = getMonthStats(tgtYM);
+      const tgtIdx = AVAILABLE_YMS.indexOf(tgtYM);
+      const tgtPrevYM = tgtIdx > 0 ? AVAILABLE_YMS[tgtIdx - 1] : '';
+      const prev = tgtPrevYM ? getMonthStats(tgtPrevYM) : null;
+      const cats = Object.keys(Object.assign({}, STATE.budgets || {}, cur.byCat || {}, prev ? prev.byCat : {}));
+      const aliases = {
+        dining: ['food', 'dining', 'restaurant', 'swiggy', 'zomato'],
+        food: ['food', 'dining', 'restaurant'],
+        grocer: ['grocer', 'instamart', 'blinkit', 'zepto'],
+        fuel: ['fuel', 'petrol', 'transport', 'commute'],
+        travel: ['travel', 'flight', 'hotel'],
+        shop: ['shopping', 'online', 'amazon'],
+        medical: ['medical', 'health', 'pharma', 'doctor'],
+        insur: ['insurance', 'lic', 'policy', 'premium', 'ergo', 'acko', 'aig', 'bupa'],
+        rent: ['rent', 'housing', 'society'],
+        utilit: ['utilit', 'electric', 'wifi', 'broadband', 'bill']
+      };
+      let matchedCat = cats.find(c => ql.includes(c.toLowerCase()));
+      if (!matchedCat) {
+        for (const [kw, targets] of Object.entries(aliases)) {
+          if (ql.includes(kw)) {
+            matchedCat = cats.find(c => targets.some(t => c.toLowerCase().includes(t)));
+            if (matchedCat) break;
+          }
+        }
+      }
+      if (matchedCat) {
+        const cv = Math.round(cur.byCat[matchedCat] || 0);
+        const pv = prev ? Math.round(prev.byCat[matchedCat] || 0) : 0;
+        const cap = Number((STATE.budgets || {})[matchedCat]) || 0;
+        const delta = prev && pv > 0 ? Math.round(((cv - pv) / pv) * 100) : null;
+        return {
+          answer: `**${matchedCat} — ${fmtMonthPretty(tgtYM)}:** **${inr(cv)}**` +
+            (cap > 0 ? ` (${Math.round((cv / cap) * 100)}% of **${inr(cap)}** budget, ${cv <= cap ? '**' + inr(cap - cv) + ' left**' : '**' + inr(cv - cap) + ' over**'})` : '') +
+            (prev ? `\n- Previous month (${fmtMonthPretty(tgtPrevYM)}): **${inr(pv)}**${delta !== null ? ` (${delta >= 0 ? '+' : ''}${delta}%)` : ''}` : ''),
+          links: [{ label: `View ${matchedCat}`, act: 'open_txns_cat', payload: { ym: tgtYM, cat: matchedCat } }]
+        };
+      }
+      const pct = cur.totalBudget > 0 ? Math.round((cur.netLiving / cur.totalBudget) * 100) : 0;
+      const pvTot = prev ? Math.round(prev.netLiving) : 0;
+      const dTot = prev && pvTot > 0 ? Math.round(((cur.netLiving - pvTot) / pvTot) * 100) : null;
+      return {
+        answer: `**${fmtMonthPretty(tgtYM)} Net Spend: ${inr(cur.netLiving)}**` +
+          (cur.totalBudget > 0 ? ` (${pct}% of **${inr(cur.totalBudget)}** budget)` : '') +
+          `\n- Baseline: **${inr(cur.baseline)}** · Safe Pace: **${inr(cur.safeDailyPace)}/d** (${cur.daysLeft}d left)` +
+          (prev ? `\n- Previous month (${fmtMonthPretty(tgtPrevYM)}): **${inr(pvTot)}**${dTot !== null ? ` (${dTot >= 0 ? '+' : ''}${dTot}%)` : ''}` : ''),
+        links: [{ label: 'Open Ledger', act: 'open_txns_cat', payload: { ym: tgtYM, cat: '' } }]
+      };
+    }
+
+    return null;
+  }
+
+  async function submitAiQuestion(qText, opts){
+    const o = opts || {};
+    const q = String(qText || '').trim();
+    if (!q) return;
+    stopAiDictation(true);
+    stopAiSpeech();
+    abortAiRequest(true);
+
+    AI_LAST_PROMPT = q;
+    const log = $('aiChatLog');
+    const welcome = $('aiWelcome');
+    if (welcome) welcome.remove();
+    if ($('aiStarterChips')) $('aiStarterChips').classList.add('show');
+
     const userDiv = document.createElement('div');
     userDiv.className = 'ai-msg user';
-    userDiv.textContent = 'Voice question…';
+    userDiv.textContent = q;
     log.appendChild(userDiv);
+
+    const inp = $('aiChatInput');
+    if (inp) { inp.value = ''; autoResizeAiInput(); }
+    scrollAiBottom(true);
+
+    // Layer 1: 0 ms Client Instant Engine (unless user explicitly requested AI deep dive)
+    if (!o.forceAi) {
+      const local = tryLocalInstantAnswer(q);
+      if (local && local.answer) {
+        const botDiv = document.createElement('div');
+        botDiv.className = 'ai-msg bot';
+        botDiv.innerHTML = formatAiMarkdown(local.answer);
+        appendAiActions(botDiv, local.answer, { links: local.links });
+        log.appendChild(botDiv);
+        if ($('aiModelBadge')) $('aiModelBadge').textContent = 'Live';
+        AI_CHAT_HISTORY.push({ role: 'user', text: q }, { role: 'assistant', text: local.answer });
+        scrollAiBottom(false);
+        return;
+      }
+    }
+
+    // Layer 2/3: Fast Gemini Chat Lane with AbortController + staged progress indicator
+    const mySeq = ++AI_REQ_SEQ;
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    AI_ABORT_CTRL = ctrl;
+    setAiSendMode('stop');
 
     const thinkDiv = document.createElement('div');
     thinkDiv.className = 'ai-msg bot';
-    thinkDiv.textContent = 'Listening & analyzing your live ledger…';
+    thinkDiv.innerHTML = '<div class="ai-typing"><span class="ai-dots"><i></i><i></i><i></i></span><span id="aiThinkStage">Checking your ledger…</span></div>';
     log.appendChild(thinkDiv);
-    log.scrollTop = log.scrollHeight;
+    scrollAiBottom(true);
 
-    setAiVoiceStatus('info', 'Sending voice clip (' + Math.max(1, Math.round(blob.size / 1024)) + ' KB) to Gemini…', false);
-    if ($('aiMicBtn')) $('aiMicBtn').classList.add('processing');
-    if ($('aiChatSendBtn')) $('aiChatSendBtn').disabled = true;
+    const setStage = txt => {
+      if (mySeq !== AI_REQ_SEQ) return;
+      const st = thinkDiv.querySelector('#aiThinkStage');
+      if (st) morphText(st, txt, 0);
+    };
+    AI_STAGES_TIMER.push(setTimeout(() => setStage('Composing answer…'), 1700));
+    AI_STAGES_TIMER.push(setTimeout(() => setStage('Almost there…'), 4600));
+
     try {
-      const audioBase64 = await blobToBase64NoPrefix(blob);
       const tok = getActiveToken();
-      const payload = { audioBase64, audioMimeType: mimeType || 'audio/wav', history: AI_CHAT_HISTORY.slice(-4), deviceLabel: getDeviceLabel() };
-      const res = await callServer('askFoldLedger', [tok, payload], Object.assign({ action: 'ask_fold_ledger', token: tok }, payload));
+      const payload = { question: q, selectedYM: SELECTED_YM, exclLoans: EXCL_LOANS, history: AI_CHAT_HISTORY.slice(-4), deviceLabel: getDeviceLabel() };
+      const res = await callServer(
+        'askFoldLedger',
+        [tok, payload],
+        Object.assign({ action: 'ask_fold_ledger', token: tok }, payload),
+        ctrl ? { signal: ctrl.signal } : undefined
+      );
+      if (mySeq !== AI_REQ_SEQ) return;
+      clearAiStageTimers();
+      AI_ABORT_CTRL = null;
+      setAiSendMode('send');
+
       if (res && res.status === 'ok') {
-        const heard = String(res.transcript || 'Voice question').trim();
-        userDiv.textContent = heard;
-        thinkDiv.innerHTML = formatAiMarkdown(res.answer) + `<div class="ai-msg-meta">Answered via ${esc(res.model || 'Gemini')}</div>`;
-        if ($('aiModelBadge') && res.model) $('aiModelBadge').textContent = res.model;
-        AI_CHAT_HISTORY.push({ role: 'user', text: heard }, { role: 'assistant', text: res.answer });
-        setAiVoiceStatus('', '');
-        speakAiAnswer(res.answer);
+        thinkDiv.innerHTML = formatAiMarkdown(res.answer);
+        if ($('aiModelBadge')) $('aiModelBadge').textContent = 'Live';
+        appendAiActions(thinkDiv, res.answer, { links: inferFollowupLinks_(q) });
+        AI_CHAT_HISTORY.push({ role: 'user', text: q }, { role: 'assistant', text: res.answer });
+        scrollAiBottom(false);
       } else if (res && res.status === 'unauthorized') {
         $('aiChatSheet').classList.remove('show');
         await fullSignOut('Session expired. Please unlock again.');
       } else {
-        const msg = (res && res.message) || 'Could not process voice clip.';
-        thinkDiv.textContent = /enter a question/i.test(msg)
-          ? 'Update Code.gs to v8.1.4 (and deploy a New version) to enable direct iPhone WAV voice chat — or tap the mic key on your iPhone keyboard.'
-          : msg;
-        setAiVoiceStatus('error', 'Voice reply failed — ' + msg.slice(0, 90), false);
+        const msg = (res && res.message) || 'Could not reach Gemini right now.';
+        thinkDiv.innerHTML = `<div>${esc(msg)}</div>`;
+        appendAiActions(thinkDiv, '', { retryQuestion: q, retryForceAi: true });
+        scrollAiBottom(false);
       }
     } catch (err) {
-      const errMsg = (err && err.message) || 'Connection error';
-      thinkDiv.textContent = 'Offline or connection error: ' + errMsg;
-      setAiVoiceStatus('error', 'Could not send audio clip: ' + errMsg.slice(0, 70), false);
-    } finally {
-      if ($('aiMicBtn')) $('aiMicBtn').classList.remove('processing');
-      if ($('aiChatSendBtn')) $('aiChatSendBtn').disabled = false;
-      log.scrollTop = log.scrollHeight;
+      if (mySeq !== AI_REQ_SEQ) return;
+      clearAiStageTimers();
+      AI_ABORT_CTRL = null;
+      setAiSendMode('send');
+      const aborted = err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')));
+      thinkDiv.innerHTML = `<div>${aborted ? 'Stopped.' : ('Offline or connection error: ' + esc((err && err.message) || 'network error'))}</div>`;
+      appendAiActions(thinkDiv, '', { retryQuestion: q, retryForceAi: true });
+      scrollAiBottom(false);
     }
   }
 
-  function startLegacySpeechRec(){
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return false;
-    try {
-      const rec = new SR();
-      let gotEvent = false;
-      AI_MIC_REC = rec;
-      rec.lang = 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
-      $('aiMicBtn').classList.add('listening');
-      $('aiChatInput').placeholder = 'Listening…';
-      setAiVoiceStatus('recording', 'Listening… tap mic again when done', true);
-      const watchdog = setTimeout(() => {
-        if (!gotEvent && AI_MIC_REC === rec) {
-          stopAiRecording(true);
-          setAiVoiceStatus('error', 'Mic did not respond — tap the keyboard mic key instead.', false);
-          $('aiChatInput').focus();
-        }
-      }, 3200);
-      rec.onaudiostart = () => { gotEvent = true; };
-      rec.onresult = ev => {
-        gotEvent = true; clearTimeout(watchdog);
-        const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
-        AI_MIC_REC = null;
-        cleanupAiMedia();
-        setAiVoiceStatus('', '');
-        if (transcript) submitAiQuestion(transcript);
-      };
-      rec.onerror = ev => {
-        gotEvent = true; clearTimeout(watchdog);
-        const code = ev && ev.error ? String(ev.error) : '';
-        AI_MIC_REC = null;
-        cleanupAiMedia();
-        if (code === 'no-speech') setAiVoiceStatus('error', 'No speech detected — tap mic and speak closer.', false);
-        else if (code !== 'aborted') setAiVoiceStatus('error', 'Speech recognition blocked (' + (code || 'iOS PWA') + ') — use keyboard mic.', false);
-        else setAiVoiceStatus('', '');
-      };
-      rec.onend = () => {
-        clearTimeout(watchdog);
-        if (AI_MIC_REC === rec) { AI_MIC_REC = null; cleanupAiMedia(); }
-      };
-      rec.start();
-      return true;
-    } catch (_) {
-      AI_MIC_REC = null;
-      cleanupAiMedia();
-      return false;
+  function inferFollowupLinks_(q){
+    const ql = String(q || '').toLowerCase();
+    const out = [];
+    if (/\b(card|swipe|waiver|float|marriott|hotel|flight)\b/.test(ql)) out.push({ label: 'Open Cards', act: 'open_cards' });
+    if (/\b(bill|due|cash\s*flow|trough|1\.5l|spend)\b/.test(ql)) out.push({ label: 'Cash Timeline', act: 'open_cashflow' });
+    if (/\b(net\s*worth|portfolio|xirr|holding|allocat|fire)\b/.test(ql)) out.push({ label: 'Open Wealth', act: 'open_wealth' });
+    if (/\b(trim|cut|trend|subscri|dining|food)\b/.test(ql)) out.push({ label: 'Open Trends', act: 'open_trends' });
+    return out.slice(0, 2);
+  }
+
+  function openAskSheet(){
+    renderAiStarters();
+    if (AI_CHAT_HISTORY.length > 0 && $('aiStarterChips')) $('aiStarterChips').classList.add('show');
+    $('aiChatSheet').classList.add('show');
+    // Only auto-focus on desktop so mobile opens cleanly onto the personalized starter cards!
+    if (window.innerWidth >= 900) {
+      setTimeout(() => { if ($('aiChatInput')) $('aiChatInput').focus(); }, 180);
     }
   }
 
-  $('aiSpeakToggle').addEventListener('click', () => {
-    AI_SPEAK_ENABLED = !AI_SPEAK_ENABLED;
-    safeSet('fold_ai_tts', AI_SPEAK_ENABLED ? '1' : '0');
-    if (!AI_SPEAK_ENABLED) stopAiSpeech();
-    syncAiSpeakBtn();
-    triggerHaptic(6);
+  $('askAiBtn').addEventListener('click', () => { triggerSquash($('askAiBtn')); openAskSheet(); });
+  $('aiChatClose').addEventListener('click', () => { stopAiDictation(true); abortAiRequest(true); stopAiSpeech(); $('aiChatSheet').classList.remove('show'); });
+  $('aiChatSheet').addEventListener('click', e => {
+    if (e.target === $('aiChatSheet')) { stopAiDictation(true); abortAiRequest(true); stopAiSpeech(); $('aiChatSheet').classList.remove('show'); }
   });
-  $('aiVoiceCancelBtn').addEventListener('click', () => stopAiRecording(true));
-  $('aiChatClose').addEventListener('click', () => { stopAiRecording(true); stopAiSpeech(); $('aiChatSheet').classList.remove('show'); });
-  $('aiChatSheet').addEventListener('click', e => { if (e.target === $('aiChatSheet')) { stopAiRecording(true); stopAiSpeech(); $('aiChatSheet').classList.remove('show'); } });
   $('aiClearBtn').addEventListener('click', () => {
-    stopAiRecording(true); stopAiSpeech();
+    stopAiDictation(true); abortAiRequest(true); stopAiSpeech();
     AI_CHAT_HISTORY = [];
-    setAiVoiceStatus('', '');
-    $('aiChatLog').innerHTML = '<div class="ai-msg bot">Fresh chat started. Ask anything over your live sheet!</div>';
+    resetAiChatDom();
   });
+  $('aiChatLog').addEventListener('click', e => {
+    const b = e.target.closest('[data-ai-q]');
+    if (b) submitAiQuestion(b.dataset.aiQ);
+  });
+  $('aiChatLog').addEventListener('scroll', () => {
+    const jump = $('aiJumpBottomBtn');
+    if (jump && isAiNearBottom()) jump.classList.remove('show');
+  }, { passive: true });
+  $('aiJumpBottomBtn').addEventListener('click', () => scrollAiBottom(true));
   $('aiStarterChips').addEventListener('click', e => {
-    const b = e.target.closest('[data-ai-q]'); if (b) submitAiQuestion(b.dataset.aiQ);
+    const b = e.target.closest('[data-ai-q]');
+    if (b) submitAiQuestion(b.dataset.aiQ);
   });
-  $('aiChatForm').addEventListener('submit', e => { e.preventDefault(); submitAiQuestion($('aiChatInput').value); });
-
-  $('aiMicBtn').addEventListener('click', async () => {
-    // 1. Tap again while recording/listening -> stop & send (haptics safe here)
-    if (AI_WAV_MODE || AI_MEDIA_REC || AI_MIC_REC) {
-      stopAiRecording(false);
-      return;
+  $('aiChatInput').addEventListener('input', autoResizeAiInput);
+  $('aiChatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if ($('aiChatSendBtn').getAttribute('data-mode') !== 'stop') submitAiQuestion($('aiChatInput').value);
     }
-    if (AI_REC_STARTING) return;
-    if (!navigator.onLine) {
-      setAiVoiceStatus('error', 'You are offline — voice chat needs internet.', false);
-      return;
-    }
-    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-      if (!startLegacySpeechRec()) {
-        setAiVoiceStatus('error', 'Mic API unavailable in this view — tap the mic key on your iPhone keyboard.', false);
-        $('aiChatInput').focus();
-      }
-      return;
-    }
-
-    // 2. Call getUserMedia + AudioContext synchronously on the FIRST tick of the tap gesture
-    //    (no synthetic triggerHaptic click beforehand, so iOS WebKit preserves user activation!)
-    AI_REC_CANCELLED = false;
-    AI_REC_STARTING = true;
-    setAiVoiceStatus('info', 'Opening microphone…', true);
-    const streamPromise = navigator.mediaDevices.getUserMedia({ audio: true });
-    const AC = window.AudioContext || window.webkitAudioContext;
-    let ctx = null;
-    if (AC) {
-      try { ctx = new AC(); } catch (_) { ctx = null; }
-    }
-
-    let stream = null;
-    try {
-      stream = await streamPromise;
-    } catch (err) {
-      if (ctx) { try { ctx.close().catch(() => {}); } catch (_) {} }
-      AI_REC_STARTING = false;
-      if (AI_REC_CANCELLED || !$('aiChatSheet').classList.contains('show')) {
-        setAiVoiceStatus('', '');
-        return;
-      }
-      const errName = (err && err.name) || 'Error';
-      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
-        setAiVoiceStatus('error', 'Microphone blocked — allow access in iPhone Settings → Apps → Safari → Microphone, or use the keyboard mic.', false);
-      } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
-        setAiVoiceStatus('error', 'No microphone found on this device — use the keyboard mic.', false);
-      } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
-        setAiVoiceStatus('error', 'Microphone busy (another app/call?) — retry or use the keyboard mic.', false);
-      } else {
-        setAiVoiceStatus('error', 'Mic open failed (' + errName + ') — use the iPhone keyboard mic.', false);
-      }
-      return;
-    }
-
-    // Guard if user tapped Cancel / closed sheet while permission sheet was up
-    if (AI_REC_CANCELLED || !$('aiChatSheet').classList.contains('show')) {
-      try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
-      if (ctx) { try { ctx.close().catch(() => {}); } catch (_) {} }
-      AI_REC_STARTING = false;
-      setAiVoiceStatus('', '');
-      return;
-    }
-
-    AI_MEDIA_STREAM = stream;
-    AI_REC_CANCELLED = false;
-    AI_REC_SEC = 0;
-
-    // 3. Primary path: 16 kHz mono 16-bit PCM WAV (universally accepted by Gemini Developer API!)
-    if (ctx && typeof ctx.createMediaStreamSource === 'function' && typeof ctx.createScriptProcessor === 'function') {
-      try {
-        if (ctx.state === 'suspended') {
-          try { await ctx.resume(); } catch (_) {}
-        }
-        AI_AUDIO_CTX = ctx;
-        AI_PCM_RATE = ctx.sampleRate || 48000;
-        AI_PCM_CHUNKS = [];
-        const src = ctx.createMediaStreamSource(stream);
-        const proc = ctx.createScriptProcessor(4096, 1, 1);
-        const silentGain = ctx.createGain();
-        silentGain.gain.value = 0;
-        proc.onaudioprocess = ev => {
-          if (!AI_WAV_MODE) return;
-          const ch = ev.inputBuffer.getChannelData(0);
-          if (ch && ch.length) AI_PCM_CHUNKS.push(new Float32Array(ch));
-        };
-        src.connect(proc);
-        proc.connect(silentGain);
-        silentGain.connect(ctx.destination);
-        AI_AUDIO_SRC = src;
-        AI_AUDIO_PROC = proc;
-        AI_AUDIO_GAIN = silentGain;
-        AI_WAV_MODE = true;
-        AI_REC_STARTING = false;
-
-        $('aiMicBtn').classList.add('listening');
-        $('aiChatInput').placeholder = 'Tap mic to send…';
-        setAiVoiceStatus('recording', 'Recording 0:00 — tap mic to send', true);
-        AI_REC_TIMER = setInterval(() => {
-          AI_REC_SEC++;
-          const m = Math.floor(AI_REC_SEC / 60), s = String(AI_REC_SEC % 60).padStart(2, '0');
-          if (AI_REC_SEC === 2 && AI_PCM_CHUNKS.length === 0) {
-            clearInterval(AI_REC_TIMER);
-            AI_REC_TIMER = null;
-            setAiVoiceStatus('error', 'Mic opened but iOS paused audio — tap Cancel and use the keyboard mic.', true);
-            return;
-          }
-          setAiVoiceStatus('recording', `Recording ${m}:${s} — tap mic to send`, true);
-          if (AI_REC_SEC >= 45) stopAiRecording(false);
-        }, 1000);
-        return;
-      } catch (wavErr) {
-        if (ctx) { try { ctx.close().catch(() => {}); } catch (_) {} ctx = null; }
-        AI_AUDIO_CTX = null;
-        AI_WAV_MODE = false;
-        // Fall through to clean MediaRecorder fallback below
-      }
-    } else if (ctx) {
-      try { ctx.close().catch(() => {}); } catch (_) {}
-    }
-
-    // 4. Fallback path: MediaRecorder without audioBitsPerSecond or 250ms timeslice
-    if (typeof window.MediaRecorder === 'function') {
-      try {
-        const wavOrOgg = ['audio/ogg;codecs=opus', 'audio/ogg', 'audio/wav'];
-        const chosenMime = (typeof MediaRecorder.isTypeSupported === 'function')
-          ? (wavOrOgg.find(t => MediaRecorder.isTypeSupported(t)) || '')
-          : '';
-        if (!chosenMime && !AC) {
-          cleanupAiMedia();
-          setAiVoiceStatus('error', 'Browser cannot record Gemini-compatible WAV/OGG audio — tap the keyboard mic key instead.', false);
-          $('aiChatInput').focus();
-          return;
-        }
-        const rec = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
-        AI_AUDIO_CHUNKS = [];
-        AI_MEDIA_REC = rec;
-        AI_REC_STARTING = false;
-        rec.ondataavailable = ev => { if (ev.data && ev.data.size > 0) AI_AUDIO_CHUNKS.push(ev.data); };
-        rec.onerror = () => { cleanupAiMedia(); setAiVoiceStatus('error', 'Recording error — tap the keyboard mic key instead.', false); };
-        rec.onstop = async () => {
-          const chunks = AI_AUDIO_CHUNKS.slice();
-          const finalMime = (rec.mimeType || chosenMime || 'audio/ogg').split(';')[0];
-          const wasCancelled = AI_REC_CANCELLED;
-          cleanupAiMedia();
-          if (wasCancelled) { setAiVoiceStatus('', ''); return; }
-          const blob = new Blob(chunks, { type: finalMime });
-          if (!blob.size || blob.size < 400) {
-            setAiVoiceStatus('error', 'Recording too short — tap mic, speak, then tap again.', false);
-            return;
-          }
-          if (/^audio\/(ogg|wav|mp3|mpeg|aac|flac)$/.test(finalMime)) {
-            submitAiAudioClip(blob, finalMime);
-          } else {
-            setAiVoiceStatus('error', 'Format ' + finalMime + ' not supported by Gemini — tap the keyboard mic key instead.', false);
-            $('aiChatInput').focus();
-          }
-        };
-        rec.start();
-        $('aiMicBtn').classList.add('listening');
-        $('aiChatInput').placeholder = 'Tap mic to send…';
-        setAiVoiceStatus('recording', 'Recording 0:00 — tap mic to send', true);
-        AI_REC_TIMER = setInterval(() => {
-          AI_REC_SEC++;
-          const m = Math.floor(AI_REC_SEC / 60), s = String(AI_REC_SEC % 60).padStart(2, '0');
-          setAiVoiceStatus('recording', `Recording ${m}:${s} — tap mic to send`, true);
-          if (AI_REC_SEC >= 45) stopAiRecording(false);
-        }, 1000);
-        return;
-      } catch (mrErr) {
-        cleanupAiMedia();
-        setAiVoiceStatus('error', 'Recording failed (' + ((mrErr && mrErr.name) || 'error') + ') — tap the keyboard mic key instead.', false);
-        return;
-      }
-    }
-
-    cleanupAiMedia();
-    setAiVoiceStatus('error', 'Direct mic recording unavailable here — tap the keyboard mic key instead.', false);
-    $('aiChatInput').focus();
   });
-
+  $('aiChatSendBtn').addEventListener('click', () => {
+    if ($('aiChatSendBtn').getAttribute('data-mode') === 'stop') abortAiRequest(false);
+  });
+  $('aiChatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if ($('aiChatSendBtn').getAttribute('data-mode') === 'stop') abortAiRequest(false);
+    else submitAiQuestion($('aiChatInput').value);
+  });
+  $('aiVoiceCancelBtn').addEventListener('click', () => stopAiDictation(true));
+  $('aiMicBtn').addEventListener('click', () => startAiDictation());
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && (AI_WAV_MODE || AI_MEDIA_REC || AI_MIC_REC)) stopAiRecording(true);
+    if (document.hidden && (AI_DICT_ACTIVE || AI_MIC_REC)) stopAiDictation(true);
   });
 
   // --- TIER 2.5: PWA VOICE DICTATION INSIDE + LOG MODAL ---
@@ -9890,20 +10951,40 @@ body.sheet-open #appShell > .topbar{
     if (SR) {
       try {
         const rec = new SR();
-        rec.lang = 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
-        $('voiceBarTitle').innerHTML = ic('mic') + 'Listening… speak now';
+        let gotEv = false;
+        rec.lang = 'en-IN'; rec.interimResults = true; rec.maxAlternatives = 1;
+        $('voiceBarTitle').innerHTML = ic('mic') + 'Dictating… speak now';
         $('voiceDictateBtn').textContent = 'Listening…';
+        const wd = setTimeout(() => {
+          if (!gotEv) {
+            try { rec.stop(); } catch (_) {}
+            $('voiceDictateBtn').innerHTML = ic('mic') + 'Speak';
+            const typed = prompt('Use the iPhone keyboard mic to dictate (e.g. "Spent 450 on vegetables in cash"):');
+            if (typed) parseSpokenIntoQuickLog(typed);
+          }
+        }, 2200);
+        rec.onstart = () => { gotEv = true; clearTimeout(wd); };
         rec.onresult = ev => {
-          const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
-          $('voiceDictateBtn').innerHTML = ic('mic') + 'Speak';
-          parseSpokenIntoQuickLog(transcript);
+          gotEv = true; clearTimeout(wd);
+          let finalTxt = '', interim = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const p = ev.results[i][0] ? ev.results[i][0].transcript : '';
+            if (ev.results[i].isFinal) finalTxt += p; else interim += p;
+          }
+          $('voiceBarSub').textContent = (finalTxt || interim || '').trim();
+          if (finalTxt.trim()) {
+            try { rec.stop(); } catch (_) {}
+            $('voiceDictateBtn').innerHTML = ic('mic') + 'Speak';
+            parseSpokenIntoQuickLog(finalTxt.trim());
+          }
         };
         rec.onerror = () => {
+          gotEv = true; clearTimeout(wd);
           $('voiceDictateBtn').innerHTML = ic('mic') + 'Speak';
-          const typed = prompt('Voice unavailable — type natural phrase (e.g. "Spent 450 on vegetables in cash"):');
+          const typed = prompt('Dictate with iPhone keyboard mic (e.g. "Spent 450 on vegetables in cash"):');
           if (typed) parseSpokenIntoQuickLog(typed);
         };
-        rec.onend = () => { if ($('voiceDictateBtn').textContent === 'Listening…') $('voiceDictateBtn').innerHTML = ic('mic') + 'Speak'; };
+        rec.onend = () => { clearTimeout(wd); if ($('voiceDictateBtn').textContent === 'Listening…') $('voiceDictateBtn').innerHTML = ic('mic') + 'Speak'; };
         rec.start();
         return;
       } catch (_) {}
@@ -10094,6 +11175,7 @@ body.sheet-open #appShell > .topbar{
       const syncKb = () => {
         const inset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
         document.documentElement.style.setProperty('--kb-inset', inset + 'px');
+        document.documentElement.classList.toggle('kb-open', inset > 60);
       };
       vv.addEventListener('resize', syncKb);
       vv.addEventListener('scroll', syncKb);
