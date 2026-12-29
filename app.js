@@ -1,4 +1,4 @@
-/* Auto Wealth OS v8.8.1 — generated from 02_Apps_Script/FoldApp.html by 07_Build_Tools/build_pages.py. Edit the source, not this file. */
+/* Auto Wealth OS v8.8.2 — generated from 02_Apps_Script/FoldApp.html by 07_Build_Tools/build_pages.py. Edit the source, not this file. */
 
 (function(){
   const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
@@ -160,7 +160,7 @@
   let AC_HL = -1;
   let BIOMETRIC_SUPPORTED = false;
   let IS_BIO_BUSY = false;
-  const APP_VERSION = '8.8.1'; // v8.8: single source of truth (tools/stamp_version.py keeps sw.js, Code.gs and docs in step)
+  const APP_VERSION = '8.8.2'; // v8.8: single source of truth (tools/stamp_version.py keeps sw.js, Code.gs and docs in step)
   const MEM = { token: '', apiUrl: '', apiSecret: '', expiresAt: 0, prfKey: null };
   // v8.0 render bookkeeping: STATE_REV changes whenever STATE changes (memo key); hooks replace monkey-patching
   let STATE_REV = 0;
@@ -2511,19 +2511,27 @@
     applyHomeLayoutPrefs();
     EXCL_LOANS = safeGet('fold_excl_loans') === '1';
     if ($('exclLoansToggleBtn')) $('exclLoansToggleBtn').classList.toggle('active', EXCL_LOANS);
-    BIOMETRIC_SUPPORTED = await detectBiometrics();
-
-    if (!IS_GAS) {
-      $('standaloneConfig').style.display = 'block';
-      $('apiUrlInput').value = safeGet('fold_api_url');
-      $('apiSecretInput').value = safeGet('fold_api_secret');
-      if ($('cardPickerChips')) $('cardPickerChips').querySelectorAll('.cat-chip').forEach(c => c.classList.toggle('active', c.dataset.spendCat === ACTIVE_SPEND_CAT));
-      if ($('apiUrlInput').value) MEM.apiUrl = $('apiUrlInput').value;
-      if ($('apiSecretInput').value) MEM.apiSecret = $('apiSecretInput').value;
-      if (!MEM.apiUrl || !MEM.apiSecret) {
-        const cf = $('connFields');
-        if (cf) cf.style.display = 'flex';
-      }
+    const syncStandaloneConnUi = () => {
+      if (IS_GAS) return;
+      const sc = $('standaloneConfig');
+      if (sc) sc.style.display = 'block';
+      const uInp = $('apiUrlInput'), sInp = $('apiSecretInput');
+      if (uInp && !uInp.value) uInp.value = safeGet('fold_api_url');
+      if (sInp && !sInp.value) sInp.value = safeGet('fold_api_secret');
+      if (uInp && uInp.value) MEM.apiUrl = uInp.value;
+      if (sInp && sInp.value) MEM.apiSecret = sInp.value;
+      const cf = $('connFields');
+      if (cf && (!MEM.apiUrl || !MEM.apiSecret)) cf.style.display = 'flex';
+    };
+    syncStandaloneConnUi();
+    try {
+      BIOMETRIC_SUPPORTED = await detectBiometrics();
+    } catch (_) {
+      BIOMETRIC_SUPPORTED = false;
+    }
+    syncStandaloneConnUi();
+    if (!IS_GAS && $('cardPickerChips')) {
+      $('cardPickerChips').querySelectorAll('.cat-chip').forEach(c => c.classList.toggle('active', c.dataset.spendCat === ACTIVE_SPEND_CAT));
     }
 
     // If hardware Face ID vault is enrolled, stay strictly locked until user triggers Face ID!
@@ -8727,5 +8735,10 @@
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
   }
 
+  try {
+    if (!IS_GAS && document.getElementById('standaloneConfig')) {
+      document.getElementById('standaloneConfig').style.display = 'block';
+    }
+  } catch (_) {}
   boot();
 })();
