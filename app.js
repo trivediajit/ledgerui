@@ -1,4 +1,4 @@
-/* Auto Wealth OS v8.8.2 — generated from 02_Apps_Script/FoldApp.html by _tools/build_pages.py. Edit the source, not this file. */
+/* Auto Wealth OS v9.0.3 — generated from 02_Apps_Script/FoldApp.html by 07_Build_Tools/build_pages.py. Edit the source, not this file. */
 
 (function(){
   const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
@@ -160,13 +160,15 @@
   let AC_HL = -1;
   let BIOMETRIC_SUPPORTED = false;
   let IS_BIO_BUSY = false;
-  const APP_VERSION = '8.8.2'; // v8.8: single source of truth (tools/stamp_version.py keeps sw.js, Code.gs and docs in step)
+  const APP_VERSION = '9.0.3'; // v8.8: single source of truth (tools/stamp_version.py keeps sw.js, Code.gs and docs in step)
   // v8.8.2 FIX (lock-screen regression): shared state used by functions that run DURING script start-up must be declared
   // here, before any start-up code. applyCardLayout() runs at start-up and calls flushDeferredRenders(); when this Map was
   // declared further down, that call hit the 'const' temporal dead zone, threw a ReferenceError and aborted the whole
   // script — so boot() never ran: no Server Connection gear, no password Show/Hide. (Same class of bug as v7.6 DEF-08.)
   // Note: 'typeof fn === "function"' guards do NOT protect against this — function declarations are hoisted, consts are not.
   const DEFERRED_RENDERS = new Map();
+  const MONTH_CMP_MEMO = new Map(); // v8.9.3: memo for computeMonthComparison (declared early — start-up safe)
+  let SW_UPDATE_PENDING = false; // v8.9.1: a new app version is waiting; applied on the lock screen, never mid-task
   const MEM = { token: '', apiUrl: '', apiSecret: '', expiresAt: 0, prfKey: null };
   // v8.0 render bookkeeping: STATE_REV changes whenever STATE changes (memo key); hooks replace monkey-patching
   let STATE_REV = 0;
@@ -1736,6 +1738,9 @@
           <div class="kv-row"><span class="kv-k">Payload Cache</span><span class="kv-v">${sh.cacheChunks ? sh.cacheChunks + ' chunk' + (sh.cacheChunks === 1 ? '' : 's') + ' (' + sh.cacheKb + ' KB)' : 'Warm on sync'}</span></div>
           <div class="kv-row"><span class="kv-k">Email Quota Left</span><span class="kv-v">${sh.mailQuotaLeft != null ? sh.mailQuotaLeft + ' / day' : '—'}</span></div>
           <div class="kv-row"><span class="kv-k">Last SMS Heartbeat</span><span class="kv-v">${esc(pingStr)}</span></div>
+          ${sh.perf && sh.perf.requests ? `<div class="kv-row"><span class="kv-k">Server Speed</span><span class="kv-v">${sh.perf.cacheHitPct}% instant · build ${esc(String(sh.perf.buildMedianMs || '—'))} ms</span></div>` : ''}
+          <div class="kv-row"><span class="kv-k">Sheet Backup</span><span class="kv-v">${sh.lastBackup ? esc(sh.lastBackup) : 'Weekly (Sunday)'}</span></div>
+          ${sh.emailAuthMode ? `<div class="kv-row"><span class="kv-k">Email Sender Check</span><span class="kv-v">${esc(sh.emailAuthMode === 'quarantine' ? 'Quarantine' : (sh.emailAuthMode === 'off' ? 'Off' : 'Monitoring'))}</span></div>` : ''}
         </div>`;
       })()}
 
@@ -1770,6 +1775,11 @@
       <div class="ms-box u8">
         <div class="ms-box-title">Home Layout</div>
         <button type="button" class="btn-outline u21" id="secLayoutBtn">Customize layout…</button>
+        <div class="sec-trust-row">
+          <button type="button" class="btn-outline" id="secHealthBtn">Data health</button>
+          <button type="button" class="btn-outline" id="secAutoRulesBtn">Learned rules (${((STATE && STATE.dataHealth && STATE.dataHealth.autoRules) || {}).total || 0})</button>
+          <button type="button" class="btn-outline" id="secUsageBtn">Usage insights</button>
+        </div>
         <label class="ios-switch-row"><span>Haptic feedback</span><input type="checkbox" switch id="secHapticsChk" ${safeGet('fold_haptics') !== '0' ? 'checked' : ''}></label>
         <label class="ios-switch-row"><span>Compact density</span><input type="checkbox" switch id="secCompactChk" ${document.body.classList.contains('compact-mode') ? 'checked' : ''}></label>
         <label class="ios-switch-row"><span>Route alerts to Bell only</span><input type="checkbox" switch id="secUnifiedBellChk" ${getHomeLayoutPrefs().hideBanners ? 'checked' : ''}></label>
@@ -1877,6 +1887,9 @@
       triggerHaptic(8);
     });
     $('secLayoutBtn').addEventListener('click', () => { $('securitySheet').classList.remove('show'); openLayoutSheet(ACTIVE_TAB); });
+    $('secHealthBtn').addEventListener('click', () => { $('securitySheet').classList.remove('show'); openHealthSheet(); });
+    $('secAutoRulesBtn').addEventListener('click', () => { $('securitySheet').classList.remove('show'); openAutoRulesSheet(); });
+    $('secUsageBtn').addEventListener('click', () => { $('securitySheet').classList.remove('show'); openUsageSheet(); });
     $('secGlossaryBtn').addEventListener('click', () => { $('securitySheet').classList.remove('show'); openGlossarySheet(); });
     $('secAuditBtn').addEventListener('click', () => { $('securitySheet').classList.remove('show'); openAuditSheet(); });
     if ($('secIceBriefBtn')) $('secIceBriefBtn').addEventListener('click', () => { $('securitySheet').classList.remove('show'); openIceBriefSheet(); });
@@ -1974,13 +1987,13 @@
     if ($('cardSwipeMerch')) $('cardSwipeMerch').value = '';
     if ($('cardSwipeAmt')) $('cardSwipeAmt').value = '5000';
     PENDING_RECEIPT = null;
-    ['mBudgetGrid','mTagsList','mBillsList','mRecentList','txSummaryBar','txTimeline','trendCardsList','sinkingFundsGrid','trendsSubsList','cardsKpis','cardPickerResult','waiverGrid','rewardsGrid','allocList','liabGrid','holdingsList','txModalBody','reviewSheetBody','sfSheetBody','auditSheetBody','secSheetBody','msContent','claimsSheetBody','budgetEditBody','cashflowBody','loanSimBody','outboxSheetBody','balancesSheetBody','bulkEditBody','payBillBody','topMerchantsList','runwayGaugeBody','heatmapGrid','sankeySvgWrap','redemptionCalcBody','xirrBenchmarkBody','fireKpiStrip','anomalySheetBody','iceBriefBody','wrappedStageWrap','notifSheetBody','txQuickCats','yipMatrixWrap','rhythmCardBody','cardGanttBody','treemapWrap'].forEach(id => {
+    ['mBudgetGrid','mTagsList','mBillsList','mRecentList','txSummaryBar','txTimeline','trendCardsList','sinkingFundsGrid','trendsSubsList','cardsKpis','cardPickerResult','waiverGrid','rewardsGrid','allocList','liabGrid','holdingsList','txModalBody','reviewSheetBody','sfSheetBody','auditSheetBody','secSheetBody','msContent','claimsSheetBody','budgetEditBody','cashflowBody','loanSimBody','outboxSheetBody','balancesSheetBody','bulkEditBody','payBillBody','topMerchantsList','runwayGaugeBody','heatmapGrid','sankeySvgWrap','redemptionCalcBody','xirrBenchmarkBody','fireKpiStrip','anomalySheetBody','iceBriefBody','wrappedStageWrap','notifSheetBody','txQuickCats','yipMatrixWrap','rhythmCardBody','cardGanttBody','treemapWrap','whyBody','healthBody','autoRulesBody','usageBody'].forEach(id => {
       const el = $(id); if (el) el.innerHTML = '';
     });
     ['mHeroSpend','mHeroBase','mHeroPace','mHeroIncome','nwGlanceVal','heroNW','heroAssets','heroLiab','heroPL'].forEach(id => {
       const el = $(id); if (el) el.textContent = '₹0';
     });
-    ['txModal','layoutSheet','metricSheet','securitySheet','quickLogSheet','reviewSheet','sfSheet','auditSheet','claimsSheet','budgetEditSheet','cashflowSheet','loanSimSheet','outboxSheet','balancesSheet','bulkEditSheet','payBillSheet','aiChatSheet','wrappedSheet','anomalySheet','iceBriefSheet','notifSheet'].forEach(id => {
+    ['txModal','layoutSheet','metricSheet','securitySheet','quickLogSheet','reviewSheet','sfSheet','auditSheet','claimsSheet','budgetEditSheet','cashflowSheet','loanSimSheet','outboxSheet','balancesSheet','bulkEditSheet','payBillSheet','aiChatSheet','wrappedSheet','anomalySheet','iceBriefSheet','notifSheet','whySheet','healthSheet','autoRulesSheet','usageSheet'].forEach(id => {
       const el = $(id); if (el) el.classList.remove('show');
     });
   }
@@ -1994,6 +2007,7 @@
 
   // Soft lock: wipes memory & DOM, keeps encrypted Face ID vault ready for 1-tap Face ID wake
   function softLockVault(msg){
+    if (SW_UPDATE_PENDING) { SW_UPDATE_PENDING = false; setTimeout(() => window.location.reload(), 60); } // apply waiting update on lock
     clearInterval(POLL_TIMER); POLL_TIMER = null;
     clearTimeout(IDLE_TIMER); IDLE_TIMER = null;
     STATE = null;
@@ -2012,7 +2026,7 @@
   async function fullSignOut(msg, wipeDevice){
     const tok = getActiveToken();
     LAST_SEALED_FP = '';
-    safeDel('fold_recent_searches'); safeDel('fold_recent_merchants'); // v8.8: plain-text recents never outlive a sign-out
+    safeDel('fold_recent_searches'); safeDel('fold_recent_merchants'); if (typeof clearUsageCounter_ === 'function') clearUsageCounter_(); else safeDel('fold_usage_v1'); // v9.0.1: plain-text recents & local usage counts never outlive a sign-out
     if (wipeDevice) { safeDel('fold_ice_notes'); safeDel(ICE_SEALED_KEY); }
     clearInterval(POLL_TIMER); POLL_TIMER = null;
     clearTimeout(IDLE_TIMER); IDLE_TIMER = null;
@@ -2142,6 +2156,11 @@
     const owed = openClaims.reduce((a, t) => a + Math.max(0, Math.abs(t.amount || 0) - (t.recovered || 0)), 0);
     if (owed > 0) items.push({ dot: 'var(--purple)', title: `${inr(owed)} owed to you`, sub: `${openClaims.length} open claim${openClaims.length === 1 ? '' : 's'} — submit or settle`, go: () => openClaimsSheet() });
     const queued = Number(($('outboxCount') && $('outboxCount').textContent) || 0);
+    const dhv = computeDataHealth();
+    if (dhv.status === 'check') {
+      const first = dhv.issues.find(i => i.sev === 'warn') || dhv.issues[0];
+      items.push({ dot: 'var(--amber)', title: 'Data needs a check', sub: first ? first.title : 'Open Data health', go: openHealthSheet });
+    }
     if (queued > 0) items.push({ dot: 'var(--muted)', title: `${queued} offline change${queued === 1 ? '' : 's'} waiting to sync`, sub: 'Syncs automatically when you are back online', go: openOutboxSheet });
     $('attnSub').textContent = items.length ? `${items.length} item${items.length === 1 ? '' : 's'}` : '';
     list.innerHTML = items.length
@@ -2280,6 +2299,13 @@
     view.appendChild(b);
   });
   applyCardLayout();
+  $('mHero3mBadge').addEventListener('click', () => openWhySheet(SELECTED_YM));
+  [['healthSheet', 'healthClose'], ['autoRulesSheet', 'autoRulesClose'], ['usageSheet', 'usageClose']].forEach(([s, c]) => {
+    $(c).addEventListener('click', () => $(s).classList.remove('show'));
+    $(s).addEventListener('click', e => { if (e.target === $(s)) $(s).classList.remove('show'); });
+  });
+  $('whyClose').addEventListener('click', () => $('whySheet').classList.remove('show'));
+  $('whySheet').addEventListener('click', e => { if (e.target === $('whySheet')) $('whySheet').classList.remove('show'); });
 
   // ==================== v8.1 WEALTH SECTIONS (Overview · Portfolio · Debt · Plan) ====================
   const WEALTH_SEGS = [['overview', 'Overview'], ['portfolio', 'Portfolio'], ['debt', 'Debt'], ['plan', 'Plan']];
@@ -2347,6 +2373,154 @@
     if (window.ResizeObserver) new ResizeObserver(set).observe(tb);
     window.addEventListener('resize', set, { passive: true });
     window.addEventListener('orientationchange', () => setTimeout(set, 120), { passive: true });
+  })();
+
+  // ==================== v9.0 DATA HEALTH — can these numbers be trusted? ====================
+  function reviewItemAgeDays_(ts){
+    const t = Date.parse(String(ts || '').replace(' ', 'T'));
+    return isNaN(t) ? 0 : Math.floor((Date.now() - t) / 86400000);
+  }
+  function computeDataHealth(){
+    const dh = (STATE && STATE.dataHealth) || {};
+    const sh = (STATE && STATE.systemHealth) || {};
+    const issues = [], good = [];
+    // 1. iPhone capture: nights the nightly batch / heartbeat never reached the server (only since tracking began)
+    const capDays = Array.isArray(dh.captureDays) ? dh.captureDays : [];
+    const capSet = new Set(capDays), firstCap = capDays[0] || '';
+    const gaps = [];
+    for (let i = 1; i <= 30; i++) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const iso = fmtLocalISO(d);
+      if (firstCap && iso >= firstCap && !capSet.has(iso)) gaps.push(iso);
+    }
+    const pingAgeH = sh.lastPingAt ? Math.round((Date.now() - Date.parse(sh.lastPingAt)) / 3600000) : null;
+    if (!firstCap) good.push({ key: 'capture', title: 'iPhone capture', detail: 'Tracking starts with the next nightly sync.' });
+    else if (gaps.length || (pingAgeH != null && pingAgeH > 36)) issues.push({ key: 'capture', sev: gaps.length >= 2 || pingAgeH > 48 ? 'warn' : 'info', title: gaps.length ? `iPhone capture missed ${gaps.length} night${gaps.length === 1 ? '' : 's'}` : `No iPhone sync for ${pingAgeH} h`,
+      detail: gaps.length ? `No SMS batch arrived on ${gaps.slice(0, 4).map(fmtDayLabel).join(', ')}${gaps.length > 4 ? ` and ${gaps.length - 4} more` : ''}. Spends from those days may be missing — check the Auto Ledger Shortcut ran.` : 'The Auto Ledger Shortcut has not reached the server recently.' });
+    else good.push({ key: 'capture', title: 'iPhone capture', detail: `Every night arrived${capDays.length >= 30 ? ' in the last 30 days' : ` since ${fmtDayLabel(firstCap)}`}.` });
+    // 2. Books balance: bank balance / card limit emails vs what the ledger implies
+    const books = (dh.books || []).filter(b => b.check);
+    const off = books.filter(b => !b.check.ok);
+    if (off.length) issues.push({ key: 'books', sev: 'warn', title: `Books don't balance for ${off.length} account${off.length === 1 ? '' : 's'}`,
+      detail: off.map(b => `${b.label}: ${inr(Math.abs(b.check.drift))} ${b.check.drift > 0 ? 'more' : 'less'} than logged (${fmtDayLabel(b.check.from)} → ${fmtDayLabel(b.check.to)})`).join(' · ') + '. Usually a missed transaction or an unlogged refund — see Review Queue.' });
+    else if (books.length) good.push({ key: 'books', title: 'Books balance', detail: books.map(b => `${b.label} ✓ (to ${fmtDayLabel(b.check.to)})`).join(' · ') });
+    else good.push({ key: 'books', title: 'Books balance', detail: 'Checked nightly once balance / limit emails arrive.' });
+    // 3. Review Queue age
+    const rq = (STATE && STATE.reviewQueue) || [];
+    const oldest = rq.reduce((a, r) => Math.max(a, reviewItemAgeDays_(r.timestamp)), 0);
+    if (rq.length && oldest > 7) issues.push({ key: 'review', sev: 'warn', title: `Review Queue: oldest item is ${oldest} days old`, detail: `${rq.length} item${rq.length === 1 ? '' : 's'} waiting. Unreviewed imports may be missing from your totals.` });
+    else if (rq.length) issues.push({ key: 'review', sev: 'info', title: `${rq.length} item${rq.length === 1 ? '' : 's'} to review`, detail: `Oldest is ${oldest} day${oldest === 1 ? '' : 's'} old.` });
+    else good.push({ key: 'review', title: 'Review Queue', detail: 'Empty.' });
+    // 4. Manual fixes (the effort metric) + auto-learned rules
+    const recat = Number(dh.recat30d || 0), ar = dh.autoRules || { total: 0, active: 0 };
+    const fixes = { key: 'fixes', title: `${recat} category fix${recat === 1 ? '' : 'es'} in 30 days`, detail: `${ar.total || 0} rule${ar.total === 1 ? '' : 's'} learned automatically so far (${ar.active || 0} active). Each merchant you correct twice becomes a rule.` };
+    if (recat > 15) issues.push(Object.assign({ sev: 'info' }, fixes)); else good.push(fixes);
+    const status = issues.some(i => i.sev === 'warn') ? 'check' : 'good';
+    return { status, issues, good, gaps, autoRules: ar };
+  }
+  function openHealthSheet(){
+    if (!STATE) return;
+    const h = computeDataHealth();
+    const row = (it, ok) => `<div class="hl-row"><span class="hl-ic ${ok ? 'ok' : (it.sev === 'warn' ? 'warn' : 'info')}">${ic(ok ? 'checkCircle' : (it.sev === 'warn' ? 'alert' : 'info'))}</span>
+      <span class="hl-main"><span class="hl-title">${esc(it.title)}</span><span class="hl-detail">${esc(it.detail)}</span>
+      ${it.key === 'review' && !ok ? '<button type="button" class="btn-sm" data-hl-go="review">Open Review Queue</button>' : ''}
+      ${it.key === 'fixes' ? '<button type="button" class="btn-sm" data-hl-go="rules">See learned rules</button>' : ''}</span></div>`;
+    $('healthBody').innerHTML = `<div class="hl-sum ${h.status}">${ic(h.status === 'good' ? 'checkCircle' : 'alert')}<span>${h.status === 'good' ? 'Your numbers look trustworthy' : 'Some numbers need a check'}</span></div>` +
+      h.issues.map(i => row(i, false)).join('') + h.good.map(i => row(i, true)).join('');
+    $('healthBody').querySelectorAll('[data-hl-go]').forEach(b => b.addEventListener('click', () => {
+      $('healthSheet').classList.remove('show');
+      if (b.dataset.hlGo === 'review') openReviewSheet(); else openAutoRulesSheet();
+    }));
+    $('healthSheet').classList.add('show');
+  }
+
+  // ==================== v9.0 AUTO-LEARNED RULES ====================
+  function openAutoRulesSheet(){
+    if (!STATE) return;
+    const ar = (STATE.dataHealth && STATE.dataHealth.autoRules) || { total: 0, active: 0, items: [] };
+    $('autoRulesSub').textContent = `${ar.total || 0} learned automatically · ${ar.active || 0} active`;
+    $('autoRulesBody').innerHTML = (ar.items && ar.items.length) ? ar.items.map((r, i) => `<div class="hl-row">
+        ${renderIconBadge({ merchant: r.merchant, category: r.category, type: 'Expense', size: 'sm' })}
+        <span class="hl-main"><span class="hl-title">${esc(r.merchant || r.keyword)} → ${esc(r.category)}</span>
+          <span class="hl-detail">Matches “${esc(r.keyword)}” · learned ${esc(fmtDayLabel(r.at))}</span></span>
+        ${r.status === 'Active' ? `<button type="button" class="btn-sm" data-ar-off="${i}">Turn off</button>` : `<span class="badge b-gray">${esc(r.status)}</span>`}
+      </div>`).join('')
+      : emptyState('sparkle', 'No rules learned yet', 'When you correct the same merchant to the same category twice, a rule is created automatically and listed here.');
+    $('autoRulesBody').querySelectorAll('[data-ar-off]').forEach(b => b.addEventListener('click', async () => {
+      const r = ar.items[Number(b.dataset.arOff)];
+      b.disabled = true; b.textContent = 'Turning off…';
+      try {
+        const tok = getActiveToken();
+        const pl = { keyword: r.keyword, deviceLabel: getDeviceLabel() };
+        const res = await callServer('disableAutoRule', [tok, pl], Object.assign({ action: 'disable_auto_rule', token: tok }, pl));
+        if (res && res.status === 'ok') { r.status = 'Disabled'; ar.active = Math.max(0, (ar.active || 1) - 1); toast(`Rule turned off: ${r.merchant || r.keyword}`, { kind: 'ok' }); openAutoRulesSheet(); scheduleReconcile(); }
+        else if (res && res.status === 'unauthorized') await fullSignOut('Session expired. Please unlock again.');
+        else { toast('Could not turn off — ' + ((res && res.message) || 'try again'), { kind: 'err' }); b.disabled = false; b.textContent = 'Turn off'; }
+      } catch (err) { toast('Could not turn off — ' + err.message, { kind: 'err' }); b.disabled = false; b.textContent = 'Turn off'; }
+    }));
+    $('autoRulesSheet').classList.add('show');
+  }
+
+  // ==================== v9.0 PRIVATE USAGE COUNTER (on this phone only — never sent anywhere) ====================
+  const USAGE_KEY = 'fold_usage_v1';
+  function getUsage_(){ try { const u = JSON.parse(safeGet(USAGE_KEY) || 'null'); if (u && u.since) return u; } catch (_) {} return { since: fmtLocalISO(new Date()), tabs: {}, sheets: {}, seen: {}, taps: {} }; }
+  let USAGE_BUF = null, USAGE_T = null;
+  function clearUsageCounter_(){ clearTimeout(USAGE_T); USAGE_T = null; USAGE_BUF = null; safeDel(USAGE_KEY); }
+  function bumpUsage_(bucket, key){
+    if (!key) return;
+    USAGE_BUF = USAGE_BUF || getUsage_();
+    USAGE_BUF[bucket][key] = (USAGE_BUF[bucket][key] || 0) + 1;
+    clearTimeout(USAGE_T);
+    USAGE_T = setTimeout(() => { safeSet(USAGE_KEY, JSON.stringify(USAGE_BUF)); }, 1500);
+  }
+  function openUsageSheet(){
+    const u = USAGE_BUF || getUsage_();
+    const days = Math.max(1, Math.round((Date.now() - Date.parse(u.since + 'T00:00:00')) / 86400000));
+    const all = [];
+    LAYOUT_TABS.forEach(([tab, tabName]) => getMovableCards(tab).forEach(el => {
+      const k = cardKeyFor(el);
+      all.push({ tab: tabName, key: k, name: el.dataset.cardLabel || cardLabelFor(el), seen: u.seen[k] || 0, taps: u.taps[k] || 0, hidden: !isCardVisible(el) });
+    }));
+    const unused = all.filter(c => !c.hidden && c.seen === 0 && c.taps === 0);
+    const top = all.filter(c => c.seen || c.taps).sort((a, b) => (b.taps * 3 + b.seen) - (a.taps * 3 + a.seen)).slice(0, 6);
+    const sheetsTop = Object.entries(u.sheets).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const ready = days >= 14;
+    $('usageBody').innerHTML = `<div class="hl-detail u-gap">Counting since ${esc(fmtDayLabel(u.since))} (${days} day${days === 1 ? '' : 's'}). Stored only on this iPhone — nothing is sent anywhere.${ready ? '' : ' Give it about two weeks before deciding what to hide.'}</div>
+      <div class="why-sec">Tabs opened</div><div class="hl-detail">${LAYOUT_TABS.concat([['txns', 'Ledger']]).map(([k, n]) => `${esc(n)} ${u.tabs[k] || 0}`).join(' · ')}</div>
+      <div class="why-sec">Most used cards</div>${top.length ? top.map(c => `<div class="hl-row"><span class="hl-main"><span class="hl-title">${esc(c.name)}</span><span class="hl-detail">${esc(c.tab)} · seen ${c.seen}× · tapped ${c.taps}×</span></span></div>`).join('') : '<div class="hl-detail">Not enough data yet.</div>'}
+      <div class="why-sec">Never looked at${ready ? '' : ' (so far)'}</div>${unused.length ? unused.map(c => `<div class="hl-row"><span class="hl-main"><span class="hl-title">${esc(c.name)}</span><span class="hl-detail">${esc(c.tab)}</span></span>${ready ? `<button type="button" class="btn-sm" data-us-hide="${esc(c.key)}" data-us-tab="${esc(c.tab)}">Hide</button>` : ''}</div>`).join('') : '<div class="hl-detail">You have looked at every visible card.</div>'}
+      ${sheetsTop.length ? `<div class="why-sec">Most opened sheets</div><div class="hl-detail">${sheetsTop.map(([k, v]) => `${esc(k.replace(/Sheet$/, ''))} ${v}`).join(' · ')}</div>` : ''}
+      <div class="why-actions"><button type="button" class="btn-outline" id="usageResetBtn">Reset counts</button></div>`;
+    $('usageBody').querySelectorAll('[data-us-hide]').forEach(b => b.addEventListener('click', () => {
+      const tabKey = (LAYOUT_TABS.find(([, n]) => n === b.dataset.usTab) || [])[0];
+      if (!tabKey) return;
+      const l = getCardLayout(); const pref = l[tabKey] || (l[tabKey] = {});
+      pref.hidden = Array.from(new Set([...(pref.hidden || []), b.dataset.usHide]));
+      saveCardLayout(l); applyCardLayout(); toast('Hidden — bring it back any time in Customize layout', { kind: 'ok' }); openUsageSheet();
+    }));
+    $('usageResetBtn').addEventListener('click', () => { USAGE_BUF = null; safeDel(USAGE_KEY); toast('Usage counts reset', { kind: 'ok' }); openUsageSheet(); });
+    $('usageSheet').classList.add('show');
+  }
+  (function initUsageCounter(){
+    // sheets: count each time a sheet opens
+    const mo = new MutationObserver(muts => muts.forEach(m => {
+      const el = m.target;
+      if (el.classList && el.classList.contains('modal-backdrop') && el.classList.contains('show') && !el._usageOpen) { el._usageOpen = true; bumpUsage_('sheets', el.id); }
+      else if (el.classList && !el.classList.contains('show')) el._usageOpen = false;
+    }));
+    document.querySelectorAll('.modal-backdrop').forEach(el => mo.observe(el, { attributes: true, attributeFilter: ['class'] }));
+    // cards: "seen" = at least 60% on screen for 1.2 s, once per tab visit; taps = any tap inside the card
+    if (window.IntersectionObserver) {
+      const timers = new Map();
+      const io = new IntersectionObserver(entries => entries.forEach(en => {
+        const k = en.target.dataset.cardKey;
+        if (en.isIntersecting && en.intersectionRatio >= 0.6) {
+          if (!timers.has(en.target) && !en.target._usageSeen) timers.set(en.target, setTimeout(() => { en.target._usageSeen = true; bumpUsage_('seen', k); timers.delete(en.target); }, 1200));
+        } else if (timers.has(en.target)) { clearTimeout(timers.get(en.target)); timers.delete(en.target); }
+      }), { threshold: [0, 0.6] });
+      LAYOUT_TABS.forEach(([tab]) => getMovableCards(tab).forEach(el => { cardKeyFor(el); io.observe(el); }));
+    }
+    LAYOUT_TABS.forEach(([tab]) => { const v = $('view-' + tab); if (v) v.addEventListener('click', e => { const c = e.target.closest('[data-card-key]'); if (c && v.contains(c)) bumpUsage_('taps', c.dataset.cardKey); }, { passive: true }); });
   })();
 
   // ==================== v8.1 UNDO FROM TOAST ====================
@@ -2667,6 +2841,8 @@
     const restoreY = TAB_SCROLL_Y[tab] || 0;
     requestAnimationFrame(() => { try { window.scrollTo(0, restoreY); } catch (_) {} });
     if (TAB_CHANGE_HOOK) TAB_CHANGE_HOOK(tab);
+    bumpUsage_('tabs', tab);
+    document.querySelectorAll('[data-card-key]').forEach(el => { el._usageSeen = false; });
   }
   function handleNavClick(e){
     const btn = e.target.closest('[data-tab]');
@@ -3055,23 +3231,15 @@
       $('exclLoansToggleBtn').textContent = EXCL_LOANS ? '✓ Excl. Loans' : 'Excl. Loans';
     }
     // Paced vs. 3-Month Rolling Average Badge (apples-to-apples to same day-of-month!)
-    const prevYMs = AVAILABLE_YMS.filter(ym => ym < SELECTED_YM).slice(-3);
-    if (prevYMs.length > 0 && $('mHero3mBadge')) {
-      const stopD = m.isCurrentMonth ? m.curDay : 31;
-      let sum3 = 0;
-      prevYMs.forEach(pym => {
-        ((STATE && STATE.transactions) || []).forEach(t => {
-          if ((t.type !== 'Expense' && t.type !== 'Refund') || !t.date || !t.date.startsWith(pym)) return;
-          if (EXCL_LOANS && t.category === 'Loans') return;
-          const dNum = Number(t.date.slice(8, 10)) || 1;
-          if (dNum <= stopD) sum3 += effAmt(t);
-        });
-      });
-      const avg3 = sum3 / prevYMs.length;
+    // v8.9.3: shared with "Why is this month higher?" — one memoized pass instead of three full ledger scans per render
+    const cmp3 = computeMonthComparison(SELECTED_YM);
+    if (cmp3.monthsCnt > 0 && $('mHero3mBadge')) {
+      const avg3 = cmp3.base;
       if (avg3 > 500) {
         const diffPct = Math.round(((m.netLiving - avg3) / avg3) * 100);
         $('mHero3mBadge').style.display = 'inline-flex';
-        $('mHero3mBadge').textContent = `${diffPct > 0 ? '▲ +' : '▼ '}${diffPct}% vs ${prevYMs.length}m avg`;
+        $('mHero3mBadge').textContent = `${diffPct > 0 ? '▲ +' : '▼ '}${diffPct}% vs ${cmp3.monthsCnt}m avg`;
+        $('mHero3mBadge').setAttribute('aria-label', `${diffPct > 0 ? 'Up' : 'Down'} ${Math.abs(diffPct)} percent versus your ${cmp3.monthsCnt}-month average. Tap to see why.`);
         $('mHero3mBadge').style.background = diffPct > 10 ? 'rgba(220,38,38,.35)' : (diffPct < -5 ? 'rgba(5,150,105,.38)' : 'rgba(255,255,255,.16)');
       } else {
         $('mHero3mBadge').style.display = 'none';
@@ -3275,11 +3443,23 @@
       const velGrad = diff < 0 && idealPace
         ? makeAreaGradient(velCanvasEl, 'rgba(225,29,72,.28)', 'rgba(225,29,72,.01)')
         : makeAreaGradient(velCanvasEl, 'rgba(37,99,235,.28)', 'rgba(37,99,235,.01)');
+      const dailyInv = new Array(days + 1).fill(0);
+      let hasInv = false;
+      (m.inMonth || []).forEach(t => {
+        if (t.type !== 'Investment') return;
+        const d = Number(String(t.date || '').slice(8, 10));
+        const a = Math.abs(Number(t.amount) || 0);
+        if (d >= 1 && d <= days && a > 0) { dailyInv[d] += a; hasInv = true; }
+      });
       const datasets = [
         { label: fmtMonthPretty(m.ym), data: curCum, borderColor: velAccent, backgroundColor: velGrad, fill: true, tension: .3, pointRadius: 0, borderWidth: 2.6 }
       ];
       if (idealPace) datasets.push({ label: 'Budget Pace', data: idealPace, borderColor: '#059669', borderDash: [5, 4], tension: 0, pointRadius: 0, borderWidth: 1.8 });
       if (prevCum) datasets.push({ label: 'Prev Month', data: prevCum, borderColor: dark ? 'rgba(148,163,184,.45)' : 'rgba(100,116,139,.4)', borderDash: [2, 3], tension: .25, pointRadius: 0, borderWidth: 1.4 });
+      if (hasInv) {
+        const invBars = Array.from({ length: days }, (_, i) => dailyInv[i + 1] > 0 ? Math.round(dailyInv[i + 1]) : null);
+        datasets.push({ label: 'Invested', type: 'bar', data: invBars, backgroundColor: dark ? 'rgba(191,90,242,.52)' : 'rgba(124,58,237,.48)', borderColor: dark ? '#BF5AF2' : '#7C3AED', borderRadius: 4 });
+      }
       VEL_CHART = new Chart($('velocityCanvas'), {
         type: 'line',
         data: { labels: Array.from({length: days}, (_, i) => String(i + 1)), datasets },
@@ -3428,7 +3608,13 @@
         if (res && res.status === 'ok') {
           const ruleMsg = res.ruleAdded ? (res.retroUpdated ? `Saved + rule added (${res.retroUpdated} past updated)` : 'Saved and added a merchant rule') : (res.ruleSkipped ? 'Saved (' + res.ruleSkipped + ')' : 'Transaction updated');
           await btnRingSuccess(btn, 'Saved');
-          toast(ruleMsg, undoOpt(res));
+          if (res.autoRuleLearned) {
+            const al = res.autoRuleLearned;
+            if (STATE && STATE.dataHealth && STATE.dataHealth.autoRules) { const a = STATE.dataHealth.autoRules; a.total = (a.total || 0) + 1; a.active = (a.active || 0) + 1; a.items = [{ at: fmtLocalISO(new Date()), keyword: al.keyword, merchant: al.merchant, category: al.category, status: 'Active' }].concat(a.items || []); }
+            toast(`Saved — learned a rule: ${al.merchant || al.keyword} → ${al.category}`, { kind: 'ok', duration: 6500, action: { label: 'View', run: openAutoRulesSheet } });
+          } else {
+            toast(ruleMsg, undoOpt(res));
+          }
           if (res.retroUpdated > 0) await refreshLiveData(true);
           else if (applyServerPatch(res, t)) scheduleReconcile(); else await refreshLiveData(true);
         } else if (res && res.status === 'unauthorized') {
@@ -5017,8 +5203,146 @@
   $('claimsSheet').addEventListener('click', e => { if (e.target === $('claimsSheet')) $('claimsSheet').classList.remove('show'); });
 
   // ==================== IN-APP BUDGET CAP EDITOR (WITH 3-MONTH ROLLING AVG) ====================
+  // ==================== v8.9.3 "WHY IS THIS MONTH HIGHER?" ====================
+  // Pace-fair comparison: this month so far vs the same days of each of the previous 3 months (full months for past months).
+  // One pass over the ledger, memoized per data revision; same spend definition as the hero number (Expense + Refund, Excl. Loans).
+  function computeMonthComparison(ym){
+    const m = getMonthStats(ym);
+    const key = `${STATE_REV}|${m.ym}|${EXCL_LOANS ? 1 : 0}|${fmtLocalISO(new Date())}|${AVAILABLE_YMS.length}`;
+    const hit = MONTH_CMP_MEMO.get(key);
+    if (hit) return hit;
+    const prevYMs = AVAILABLE_YMS.filter(x => x < m.ym).slice(-3);
+    const prevSet = new Set(prevYMs);
+    const stopD = m.isCurrentMonth ? m.curDay : 31;
+    const mk = () => ({ total: 0, cat: Object.create(null), catMerch: Object.create(null), tag: Object.create(null) });
+    const cur = mk(), base = mk(), curItems = [];
+    const seenMerch = Object.create(null), merchMax = Object.create(null);
+    const add = (o, t, v) => {
+      o.total += v;
+      o.cat[t.category] = (o.cat[t.category] || 0) + v;
+      const name = t.merchant || t.rawMerchant || 'Other';
+      const cm = o.catMerch[t.category] || (o.catMerch[t.category] = Object.create(null));
+      cm[name] = (cm[name] || 0) + v;
+      if (t.eventTag && t.eventTag !== 'Baseline') o.tag[t.eventTag] = (o.tag[t.eventTag] || 0) + v;
+    };
+    ((STATE && STATE.transactions) || []).forEach(t => {
+      if ((t.type !== 'Expense' && t.type !== 'Refund') || !t.date) return;
+      if (EXCL_LOANS && t.category === 'Loans') return;
+      const tym = t.date.slice(0, 7);
+      if (tym === m.ym) { add(cur, t, effAmt(t)); curItems.push(t); return; }
+      if (!prevSet.has(tym)) return;
+      const key2 = String(t.merchant || '').toLowerCase();
+      seenMerch[key2] = true;
+      merchMax[key2] = Math.max(merchMax[key2] || 0, Math.abs(effAmt(t)));
+      if ((Number(t.date.slice(8, 10)) || 1) <= stopD) add(base, t, effAmt(t));
+    });
+    const n = Math.max(1, prevYMs.length);
+    const baseTotal = base.total / n;
+    const delta = cur.total - baseTotal;
+    const rows = [...new Set([...Object.keys(cur.cat), ...Object.keys(base.cat)])].map(c => {
+      const cv = cur.cat[c] || 0, bv = (base.cat[c] || 0) / n, d = cv - bv;
+      const cm = cur.catMerch[c] || {}, bm = base.catMerch[c] || {};
+      const merchants = [...new Set([...Object.keys(cm), ...Object.keys(bm)])]
+        .map(k => ({ name: k, delta: (cm[k] || 0) - (bm[k] || 0) / n }))
+        .filter(x => (d >= 0 ? x.delta >= 1 : x.delta <= -1))
+        .sort((a, b) => (d >= 0 ? b.delta - a.delta : a.delta - b.delta))
+        .slice(0, 2);
+      return { cat: c, cur: cv, base: bv, delta: d, merchants };
+    });
+    const up = rows.filter(r => r.delta >= 1).sort((a, b) => b.delta - a.delta);
+    const down = rows.filter(r => r.delta <= -1).sort((a, b) => a.delta - b.delta);
+    const minOneOff = Math.max(1000, Math.abs(delta) * 0.05);
+    const oneOffs = curItems.filter(t => t.type === 'Expense').map(t => {
+      const key2 = String(t.merchant || '').toLowerCase(), a = Math.abs(effAmt(t));
+      const why = !seenMerch[key2] ? 'new merchant' : (merchMax[key2] > 0 && a > 2 * merchMax[key2] ? `${Math.round(a / merchMax[key2])}× your usual` : '');
+      return { t, a, why };
+    }).filter(x => x.why && x.a >= minOneOff).sort((a, b) => b.a - a.a).slice(0, 4);
+    const tags = [...new Set([...Object.keys(cur.tag), ...Object.keys(base.tag)])]
+      .map(k => ({ tag: k, cur: cur.tag[k] || 0, base: (base.tag[k] || 0) / n, delta: (cur.tag[k] || 0) - (base.tag[k] || 0) / n }))
+      .filter(r => Math.abs(r.delta) >= 500).sort((a, b) => b.delta - a.delta).slice(0, 4);
+    const res = {
+      ym: m.ym, isCurrentMonth: m.isCurrentMonth, day: stopD, prevYMs, monthsCnt: prevYMs.length,
+      cur: cur.total, base: baseTotal, delta, pct: baseTotal > 0 ? Math.round((delta / baseTotal) * 100) : null,
+      up: up.slice(0, 5), down: down.slice(0, 3),
+      upSum: up.reduce((a, r) => a + r.delta, 0), downSum: down.reduce((a, r) => a + r.delta, 0),
+      oneOffs, tags
+    };
+    if (MONTH_CMP_MEMO.size > 24) MONTH_CMP_MEMO.clear();
+    MONTH_CMP_MEMO.set(key, res);
+    return res;
+  }
+  function monthNameOf(ym){
+    const d = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 1);
+    return d.toLocaleDateString('en-IN', { month: 'long' });
+  }
+  function signedInr(v){ return (v >= 0 ? '+' : '−') + inr(Math.abs(v)); }
+  function whyAnswerText_(c){
+    const name = monthNameOf(c.ym), higher = c.delta >= 0;
+    const window = c.isCurrentMonth ? `by day ${c.day}` : 'for a full month';
+    const lines = [`**${name} is ${inr(Math.abs(c.delta))} ${higher ? 'higher' : 'lower'}${c.pct != null ? ` (${higher ? '+' : ''}${c.pct}%)` : ''}** than your usual ${window}: ${inr(c.cur)} vs ${inr(c.base)} (average of the previous ${c.monthsCnt} month${c.monthsCnt === 1 ? '' : 's'}).`];
+    if (c.pct != null && Math.abs(c.pct) < 5) lines.push('That is about normal — nothing unusual stands out.');
+    const main = higher ? c.up : c.down;
+    if (main.length) {
+      lines.push(higher ? 'Biggest drivers:' : 'Where you spent less:');
+      main.slice(0, 4).forEach(r => lines.push(`- ${r.cat} ${signedInr(r.delta)}${r.merchants.length ? ` (${r.merchants.map(x => `${x.name} ${signedInr(x.delta)}`).join(', ')})` : ''}`));
+    }
+    const other = higher ? c.down : c.up;
+    if (other.length) lines.push(`${higher ? 'Offset by less on' : 'Partly offset by more on'}: ${other.slice(0, 3).map(r => `${r.cat} ${signedInr(r.delta)}`).join(', ')}.`);
+    if (c.oneOffs.length) lines.push(`One-offs: ${c.oneOffs.slice(0, 3).map(o => `${o.t.merchant} ${inr(o.a)} (${o.why})`).join(', ')}.`);
+    return lines.join('\n');
+  }
+  function openWhySheet(ym){
+    if (!STATE) return;
+    const c = computeMonthComparison(ym || SELECTED_YM);
+    const name = monthNameOf(c.ym), higher = c.delta >= 0;
+    $('whyTitle').textContent = c.monthsCnt ? `Why is ${name} ${higher ? 'higher' : 'lower'}?` : `${name} at a glance`;
+    if (!c.monthsCnt) {
+      $('whyBody').innerHTML = emptyState('info', 'Not enough history yet', 'The comparison needs at least one earlier month of transactions.');
+      $('whySheet').classList.add('show');
+      return;
+    }
+    const catRow = (r, total) => {
+      const share = total ? Math.min(100, Math.round(Math.abs(r.delta) / Math.abs(total) * 100)) : 0;
+      return `<button type="button" class="why-row" data-why-cat="${esc(r.cat)}">
+        ${renderIconBadge({ category: r.cat, type: 'Expense', size: 'sm' })}
+        <span class="why-main"><span class="why-name">${esc(r.cat)}</span>
+          <span class="why-meta num secret-num">${inr(r.cur)} vs ${inr(r.base)} usual${r.merchants.length ? ' · ' + r.merchants.map(x => `${esc(x.name)} ${signedInr(x.delta)}`).join(' · ') : ''}</span>
+          <span class="why-bar"><i class="${r.delta >= 0 ? 'up' : 'down'}" style="width:${share}%"></i></span></span>
+        <span class="why-amt num secret-num ${r.delta >= 0 ? 'up' : 'down'}">${signedInr(r.delta)}</span></button>`;
+    };
+    const main = higher ? c.up : c.down, other = higher ? c.down : c.up;
+    const mainSum = higher ? c.upSum : c.downSum, otherSum = higher ? c.downSum : c.upSum;
+    let html = `<div class="why-sum">
+        <div class="why-big num secret-num ${higher ? 'up' : 'down'}">${signedInr(c.delta)}${c.pct != null ? ` <span class="why-pct">${higher ? '+' : ''}${c.pct}%</span>` : ''}</div>
+        <div class="why-sub num secret-num">${inr(c.cur)} vs your usual ${inr(c.base)} ${c.isCurrentMonth ? `by day ${c.day}` : 'for the month'} · average of ${c.monthsCnt} previous month${c.monthsCnt === 1 ? '' : 's'}</div>
+        ${c.pct != null && Math.abs(c.pct) < 5 ? '<div class="why-note">About normal — nothing unusual stands out.</div>' : ''}
+      </div>`;
+    if (main.length) html += `<div class="why-sec">${higher ? 'What pushed it up' : 'Where you spent less'}</div>` + main.map(r => catRow(r, mainSum)).join('');
+    if (c.oneOffs.length) html += `<div class="why-sec">One-offs this month</div>` + c.oneOffs.map(o => `<div class="why-one">
+        ${renderIconBadge({ merchant: o.t.merchant, category: o.t.category, type: 'Expense', size: 'sm' })}
+        <span class="why-main"><span class="why-name">${esc(o.t.merchant || 'Unknown')}</span><span class="why-meta">${esc(fmtDayLabel(o.t.date))} · ${esc(o.why)}</span></span>
+        <span class="why-amt num secret-num">${inr(o.a)}</span></div>`).join('');
+    if (c.tags.length) html += `<div class="why-sec">Life-event tags</div>` + c.tags.map(tg => `<div class="why-one"><span class="why-tag-ic">${ic('tag')}</span><span class="why-main"><span class="why-name">${esc(tg.tag)}</span><span class="why-meta num secret-num">${inr(tg.cur)} vs ${inr(tg.base)} usual</span></span><span class="why-amt num secret-num ${tg.delta >= 0 ? 'up' : 'down'}">${signedInr(tg.delta)}</span></div>`).join('');
+    if (other.length) html += `<div class="why-sec">${higher ? 'Offset by spending less on' : 'Partly offset by more on'}</div>` + other.map(r => catRow(r, otherSum)).join('');
+    html += `<div class="why-actions"><button type="button" class="btn-outline" id="whyAskAiBtn">${ic('sparkle')}Ask AI to explain</button></div>`;
+    $('whyBody').innerHTML = html;
+    $('whyBody').querySelectorAll('[data-why-cat]').forEach(b => b.addEventListener('click', () => {
+      $('whySheet').classList.remove('show');
+      jumpToMonthTxns(c.ym, b.dataset.whyCat, '');
+    }));
+    $('whyAskAiBtn').addEventListener('click', () => {
+      $('whySheet').classList.remove('show');
+      $('aiChatSheet').classList.add('show');
+      submitAiQuestion(`Why is my ${name} spending ${higher ? 'higher' : 'lower'} than usual, and what could I do about it? Facts: ${stripPicto(whyAnswerText_(c)).replace(/\*\*/g, '')}`, { forceAi: true });
+    });
+    $('whySheet').classList.add('show');
+    triggerHaptic(8);
+  }
+
   function compute3MoCatAverages(){
-    const last3 = AVAILABLE_YMS.slice(-3);
+    // v8.9.3: the running month is partial — averaging it in understated every category's "3-mo avg" in Edit Budgets
+    const todayYM = fmtLocalISO(new Date()).slice(0, 7);
+    const last3 = AVAILABLE_YMS.filter(ym => ym < todayYM).slice(-3);
     const sums = Object.create(null);
     const monthsCnt = Math.max(1, last3.length);
     const set3 = new Set(last3);
@@ -5399,7 +5723,7 @@
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      ['txModal','layoutSheet','metricSheet','securitySheet','quickLogSheet','reviewSheet','sfSheet','auditSheet','claimsSheet','budgetEditSheet','cashflowSheet','loanSimSheet','outboxSheet','balancesSheet','bulkEditSheet','payBillSheet','aiChatSheet','wrappedSheet','anomalySheet','iceBriefSheet','notifSheet'].forEach(id => {
+      ['txModal','layoutSheet','metricSheet','securitySheet','quickLogSheet','reviewSheet','sfSheet','auditSheet','claimsSheet','budgetEditSheet','cashflowSheet','loanSimSheet','outboxSheet','balancesSheet','bulkEditSheet','payBillSheet','aiChatSheet','wrappedSheet','anomalySheet','iceBriefSheet','notifSheet','whySheet','healthSheet','autoRulesSheet','usageSheet'].forEach(id => {
         const el = $(id); if (el) el.classList.remove('show');
       });
       hideSuggestMenu();
@@ -6212,32 +6536,47 @@
     const days = m.daysInMonth || 30;
     const firstDow = (new Date(y, mo - 1, 1).getDay() + 6) % 7; // Mon=0 .. Sun=6
     const daily = new Array(days + 1).fill(0);
+    const dailyInv = new Array(days + 1).fill(0);
+    let monthInvTotal = 0;
     m.living.forEach(t => {
       const d = Number(String(t.date || '').slice(8, 10));
       if (d >= 1 && d <= days) daily[d] += effAmt(t);
     });
+    (m.inMonth || []).forEach(t => {
+      if (t.type !== 'Investment') return;
+      const d = Number(String(t.date || '').slice(8, 10));
+      const a = Math.abs(Number(t.amount) || 0);
+      if (d >= 1 && d <= days && a > 0) { dailyInv[d] += a; monthInvTotal += a; }
+    });
     const avgDayBudget = Math.max(100, m.totalBudget > 0 ? (m.totalBudget / days) : (Math.max(0, m.netLiving) / Math.max(1, m.curDay || days)));
     const stopD = m.isCurrentMonth ? Math.min(days, Math.max(1, m.curDay || 1)) : days;
     let zeroDays = 0, wkndSum = 0, wkndCnt = 0, wkdySum = 0, wkdyCnt = 0, peakDay = 1, peakAmt = 0;
+    const fmtCompact = v => { const a = Math.abs(v); return a >= 100000 ? (a / 100000).toFixed(1) + 'L' : (a >= 1000 ? Math.round(a / 1000) + 'k' : String(Math.round(a))); };
 
     let cells = '';
     for (let b = 0; b < firstDow; b++) cells += '<div class="hm-day empty"></div>';
     for (let d = 1; d <= days; d++) {
       const amt = Math.round(daily[d]);
+      const invAmt = Math.round(dailyInv[d]);
       const isFuture = m.isCurrentMonth && d > stopD;
       let cls = '';
       if (!isFuture) {
         const dow = (firstDow + d - 1) % 7;
         if (dow >= 5) { wkndSum += amt; wkndCnt++; } else { wkdySum += amt; wkdyCnt++; }
-        if (amt <= 0) { zeroDays++; cls = 'hm-0'; }
+        if (amt <= 0) { zeroDays++; cls = invAmt > 0 ? 'hm-inv' : 'hm-0'; }
         else if (amt < avgDayBudget) cls = 'hm-1';
         else if (amt < avgDayBudget * 2) cls = 'hm-2';
         else cls = 'hm-3';
         if (amt > peakAmt) { peakAmt = amt; peakDay = d; }
+      } else if (invAmt > 0) {
+        cls = 'hm-inv';
       }
       const iso = `${m.ym}-${String(d).padStart(2, '0')}`;
-      const absA = Math.abs(amt); const fmtShort = absA >= 100000 ? (absA / 100000).toFixed(1) + 'L' : (absA >= 1000 ? Math.round(absA / 1000) + 'k' : String(absA)); const shortA = amt < 0 ? ('−' + fmtShort) : (amt > 0 ? fmtShort : (isFuture ? '' : '0'));
-      cells += `<div class="hm-day ${cls}" data-hm-date="${iso}" style="${isFuture ? 'opacity:.35;' : ''}">
+      const shortA = (amt <= 0 && invAmt > 0) ? fmtCompact(invAmt) : (amt < 0 ? ('−' + fmtCompact(amt)) : (amt > 0 ? fmtCompact(amt) : (isFuture ? '' : '0')));
+      const invDot = invAmt > 0 ? '<span class="hm-inv-dot" aria-hidden="true"></span>' : '';
+      const tip = invAmt > 0 ? `${iso}: Spend ${inr(amt)} • Invested ${inr(invAmt)}` : `${iso}: ${inr(amt)}`;
+      cells += `<div class="hm-day ${cls}" data-hm-date="${iso}" title="${tip}" style="${isFuture && invAmt <= 0 ? 'opacity:.35;' : ''}">
+        ${invDot}
         <span class="hm-dnum">${d}</span>
         <span class="hm-damt num secret-num">${shortA}</span>
       </div>`;
@@ -6246,7 +6585,7 @@
     $('heatmapZeroBadge').textContent = `${zeroDays} zero-spend day${zeroDays === 1 ? '' : 's'}`;
     const wkndAvg = wkndCnt ? Math.round(wkndSum / wkndCnt) : 0;
     const wkdyAvg = wkdyCnt ? Math.round(wkdySum / wkdyCnt) : 0;
-    $('heatmapRhythmSub').innerHTML = `Wkdy <strong class="num secret-num">${inr(wkdyAvg)}/d</strong> • Wknd <strong class="num secret-num">${inr(wkndAvg)}/d</strong>${peakAmt > 0 ? ` • Peak D${peakDay}` : ''}`;
+    $('heatmapRhythmSub').innerHTML = `Wkdy <strong class="num secret-num">${inr(wkdyAvg)}/d</strong> • Wknd <strong class="num secret-num">${inr(wkndAvg)}/d</strong>${peakAmt > 0 ? ` • Peak D${peakDay}` : ''}${monthInvTotal > 0 ? ` • Inv <strong class="num secret-num" style="color:var(--purple);">${inrShort(monthInvTotal)}</strong>` : ''}`;
     grid.querySelectorAll('[data-hm-date]').forEach(el => {
       el.addEventListener('click', () => {
         DATE_RANGE = 'custom';
@@ -7029,10 +7368,16 @@
     const cFilter = $('trendCatFilter').value;
     const tFilter = $('trendTagFilter').value;
     const byDay = Object.create(null);
+    const invByDay = Object.create(null);
     (STATE.transactions || []).forEach(t => {
-      if ((t.type !== 'Expense' && t.type !== 'Refund') || !t.date) return;
-      if (cFilter && t.category !== cFilter) return;
+      if (!t.date) return;
       if (tFilter && t.eventTag !== tFilter) return;
+      if (t.type === 'Investment') {
+        if (!cFilter || cFilter === 'Investment') invByDay[t.date] = (invByDay[t.date] || 0) + Math.abs(Number(t.amount) || 0);
+        return;
+      }
+      if (t.type !== 'Expense' && t.type !== 'Refund') return;
+      if (cFilter && t.category !== cFilter) return;
       byDay[t.date] = (byDay[t.date] || 0) + effAmt(t);
     });
     const latestStr = getLatestTxnDate();
@@ -7045,31 +7390,37 @@
     const totalBudget = Object.values(budgets).reduce((a, v) => a + (Number(v) || 0), 0);
     const avgDayCap = Math.max(500, totalBudget > 0 ? totalBudget / 30 : 2500);
 
-    let cells = '', curStreak = 0, bestStreak = 0, zeroDays = 0;
+    let cells = '', curStreak = 0, bestStreak = 0, zeroDays = 0, invDays = 0;
     const monthsSeen = [];
     const cur = new Date(startD.getTime());
     while (cur <= endD) {
       const iso = fmtLocalISO(cur);
       const amt = Math.round(byDay[iso] || 0);
+      const invAmt = Math.round(invByDay[iso] || 0);
+      if (invAmt > 0) invDays++;
       if (cur.getDate() <= 7 && cur.getDay() === 1) {
         const mn = cur.toLocaleDateString('en-IN', { month: 'short' });
         if (monthsSeen[monthsSeen.length - 1] !== mn) monthsSeen.push(mn);
       }
       let cls = 'yip-0';
-      if (amt <= 0) { zeroDays++; curStreak++; if (curStreak > bestStreak) bestStreak = curStreak; }
-      else {
+      if (amt <= 0) {
+        zeroDays++; curStreak++; if (curStreak > bestStreak) bestStreak = curStreak;
+        if (invAmt > 0) cls = 'yip-inv';
+      } else {
         curStreak = 0;
         if (amt < avgDayCap * 0.6) cls = 'yip-1';
         else if (amt < avgDayCap * 1.4) cls = 'yip-2';
         else if (amt < avgDayCap * 2.5) cls = 'yip-3';
         else cls = 'yip-4';
+        if (invAmt > 0) cls += ' yip-has-inv';
       }
-      cells += `<div class="yip-cell ${cls}" data-yip-date="${iso}" title="${iso}: ${inr(amt)}"></div>`;
+      const tip = invAmt > 0 ? `${iso}: Spend ${inr(amt)} • Invested ${inr(invAmt)}` : `${iso}: ${inr(amt)}`;
+      cells += `<div class="yip-cell ${cls}" data-yip-date="${iso}" title="${tip}"></div>`;
       cur.setDate(cur.getDate() + 1);
     }
     wrap.innerHTML = `<div class="yip-grid">${cells}</div><div class="yip-months">${monthsSeen.slice(-12).map(m => `<span>${m}</span>`).join('')}</div>`;
     if ($('yipStreakBadge')) $('yipStreakBadge').textContent = `${bestStreak}d best ₹0 streak`;
-    if ($('yipSub')) $('yipSub').textContent = `${zeroDays} zero-spend days in last 52 wks • Tap any square`;
+    if ($('yipSub')) $('yipSub').textContent = `${zeroDays} zero-spend${invDays ? ` • ${invDays} invest` : ''} days in last 52 wks • Tap any square`;
     wrap.scrollLeft = wrap.scrollWidth;
     wrap.querySelectorAll('[data-yip-date]').forEach(el => {
       el.addEventListener('click', () => {
@@ -7579,6 +7930,7 @@
     if (act === 'deep_ai' && payload && payload.q) { submitAiQuestion(payload.q, { forceAi: true }); return; }
     if (act === 'retry' && payload && payload.q) { submitAiQuestion(payload.q, { forceAi: Boolean(payload.forceAi) }); return; }
     $('aiChatSheet').classList.remove('show');
+    if (act === 'open_why') { openWhySheet((payload && payload.ym) || SELECTED_YM); return; }
     if (act === 'open_cards') setTab('cards');
     else if (act === 'open_wealth') setTab('wealth');
     else if (act === 'open_trends') setTab('trends');
@@ -7694,6 +8046,17 @@
     const isAdvisory = /\b(why|should i|trim|cut|optimi[sz]e|forecast|predict|strategy|what if|advise|advice|plan|tax|itr|gst|save more|where can i|explain why|how can i|analyze)\b/i.test(ql);
     const isAlertAsk = /\b(alert|anomal|radar|spike|creep)\b/i.test(ql);
     const isCardPick = /\b(best card|which card|what card|card should|card for|swipe)\b/i.test(ql);
+    // v8.9.3: "Why is this month higher?" / "why did I spend more in November?" → instant, private, on-device explainer
+    if (/\bwhy\b/.test(ql) && /\b(higher|more|up|increas\w*|spend\w*|spent|expensive|over|lower|less|down|drop\w*)\b/.test(ql) && !isCardPick && !/\b(card|nav|xirr|net\s*worth|portfolio)\b/.test(ql)) {
+      const mMap = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' };
+      const mm = ql.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b(?:\s+(\d{4}))?/);
+      let whyYM = /\blast\s+month\b/.test(ql) ? (AVAILABLE_YMS.filter(x => x < (SELECTED_YM || latestYM)).slice(-1)[0] || '') : (SELECTED_YM || latestYM);
+      if (mm) whyYM = AVAILABLE_YMS.slice().reverse().find(x => x.slice(5, 7) === mMap[mm[1]] && (!mm[2] || x.startsWith(mm[2]))) || whyYM;
+      if (whyYM) {
+        const c = computeMonthComparison(whyYM);
+        if (c.monthsCnt) return { answer: whyAnswerText_(c), links: [{ label: 'Open breakdown', act: 'open_why', payload: { ym: c.ym } }, { label: 'Ask AI for more', act: 'deep_ai', payload: { q } }] };
+      }
+    }
     if (isAdvisory && !isAlertAsk && !isCardPick) return null;
 
     const latestYM = AVAILABLE_YMS.length ? AVAILABLE_YMS[AVAILABLE_YMS.length - 1] : fmtLocalISO(new Date()).slice(0, 7);
@@ -7714,7 +8077,14 @@
     }
 
     // 0a. Conversational follow-up: "Check in all transactions", "Show all", "List them", "Full breakdown"
-    const isFollowUpAll = /\b(check\s+in\s+all|all\s+transactions|show\s+all|list\s+all|list\s+them|full\s+list|full\s+breakdown|show\s+details|all\s+of\s+them|check\s+all)\b/i.test(ql);
+    let isFollowUpAll = /\b(check\s+in\s+all|all\s+transactions|show\s+all|list\s+all|list\s+them|full\s+list|full\s+breakdown|show\s+details|all\s+of\s+them|check\s+all)\b/i.test(ql);
+    if (isFollowUpAll) {
+      // v8.9.2: "Show all Amazon transactions" names a NEW subject — only bare follow-ups ("show all", "list them") reuse the last one
+      const residual = ql.replace(/\b(check\s+in\s+all|all\s+transactions|show\s+all|list\s+all|list\s+them|full\s+list|full\s+breakdown|show\s+details|all\s+of\s+them|check\s+all)\b/gi, ' ')
+        .replace(/\b(transactions?|txns?|spends?|payments?|the|my|me|of|in|for|please|show|list|all|them|those|these|details|entries|items|from|at|on|to|and|again|now)\b/gi, ' ')
+        .replace(/[^a-z0-9\s]/gi, ' ').trim();
+      if (/[a-z]{3,}/i.test(residual)) isFollowUpAll = false;
+    }
     if (isFollowUpAll && !isCardPick) {
       let ctx = AI_LAST_CONTEXT;
       if (!ctx && AI_CHAT_HISTORY.length > 0) {
@@ -8406,10 +8776,10 @@
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const keyMat = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
-    const aesKey = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, keyMat, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    const aesKey = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' }, keyMat, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
     const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, new TextEncoder().encode(innerHtml));
     const pkg = JSON.stringify({ s: b64uEncode(salt), iv: b64uEncode(iv), ct: b64uEncode(ct) });
-    const standalone = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Family ICE Vault Brief (Encrypted)</title><style>body{font-family:-apple-system,sans-serif;background:#0B1120;color:#F8FAFC;margin:0;padding:24px;min-height:100vh;display:grid;place-items:center;}.box{background:#111827;border:1px solid #334155;border-radius:22px;padding:26px;max-width:400px;width:100%;}input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #475569;background:#0F172A;color:#fff;font-size:15px;margin:12px 0;}button{width:100%;padding:12px;border:none;border-radius:12px;background:#2563EB;color:#fff;font-size:15px;font-weight:700;cursor:pointer;}#out{display:none;background:#fff;color:#0F172A;border-radius:16px;width:100%;max-width:820px;}</style></head><body><div class="box" id="gate"><h2 style="margin:0 0 6px;">${ic('lock')}Family ICE Vault Brief</h2><p style="font-size:13px;color:#94A3B8;margin:0 0 8px;">AES-GCM-256 offline encrypted directory. Enter the family passphrase to decrypt locally.</p><input id="pw" type="password" placeholder="Enter family passphrase"><button id="go">Unlock Brief</button><div id="err" style="color:#F87171;font-size:13px;margin-top:10px;"></div></div><div id="out"></div><script>const P=${pkg};const dec=s=>{const p=s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4);return Uint8Array.from(atob(p),c=>c.charCodeAt(0));};const runUnlock=async()=>{if(!window.crypto||!crypto.subtle){document.getElementById('err').textContent='Open this file in Safari, Chrome, or Edge to decrypt locally.';return;}try{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.getElementById('pw').value),'PBKDF2',false,['deriveKey']);const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:dec(P.s),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:dec(P.iv)},k,dec(P.ct));document.getElementById('gate').style.display='none';const o=document.getElementById('out');o.innerHTML=new TextDecoder().decode(pt);o.style.display='block';}catch(_){document.getElementById('err').textContent='Incorrect passphrase.';}};document.getElementById('go').onclick=runUnlock;document.getElementById('pw').onkeydown=e=>{if(e.key==='Enter')runUnlock();};<\/script></body></html>`;
+    const standalone = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Family ICE Vault Brief (Encrypted)</title><style>body{font-family:-apple-system,sans-serif;background:#0B1120;color:#F8FAFC;margin:0;padding:24px;min-height:100vh;display:grid;place-items:center;}.box{background:#111827;border:1px solid #334155;border-radius:22px;padding:26px;max-width:400px;width:100%;}input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #475569;background:#0F172A;color:#fff;font-size:15px;margin:12px 0;}button{width:100%;padding:12px;border:none;border-radius:12px;background:#2563EB;color:#fff;font-size:15px;font-weight:700;cursor:pointer;}#out{display:none;background:#fff;color:#0F172A;border-radius:16px;width:100%;max-width:820px;}</style></head><body><div class="box" id="gate"><h2 style="margin:0 0 6px;">${ic('lock')}Family ICE Vault Brief</h2><p style="font-size:13px;color:#94A3B8;margin:0 0 8px;">AES-GCM-256 offline encrypted directory. Enter the family passphrase to decrypt locally.</p><input id="pw" type="password" placeholder="Enter family passphrase"><button id="go">Unlock Brief</button><div id="err" style="color:#F87171;font-size:13px;margin-top:10px;"></div></div><div id="out"></div><script>const P=${pkg};const dec=s=>{const p=s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4);return Uint8Array.from(atob(p),c=>c.charCodeAt(0));};const runUnlock=async()=>{if(!window.crypto||!crypto.subtle){document.getElementById('err').textContent='Open this file in Safari, Chrome, or Edge to decrypt locally.';return;}try{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.getElementById('pw').value),'PBKDF2',false,['deriveKey']);const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:dec(P.s),iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:dec(P.iv)},k,dec(P.ct));document.getElementById('gate').style.display='none';const o=document.getElementById('out');o.innerHTML=new TextDecoder().decode(pt);o.style.display='block';}catch(_){document.getElementById('err').textContent='Incorrect passphrase.';}};document.getElementById('go').onclick=runUnlock;document.getElementById('pw').onkeydown=e=>{if(e.key==='Enter')runUnlock();};<\/script></body></html>`;
     const blob = new Blob([standalone], { type: 'text/html;charset=utf-8;' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `Family_ICE_Brief_Encrypted_${fmtLocalISO(new Date())}.html`;
@@ -8449,7 +8819,7 @@
       <label class="field-label" for="iceNotesTxt">Emergency Contacts & Nominee Notes</label>
       <textarea id="iceNotesTxt" rows="4" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card-2);font-family:inherit;font-size:13px;margin-bottom:10px;">${esc(savedNotes)}</textarea>
       <label class="field-label" for="icePassInp">Passphrase for Encrypted Export</label>
-      <input id="icePassInp" type="password" class="input-box" placeholder="e.g. Family passphrase (min 6 chars)" style="padding:10px 12px;font-size:13px;margin-bottom:12px;">
+      <input id="icePassInp" type="password" class="input-box" placeholder="Family passphrase (10+ characters)" style="padding:10px 12px;font-size:13px;margin-bottom:12px;">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" class="btn-primary" id="iceExportEncBtn" style="font-size:13px;">Encrypted HTML</button>
         <button type="button" class="btn-outline u25" id="icePrintBtn">Print / PDF</button>
@@ -8475,7 +8845,7 @@
     $('iceExportEncBtn').addEventListener('click', async () => {
       if (iceState.locked) toast('Notes are locked with Face ID — unlock with Face ID first to include them.');
       const pw = $('icePassInp').value.trim();
-      if (pw.length < 6) return toast('Enter a family passphrase (min 6 characters)');
+      if (pw.length < 10) return toast('Use a family passphrase of at least 10 characters (a short sentence works well)');
       const htmlStr = buildIceBriefHtml($('iceHideBalChk').checked, $('iceNotesTxt').value.trim());
       await exportEncryptedIceHtml(htmlStr, pw);
     });
@@ -8728,9 +9098,26 @@
   })();
 
 
-  // v8.0 offline shell: the service worker caches only the app's own files (never Apps Script responses)
+  // v8.9 offline shell: never let HTTP cache pin an old sw.js; check for updates on foreground & reload cleanly on upgrade
   if (!IS_GAS && 'serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    const hadSwCtrl = Boolean(navigator.serviceWorker.controller);
+    let swReloaded = false;
+    const swReloadNow = () => { if (!swReloaded) { swReloaded = true; window.location.reload(); } };
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadSwCtrl || swReloaded) return;
+      // v8.9.1: never reload out from under you (unsaved Quick Log, open sheet, Face ID prompt). On the lock screen it
+      // applies immediately; while unlocked it offers a Reload and otherwise applies the next time the app locks.
+      if (!STATE) return swReloadNow();
+      SW_UPDATE_PENDING = true;
+      toast('A new version is ready', { kind: 'info', duration: 8000, action: { label: 'Reload', run: swReloadNow } });
+    });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && navigator.onLine) reg.update().catch(() => {});
+        });
+      }).catch(() => {});
+    });
   }
 
   boot();
