@@ -1,4 +1,4 @@
-/* Auto Wealth OS v9.0.3 — generated from 02_Apps_Script/FoldApp.html by 07_Build_Tools/build_pages.py. Edit the source, not this file. */
+/* Auto Wealth OS v9.0.6 — generated from 02_Apps_Script/FoldApp.html by 07_Build_Tools/build_pages.py. Edit the source, not this file. */
 
 (function(){
   const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
@@ -160,7 +160,7 @@
   let AC_HL = -1;
   let BIOMETRIC_SUPPORTED = false;
   let IS_BIO_BUSY = false;
-  const APP_VERSION = '9.0.3'; // v8.8: single source of truth (tools/stamp_version.py keeps sw.js, Code.gs and docs in step)
+  const APP_VERSION = '9.0.6'; // v8.8: single source of truth (tools/stamp_version.py keeps sw.js, Code.gs and docs in step)
   // v8.8.2 FIX (lock-screen regression): shared state used by functions that run DURING script start-up must be declared
   // here, before any start-up code. applyCardLayout() runs at start-up and calls flushDeferredRenders(); when this Map was
   // declared further down, that call hit the 'const' temporal dead zone, threw a ReferenceError and aborted the whole

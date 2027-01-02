@@ -1,4 +1,4 @@
-/* Auto Wealth OS v9.0.3 — generated from 02_Apps_Script/FoldApp.html by 07_Build_Tools/build_pages.py. Edit the source, not this file. */
+/* Auto Wealth OS v9.0.6 — generated from 02_Apps_Script/FoldApp.html by 07_Build_Tools/build_pages.py. Edit the source, not this file. */
 
 /* MiniChart v8.0 — dependency-free canvas renderer implementing the small Chart.js subset Wealth OS uses
    (line / bar / stacked bar / bar+line combo / doughnut, legend, grid, tick callbacks, index tooltips).
